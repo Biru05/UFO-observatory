@@ -1,0 +1,4 @@
+D3 7.9.0: Copyright 2010-2023 Mike Bostock, ISC license, https://github.com/d3/d3
+TopoJSON Client 3.1.0: Copyright 2012-2019 Mike Bostock, ISC license, https://github.com/topojson/topojson-client
+World Atlas 2 land-110m: Natural Earth public-domain geography via https://github.com/topojson/world-atlas
+Static basemap only. Sighting counts are read from the embedded Tableau datasource.

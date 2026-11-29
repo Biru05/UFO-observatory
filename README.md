@@ -1,1 +1,33 @@
-# UFO-observatory
+# UFO Observatory
+
+A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
+
+## Publish with GitHub Pages
+
+1. Create a public repository named `ufo-observatory`.
+2. Extract the ZIP locally. Upload its CONTENTS, keeping the `src` and `data` folders intact. `index.html` must be at repository root. Do not upload the ZIP itself.
+3. Commit the upload to the `main` branch.
+4. Open repository Settings → Pages. Choose Source: Deploy from a branch; Branch: main; Folder: /(root); Save.
+5. Wait for the Pages deployment to finish. Open the published URL shown in Settings → Pages.
+
+If you upload through the browser, drag the `src` and `data` folders together with `index.html`, `README.md` and `.nojekyll` onto the upload area. Some file pickers hide `.nojekyll`; the site also works without it because no build-specific paths are used.
+
+## Data and privacy
+
+The included CSV is a static copy of the supplied 100,000-row dataset. Uploading it to a public repository makes the CSV and dashboard publicly accessible. Data is processed in the visitor's browser; there is no backend, analytics, or Tableau login. Tableau changes do not automatically update this version. To update the data, replace `data/ufo_sightings_1900_2024.csv` with a file having the same columns. The app uses relative paths and works under a GitHub project URL.
+
+## Local preview
+
+Do not double-click index.html: browsers block local CSV fetches. If Python is installed, run `python -m http.server 8000` in this folder and open http://localhost:8000.
+
+## Controls
+
+- Drag a globe to turn it. Use arrow keys when the globe is focused. Space pauses/resumes rotation; Home resets the view.
+- Select a country, then use its filter button.
+- Open shape cards or expand charts for focus mode. Escape closes a focus view.
+- The Motion control pauses shapes and globes. Reduced-motion preferences are respected.
+- Archive displays 40 records per page, newest first, and supports all dashboard filters.
+
+Country markers are illustrative reference points, not precise sightings. Evidence flags and credibility scores are supplied dataset fields, not independent verification. Source descriptions repeat across the file.
+
+Third-party notices are in `src/vendor/NOTICE.txt`.
