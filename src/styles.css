@@ -801,3 +801,25 @@ body:has(.overlook){overflow-x:clip}
  .pr-tabs>a{display:none}
  .pr-tabs button{flex:1;white-space:nowrap;font-size:.76rem;padding-inline:6px}
 }
+
+/* Source context stays beside the filters on both sample views. */
+.source-check{margin:0 0 12px;border-block:1px solid #acd6c330;background:#031a1b80;color:var(--ink);font-size:.9rem}
+.source-check summary{display:flex;gap:8px 16px;align-items:center;padding:12px 16px;cursor:pointer;min-height:44px;flex-wrap:wrap}
+.source-check summary::-webkit-details-marker{display:none}
+.source-check strong{color:#ffda94}
+.source-more{margin-left:auto;color:#acf6dc;font-weight:600}
+.source-more::after{content:' ＋'}
+.source-check[open] .source-more::after{content:' −'}
+.source-profile{padding:4px 16px 18px;line-height:1.55}
+.source-profile h2{font-size:1rem}
+.source-profile dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.source-profile dl div{border-left:2px solid #76cbb1;padding-left:12px}
+.source-profile dd{margin:0;font-size:1.12rem;font-variant-numeric:tabular-nums}
+.source-profile dt,.source-profile p{color:#c4ddd7}
+.source-profile a{color:#acf6dc;text-decoration:underline}
+@media(max-width:680px){
+ .source-check summary{padding:10px;gap:4px 8px;font-size:.84rem}
+ .source-check summary span:nth-child(2){order:3;width:100%}
+ .source-profile dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .source-profile dd{font-size:.95rem}
+}

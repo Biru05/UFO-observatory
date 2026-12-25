@@ -37,6 +37,12 @@ The map uses modern Natural Earth boundaries and NOAA ETOPO1 relief for geograph
 
 Third-party notices are in `src/vendor/NOTICE.txt`.
 
+## Phase 5.5 · Sample quality
+
+Open **Data checks** above the filters in Overview or Archive. Counts use the full loaded CSV even when dashboard filters change. The sample is flagged as likely synthetic when at least 1,000 rows share one trimmed description and no dates fall after day 28. This is a screening heuristic. It cannot establish origin, and absence of the flag does not establish authenticity. The current file has 100,000 distinct IDs, one description and zero dates on days 29–31. IDs identify rows, not independent events.
+
+The loader requires nonblank descriptions, unique trimmed IDs and valid YYYY-MM-DD calendar dates within 1900–2024. It checks score bounds, nonnegative durations and supported categories. The footer gives the local session opening time, not an update date. The public CSV download contains all rows.
+
 ## Data sources and interpretation
 
 The original Observatory and Archive use the supplied Kaggle CSV. Its exact Kaggle listing and creator have not been verified. Every row shares the same description. Report counts describe this file, and should not be treated as estimates of real-world prevalence. The evidence KPI uses the selected country, shape and years as its denominator, before filtering by evidence flag.

@@ -326,6 +326,43 @@ def test_pursue_media_and_search(page):
     expect(page.locator(".earth-launch")).to_be_focused()
 
 
+def test_source_context(page):
+    box = page.locator(".source-check")
+    expect(box).to_contain_text("Likely synthetic")
+    page.set_viewport_size({"width": 320, "height": 740})
+    box.locator("summary").click()
+    expect(box.locator("dd")).to_have_text(["100,000 of 100,000", "1", "0 records", "12,322–12,614"])
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.locator("select").nth(0).select_option("India")
+    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(box.locator("dd").first).to_have_text("100,000 of 100,000")
+    page.get_by_role("button", name="Archive", exact=True).click()
+    expect(box).to_be_visible()
+    page.get_by_role("button", name="Classifications", exact=True).click()
+    expect(box).to_be_hidden()
+
+
+def test_csv_validation(page):
+    header = "sighting_id,date,location,shape,duration_seconds,description,evidence,credibility_score\n"
+    rows = "1,2024-02-29,India,Disc,60,First,Yes,8\n2,2024-03-31,USA,Orb,180,Second,No,4\n"
+    def load(body):
+        page.unroute("**/*.csv")
+        page.route("**/*.csv", lambda route: route.fulfill(body=header + body))
+        page.reload()
+    load(rows)
+    expect(page.locator(".kpi strong").first).to_have_text("2")
+    expect(page.locator(".source-check summary")).not_to_contain_text("Likely synthetic")
+    page.locator(".source-check summary").click()
+    expect(page.locator(".source-profile dd")).to_have_text(["2 of 2", "2", "2 records", "1–1"])
+    expect(page.locator(".kpi").nth(1)).to_contain_text("50.0%")
+    expect(page.locator(".kpi").nth(2)).to_contain_text("6.00")
+    expect(page.locator(".kpi").nth(3)).to_contain_text("2.0 min")
+    for invalid in [rows.replace("2024-02-29","2023-02-29"), rows.replace("2,2024-", "1,2024-"), rows.replace("First", " ")]:
+        load(invalid)
+        expect(page.locator(".status").first).to_contain_text("Invalid record")
+        expect(page.locator(".kpi")).to_have_count(0)
+
+
 def test_reading_room(page):
     import re
     page.locator(".pr-banner").click()
@@ -350,6 +387,8 @@ def test_reading_room(page):
 
 if __name__ == "__main__":
     for check in (
+        test_source_context,
+        test_csv_validation,
         test_reading_room,
         test_pursue_places_and_isolation,
         test_pursue_media_and_search,

@@ -228,7 +228,7 @@ const ObservatoryEarth = (() => {
     const readout=el('span','globe-readout',undefined,selection);
     readout.setAttribute('aria-live','polite');
     const apply=btn('',()=>{if(selected){const name=selected;if(expanded){dialog.close();restore()}onFilter(name)}},selection,'globe-filter');
-    el('div','earth-note','Markers represent countries. Exact sighting locations are unavailable.',host);
+    el('div','earth-note','Unverified sample · Markers represent countries. Exact sighting locations are unavailable.',host);
     const spacer=document.createElement('div');
     const anchor=document.createComment('Earth explorer');
     parent.insertBefore(anchor,host);
