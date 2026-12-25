@@ -211,7 +211,7 @@ const ObservatoryEarth = (() => {
     const launch=btn('Explore Earth',open,toolbar,'earth-launch');
     icon(launch,'Expand');
     launch.setAttribute('aria-haspopup','dialog');
-    const sourceButton=btn('PURSUE files',()=>{
+    const sourceButton=btn('Sources',()=>{
       const resume=running;
       stopSpin();
       if(playing){playing=false;updatePlayback()}

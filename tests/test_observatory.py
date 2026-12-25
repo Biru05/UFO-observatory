@@ -326,8 +326,31 @@ def test_pursue_media_and_search(page):
     expect(page.locator(".earth-launch")).to_be_focused()
 
 
+def test_reading_room(page):
+    import re
+    page.locator(".pr-banner").click()
+    page.get_by_text("Greer library", exact=True).click()
+    expect(page.locator(".rr-summary strong")).to_have_text(["150", "8", "80"])
+    for i, count in enumerate([5, 2, 1, 1]):
+        page.locator(".rr-menu button").nth(i).click()
+        expect(page.locator(".rr-item")).to_have_count(count)
+        if i >= 2:
+            domain = "nationalarchives" if i == 2 else "www.fbi.gov"
+            expect(page.locator(f".rr-body a[href*='{domain}']")).to_be_visible()
+    page.locator(".rr-all").click()
+    ids = re.findall(r"#\d+", " ".join(page.locator(".rr-numbers").all_text_contents()))
+    assert len(ids) == len(set(ids)) == 150
+    page.locator(".rr-search").fill("18651")
+    expect(page.locator(".rr-numbers")).to_have_text("#18651")
+    page.get_by_role("button", name="162 files").click()
+    expect(page.locator(".pr-record")).to_have_count(162)
+    page.keyboard.press("Escape")
+    expect(page.locator(".kpi").first).to_contain_text("100,000")
+
+
 if __name__ == "__main__":
     for check in (
+        test_reading_room,
         test_pursue_places_and_isolation,
         test_pursue_media_and_search,
         test_shape_filters_and_archive_position,

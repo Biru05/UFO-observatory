@@ -326,10 +326,10 @@ const release=btn('',()=>{
  scene.setVisible(false);
  ReleaseAtlas.open(release,S.motion,()=>scene.setVisible(S.page==='Overview'));
 },view,'pr-banner');
-el('span','pr-kicker','PURSUE  /  01',release);
-el('strong','','Places in the files',release);
-el('span','pr-count','8 mapped places · 162 source files',release);
-el('span','pr-link','Explore release →',release);
+el('span','pr-kicker','Source library',release);
+el('strong','','PURSUE 01  +  Greer archive',release);
+el('span','pr-count','8 mapped places · 2 collections',release);
+el('span','pr-link','Explore →',release);
 let grid=el('div','grid primary',undefined,view);expandable('Sightings over time',S.from===S.to?'REPORTS BY MONTH':'REPORTS BY YEAR',line,c.years,grid);expandable('Sightings by country','DRAG TO ROTATE · SELECT A COUNTRY',globe,c.locations,grid);
 let section=panel('Reported shapes','Select a shape to inspect its reports',view);let cards=el('div','cards',undefined,section.p);shapes.forEach((s,i)=>{let r=c.byShape.find(r=>value(r,'Shape')===s),v=r?num(r,'Reports'):0;let b=btn('',()=>focusShape(s),cards,'glass shape-card');signature(s,b);el('h3','',s,b);el('strong','',fmt(v),b);let track=el('div','mini-track',undefined,b);el('span','',undefined,track).style.width=(n?v/n*100:0)+'%';el('p','',pct(v,n)+' of filtered reports',b);b.disabled=S.shape!=='All'&&S.shape!==s;el('span','tiny',b.disabled?'EXCLUDED BY SHAPE FILTER':'Inspect shape',b)});
 let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape frequency','COUNTS · COMMON ZERO BASELINE',(p,r)=>bars(p,r,'Shape',focusShape),c.byShape,lower);expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower);

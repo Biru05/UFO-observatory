@@ -41,7 +41,8 @@ const ReleaseAtlas=(()=>{
     const nav=node('div','pr-tabs','',dlg);
     const caseBtn=button(nav,'8 places',()=>tab(false));
     const fileBtn=button(nav,'162 files',()=>tab(true));
-    link(nav,'War.gov',portal);
+    const greer=button(nav,'Greer library',()=>tab(false,true));
+    const gov=link(nav,'War.gov',portal);
     const cases=node('div','pr-cases','',dlg);
     const panel=node('section','pr-visual','',cases);
     const stage=node('div','pr-map','',panel);
@@ -199,6 +200,7 @@ const ReleaseAtlas=(()=>{
       }
       results.scrollTop=0;
     }
+    const room=readingRoom(dlg,{node,button,link});
     const footer=node('div','pr-sources','',dlg);
     node('span','','Release 01 index · Separate from Kaggle',footer);
     link(footer,'First release article',releaseArticles[0]);
@@ -206,12 +208,18 @@ const ReleaseAtlas=(()=>{
     link(footer,'Index mirror','https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv');
     link(footer,'GeoNames','https://www.geonames.org/');
     link(footer,'CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
-    function tab(filesOpen){
-      cases.hidden=filesOpen;archive.hidden=!filesOpen;
+    function tab(filesOpen,reading=false){
+      room.hidden=!reading;
+      footer.hidden=gov.hidden=reading;
+      greer.setAttribute('aria-pressed',String(reading));
+      title.firstElementChild.textContent=reading?'Independent archive  /  Steven Greer':'PURSUE   /   RELEASE 01    ·    8 MAY 2026';
+      title.lastElementChild.textContent=reading?'Reading room':filesOpen?'Release index':'Places in the files';
+      dlg.setAttribute('aria-label',reading?'Greer reading room':'PURSUE Release 01');
+      cases.hidden=reading||filesOpen;archive.hidden=reading||!filesOpen;
       fileBtn.setAttribute('aria-pressed',String(filesOpen));
-      caseBtn.setAttribute('aria-pressed',String(!filesOpen));
+      caseBtn.setAttribute('aria-pressed',String(!reading&&!filesOpen));
       dlg.scrollTop=0;
-      if(filesOpen)search();else draw();
+      if(filesOpen)search();else if(!reading)draw();
     }
     dlg.addEventListener('close',()=>{
       closed=true;cancelAnimationFrame(frame);resizer.disconnect();dlg.remove();
