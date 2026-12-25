@@ -7,3 +7,21 @@ header{flex-wrap:wrap}.motion-toggle{font-size:10px;padding:7px 10px;letter-spac
 .globe-world{position:relative;margin-top:5px}.globe-toolbar{display:flex;gap:8px;justify-content:flex-end}.globe-control{font-size:10px;padding:6px 9px}.globe-layout{display:grid;grid-template-columns:minmax(185px,1fr) 123px;align-items:center;gap:7px}.globe-stage{cursor:grab;touch-action:none;min-width:0;user-select:none}.globe-stage.dragging{cursor:grabbing}.world-sphere{display:block;width:100%;max-height:330px;filter:drop-shadow(0 12px 18px #0003);outline-offset:-12px}.world-sphere:focus-visible{outline:2px solid var(--sand)}.globe-countries{display:grid;gap:4px}.globe-country{padding:7px 8px;border-radius:7px;background:#ffffff04;border-color:transparent;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;text-align:left}.globe-country strong{font-weight:450;font-variant-numeric:tabular-nums;color:var(--sand)}.globe-country.selected{background:#d5b99420;border-color:#d5b99470}.country-marker{cursor:pointer}.country-marker .country-label{fill:#f0f3ed;font-size:8px;paint-order:stroke;stroke:#1c383d;stroke-width:3px;stroke-linejoin:round}.country-marker .marker-halo{animation:signal-pulse 3.5s ease-out infinite;transform-box:fill-box;transform-origin:center}.country-marker.is-selected .marker-halo{stroke:#fff;stroke-width:2}.globe-readout{min-height:30px;color:var(--muted);font-size:10px;line-height:1.6;padding-top:6px}.globe-bottom{display:flex;justify-content:flex-start;margin-bottom:10px}.globe-filter{font-size:10px;padding:7px 10px}.globe-filter:disabled{opacity:.35;cursor:default;transform:none}.globe-world>.tiny{font-size:8px;display:block;letter-spacing:1px;color:#adbfba;line-height:1.5}.modal.globe-panel .globe-layout{grid-template-columns:minmax(200px,1fr) 180px}.modal .world-sphere{max-height:470px}.modal .globe-country{font-size:12px;padding:11px}.grid:has(.globe-panel)>.panel:first-child .chart{height:355px}.globe-panel+.panel{margin-top:16px}.motion-off .craft,.motion-off .hero-art svg,.motion-off .marker-halo,.motion-off .sig-jellyfish path{animation-play-state:paused!important}.motion-off .hero-art:before,.motion-off .hero-art:after{animation-play-state:paused!important}@keyframes signal-pulse{0%{transform:scale(.75);opacity:.5}85%,100%{transform:scale(1.9);opacity:0}}@media(max-width:550px){.globe-layout{grid-template-columns:minmax(145px,1fr) 105px}.globe-country{font-size:9px;padding:6px}.globe-control{font-size:9px}.modal.globe-panel .globe-layout{grid-template-columns:minmax(150px,1fr) 105px}.modal .globe-country{font-size:9px;padding:6px}.motion-toggle{margin-left:0}.grid:has(.globe-panel)>.panel:first-child .chart{height:220px}}@media(prefers-reduced-motion:reduce){.craft,.marker-halo,.sig-jellyfish path{animation:none!important}}
 
 .archive-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:16px;align-items:start}.archive-records{grid-column:1;grid-row:1}.archive-layout>.panel{margin-top:0}.archive-layout .table-wrap{max-height:520px;overflow:auto;min-height:130px}.archive-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 13px}.archive-page{padding:7px 11px;font-size:11px}.archive-page:disabled{opacity:.35;cursor:default;transform:none}.archive-records .status{color:var(--muted);line-height:1.6}.archive-records td,.archive-records th{white-space:nowrap;padding:10px 9px}.archive-records td{font-variant-numeric:tabular-nums}@media(max-width:1000px){.archive-layout{grid-template-columns:minmax(0,1fr)}.archive-records{grid-column:auto;grid-row:auto}}
+
+nav{flex-wrap:wrap}
+nav .signal-link{color:#f1cf9f;font-size:12px;padding:12px 0;text-underline-offset:4px}
+.shape-card:disabled{cursor:default;opacity:.64;transform:none}
+@media(max-width:600px){
+ .chart{container-type:inline-size}
+ .chart text{font-size:clamp(17px,4cqw,25px)}
+ .chart,.grid:has(.globe-panel)>.panel:first-child .chart{height:173px}
+ .modal .chart{height:210px}
+ header{flex-wrap:wrap}
+}
+@media(max-width:600px){
+ .chart svg.score-chart text{font-size:16px}
+}
+@media(max-width:600px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi{min-width:0;overflow-wrap:anywhere}
+}

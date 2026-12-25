@@ -31,3 +31,13 @@ Do not double-click index.html: browsers block local CSV fetches. If Python is i
 Country markers are illustrative reference points, not precise sightings. Evidence flags and credibility scores are supplied dataset fields, not independent verification. Source descriptions repeat across the file.
 
 Third-party notices are in `src/vendor/NOTICE.txt`.
+
+## Data sources and interpretation
+
+The original Observatory and Archive use the supplied Kaggle CSV. Its exact Kaggle listing and creator have not been verified. Every row shares the same description. Report counts describe this file, and should not be treated as estimates of real-world prevalence. The evidence KPI uses the selected country, shape and years as its denominator, before filtering by evidence flag.
+
+Signal Lab is available from the main navigation. It uses separate sources for each experiment: aggregated NUFORC reports, PURSUE index metadata and the Disclosure Archives release timeline, and historical AARO closed-case percentages. Each experiment explains its source and denominator. See `tools/prepare_signal_lab.py` for the aggregate calculations.
+
+## Browser regression checks
+
+Install Playwright for Python, run `python -m playwright install chromium`, then run `python tests/test_observatory.py` from the project root. Set `UFO_CHROMIUM_PATH` to use an existing Chromium binary.
