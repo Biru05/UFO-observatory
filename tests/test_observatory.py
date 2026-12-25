@@ -108,6 +108,52 @@ def test_signal_lab_missing_snapshot(dashboard):
     expect(page.get_by_role("navigation", name="Experiments")).to_be_hidden()
 
 
+def test_night_scene_and_motion(dashboard):
+    page = dashboard
+    canvas = page.locator(".night-sky")
+    launch = page.get_by_role("button", name="View scene")
+    dialog = page.locator("dialog.theatre")
+    toggle = page.locator(".masthead .motion-toggle")
+    expect(toggle).to_have_attribute("aria-pressed", "false")
+    expect(canvas).to_be_visible()
+    page.locator("select").nth(0).select_option("India")
+    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    page.emulate_media(reduced_motion="no-preference")
+    launch.click()
+    expect(dialog).to_be_visible()
+    expect(dialog).to_have_css("opacity", "1")
+    expect(dialog.locator(".night-sky")).to_have_count(1)
+    # Count frames drawn on this specific canvas, without comparing screenshots.
+    canvas.evaluate("""node => {
+        const ctx = node.getContext('2d'), clear = ctx.clearRect.bind(ctx);
+        window.paints = 0;
+        ctx.clearRect = (...args) => { window.paints++; clear(...args); };
+    }""")
+    dialog.locator(".motion-toggle").click()
+    page.wait_for_function("window.paints > 2")
+    page.keyboard.press("Escape")
+    expect(launch).to_be_focused()
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    page.emulate_media(reduced_motion="reduce")
+    expect(toggle).to_have_attribute("aria-pressed", "false")
+    expect(page.locator(".hero .night-sky")).to_have_count(1)
+    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    page.set_viewport_size({"width": 320, "height": 800})
+    launch.click()
+    expect(dialog.locator(".exit-scene")).to_be_in_viewport()
+    assert canvas.bounding_box()["width"] == 320
+    dialog.locator(".exit-scene").click()
+    expect(launch).to_be_focused()
+    for tab in ("Classifications", "Archive"):
+        page.get_by_role("button", name=tab, exact=True).click()
+        expect(canvas).to_be_hidden()
+        expect(launch).to_be_hidden()
+    page.get_by_role("button", name="Overview", exact=True).click()
+    expect(canvas).to_be_visible()
+    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+
+
 if __name__ == "__main__":
     for check in (
         test_shape_filters_and_archive_position,
@@ -115,6 +161,7 @@ if __name__ == "__main__":
         test_monthly_chart_evidence_baseline_and_score_bands,
         test_mobile_navigation_to_signal_lab,
         test_signal_lab_missing_snapshot,
+        test_night_scene_and_motion,
     ):
         with dashboard() as page:
             check(page)

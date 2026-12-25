@@ -5,12 +5,12 @@ A standalone interactive dashboard with animated UFO silhouettes, rotating dragg
 ## Publish with GitHub Pages
 
 1. Create a public repository named `ufo-observatory`.
-2. Extract the ZIP locally. Upload its CONTENTS, keeping the `src` and `data` folders intact. `index.html` must be at repository root. Do not upload the ZIP itself.
+2. Extract the ZIP locally. Upload its CONTENTS, keeping the `src`, `assets` and `data` folders intact. `index.html` must be at repository root. Do not upload the ZIP itself.
 3. Commit the upload to the `main` branch.
 4. Open repository Settings → Pages. Choose Source: Deploy from a branch; Branch: main; Folder: /(root); Save.
 5. Wait for the Pages deployment to finish. Open the published URL shown in Settings → Pages.
 
-If you upload through the browser, drag the `src` and `data` folders together with `index.html`, `README.md` and `.nojekyll` onto the upload area. Some file pickers hide `.nojekyll`; the site also works without it because no build-specific paths are used.
+If you upload through the browser, drag the `src`, `assets` and `data` folders together with `index.html`, `README.md` and `.nojekyll` onto the upload area. Some file pickers hide `.nojekyll`; the site also works without it because no build-specific paths are used.
 
 ## Data and privacy
 
@@ -25,8 +25,11 @@ Do not double-click index.html: browsers block local CSV fetches. If Python is i
 - Drag a globe to turn it. Use arrow keys when the globe is focused. Space pauses/resumes rotation; Home resets the view.
 - Select a country, then use its filter button.
 - Open shape cards or expand charts for focus mode. Escape closes a focus view.
-- The Motion control pauses shapes and globes. Reduced-motion preferences are respected.
+- On Overview, choose **View scene** to expand the illustrated night sky. Use **Close** or Escape to return with your filters intact.
+- The Motion control in either view pauses the scene, shapes and globes. Motion starts off when the browser requests reduced motion. The scene also pauses when it leaves the viewport.
 - Archive displays 40 records per page, newest first, and supports all dashboard filters.
+
+The mountain lake is an AI-generated illustration. The spacecraft, light and reflections are drawn in the browser. The scene is decorative and represents no specific report.
 
 Country markers are illustrative reference points, not precise sightings. Evidence flags and credibility scores are supplied dataset fields, not independent verification. Source descriptions repeat across the file.
 

@@ -73,8 +73,6 @@ option{color:var(--ink);background:#13383a}
 .motion-toggle[aria-pressed=true]:before{background:radial-gradient(circle at 73% 50%,var(--a) 4px,transparent 5px),#74d7ba4a}
 .hero{position:relative;display:flex;align-items:center;min-height:clamp(210px,17vw,265px);isolation:isolate}
 .hero.compact{min-height:172px}
-.hero-art{position:absolute;right:-2%;width:49%;height:100%;z-index:-1}
-.sky-disc{width:100%;height:100%;object-fit:contain;animation:float 8s ease-in-out infinite}
 .eyebrow,.ref,.lab section>small{
  display:flex;gap:12px;align-items:center;text-transform:uppercase;font:600 .75rem/1.5 ui-monospace,monospace;
  letter-spacing:.145em;color:var(--sand)
@@ -176,7 +174,6 @@ tbody tr:hover{background:#c6f4e90c}
 .loading{opacity:.65;pointer-events:none}
 .error,.empty{padding:25px;color:var(--sand)}
 .sr{position:absolute;left:-9999px}
-@keyframes float{50%{transform:translateY(-5px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.95)}}
 @keyframes signal-pulse{0%{transform:scale(.75);opacity:.5}85%,100%{transform:scale(1.9);opacity:0}}
@@ -184,6 +181,7 @@ tbody tr:hover{background:#c6f4e90c}
 @keyframes craft-orbit{0%,100%{transform:translateY(0) rotateY(-22deg) rotateZ(-3deg)}50%{transform:translateY(-5px) rotateY(28deg) rotateZ(3deg)}}@keyframes tetra-turn{0%{transform:rotateY(0deg) rotateZ(-7deg)}50%{transform:rotateY(180deg) rotateZ(7deg)}100%{transform:rotateY(360deg) rotateZ(-7deg)}}@keyframes orb-turn{to{transform:rotate(360deg)}}@keyframes cylinder-roll{0%,100%{transform:translateY(2px) rotate(-7deg) rotateX(0)}50%{transform:translateY(-5px) rotate(14deg) rotateX(35deg)}}@keyframes manta-glide{0%,100%{transform:translate(-4px,2px) rotateY(-20deg) rotate(-5deg)}50%{transform:translate(4px,-4px) rotateY(25deg) rotate(6deg)}}@keyframes jelly-drift{0%,100%{transform:translateY(4px) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}@keyframes jelly-breathe{50%{transform:scale(1.04,.94)}}
 
 .motion-off *{animation-play-state:paused!important}
+.motion-off :is(.theatre,.modal,.modal-backdrop){animation:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:1220px){
  .filters label{flex-direction:column;align-items:stretch;gap:4px}
@@ -202,7 +200,6 @@ tbody tr:hover{background:#c6f4e90c}
  .grid,.grid.primary{grid-template-columns:minmax(0,1fr)}
  .hero{min-height:196px}
  .intro{max-width:63%}
- .hero-art{width:43%}
  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
  .library,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .chart text{font-size:16px}
@@ -215,7 +212,6 @@ tbody tr:hover{background:#c6f4e90c}
  .filters select{padding-left:9px}
  .kpi .tiny{font-size:.72rem;letter-spacing:.04em}
  .modal .kpis{grid-template-columns:1fr}
- .hero-art{width:45%;right:0}
  .hero h1 em{display:block}
  .intro{max-width:62%}
  .hero{padding:22px 0}
@@ -233,7 +229,6 @@ tbody tr:hover{background:#c6f4e90c}
  .motion-toggle{font-size:.78rem;padding:8px;gap:5px}
  .hero{min-height:150px}
  .intro{max-width:100%}
- .hero-art{width:44%;top:14px;height:110px;right:0}
  .hero h1{font-size:clamp(28px,7.3vw,40px);max-width:68%;margin:10px 0}
  .hero .eyebrow{font-size:.63rem;letter-spacing:.05em;gap:5px}
  .hero .eyebrow:before{width:16px}
@@ -356,3 +351,167 @@ tbody tr:hover{background:#c6f4e90c}
  .archive-records td:nth-child(-n+2):before{display:inline;margin-right:5px}
 }
 .band-note{font-size:.8rem;color:var(--muted);margin-top:9px}
+
+/* The nocturnal setting belongs to the overview. Keep the working
+   views compact, and let the filter bar sit above the foreground. */
+.shell.overlook{
+ --scene-height:clamp(364px,31vw,530px);
+ --header-height:80px;
+}
+body:has(.overlook){overflow-x:clip}
+.overlook .masthead{
+ position:relative;
+ z-index:1;
+ border-color:#cdf0e226;
+}
+.overlook .hero{
+ isolation:auto;
+ min-height:calc(var(--scene-height) - var(--header-height) - 12px);
+ padding-block:clamp(30px,3.3vw,60px);
+}
+.hero-art{
+ position:absolute;
+ left:50%;
+ transform:translateX(-50%);
+ width:100vw;
+ height:calc(100% + var(--header-height) + 27px);
+ top:calc(-1 * var(--header-height));
+ pointer-events:none;
+ overflow:hidden;
+ background-image:url("../assets/nocturne.webp");
+ background-position:73% 84.9%;
+ background-size:cover;
+ background-repeat:no-repeat;
+ background-color:#0a262a;
+}
+.night-sky,.hero-art:after{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+}
+.hero-art:after{
+ content:'';
+ background:
+ linear-gradient(90deg,#06171bef,#081a1daf 25%,#0a1b1e42 46%,transparent 64%),
+ linear-gradient(#061b20bc,transparent 27%,transparent 78%,#081e22ad);
+}
+.hero .hero-art{mask-image:linear-gradient(black 77%,#000e 84%,transparent)}
+.overlook .intro{
+ z-index:1;
+ max-width:min(51%,670px);
+ text-shadow:0 2px 20px #020d0f8c;
+}
+.overlook h1{
+ font-size:clamp(48px,4.7vw,77px);
+ font-weight:350;
+ letter-spacing:-.052em;
+ line-height:1.01;
+ margin:16px 0 14px;
+}
+.overlook h1 em{
+ display:block;
+ font-size:1.07em;
+ font-weight:400;
+ color:#b4f3da;
+}
+.overlook .sub{color:#c4dad6;max-width:52ch;text-wrap:balance}
+.overlook .filters{
+ position:relative;
+ background:linear-gradient(113deg,#d3f8ee12,#8dc8c012),#0a242bc2;
+ border-top-color:#d0f8e754;
+ box-shadow:0 14px 34px #00151c40,inset 0 1px 0 #f3fffe12;
+}
+.open-scene,.scene-toolbar button,.overlook .motion-toggle{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ border:1px solid #c8eee238;
+ color:#e4f8f2;
+ background-color:#0b212798;
+ backdrop-filter:blur(12px);
+ border-radius:30px;
+}
+.open-scene{
+ position:absolute;
+ bottom:22px;
+ right:0;
+ font-size:.815rem;
+ gap:9px;
+ padding:10px 15px;
+}
+.open-scene .icon{width:16px;height:16px}
+.open-scene:hover:enabled,.scene-toolbar button:hover:enabled{background-color:#204444d9}
+.scene-open{overflow:hidden}
+.theatre{
+ width:100vw;
+ height:100dvh;
+ max-width:none;
+ max-height:none;
+ margin:0;
+ border:0;
+ padding:0;
+ background:#06171c;
+ overflow:hidden;
+}
+.theatre::backdrop{background:#031012}
+.theatre[open]{display:grid;place-items:center;animation:fade .42s ease-out}
+.theatre .hero-art{
+ width:100%;
+ height:100%;
+ top:auto;
+ left:auto;
+ transform:none;
+ background-size:cover;
+ background-position:60% 84.9%;
+ pointer-events:auto;
+}
+.theatre .hero-art:after{background:radial-gradient(ellipse,#08161400 54%,#000b1277)}
+.scene-toolbar{
+ position:absolute;
+ top:max(20px,env(safe-area-inset-top));
+ right:max(24px,env(safe-area-inset-right));
+ display:flex;
+ gap:12px;
+}
+.scene-toolbar .exit-scene{order:3}
+.scene-toolbar .exit-scene:after{content:'×';margin-left:8px;font-size:1.2rem;line-height:1}
+@media (max-width:1150px){
+ .overlook .intro{max-width:54%}
+ .overlook h1{font-size:clamp(42px,5.15vw,58px)}
+ .overlook .sub{font-size:.95rem}
+}
+@media (max-width:960px){
+ .shell.overlook{--header-height:106px;--scene-height:378px}
+ .overlook .masthead{background:linear-gradient(#071b2020,#071b200a)}
+ .overlook h1{font-size:clamp(37px,5.4vw,51px)}
+ .overlook .sub{max-width:32ch}
+ .overlook .eyebrow{font-size:.69rem;letter-spacing:.1em}
+ .open-scene{padding:9px 12px;bottom:17px}
+}
+@media (max-aspect-ratio:1/1){
+ .theatre .hero-art{background-position:74% 84.9%}
+}
+@media (max-width:680px){
+ .shell.overlook{--scene-height:340px}
+ .overlook .intro{max-width:56%}
+ .overlook h1{max-width:none;font-size:clamp(28px,5.8vw,38px)}
+ .overlook .sub{font-size:.84rem;line-height:1.42}
+ .overlook .eyebrow{font-size:.625rem;letter-spacing:.06em}
+ .overlook .eyebrow:before{display:none}
+ .open-scene{font-size:.75rem;padding:9px 12px;gap:5px}
+}
+@media (max-width:480px){
+ .shell.overlook{--scene-height:346px}
+ .overlook .hero{padding-top:30px;align-items:center}
+ .overlook .intro{max-width:59%}
+ .overlook h1{font-size:clamp(26px,6.8vw,32px);line-height:1.08}
+ .overlook .sub{font-size:.8rem;max-width:25ch}
+ .overlook .eyebrow{font-size:clamp(.52rem,2.5vw,.59rem);letter-spacing:.03em;white-space:nowrap}
+ .overlook .nav button,.overlook .signal-link{color:#cce3de}
+ .overlook .nav .active{color:var(--a)}
+ .hero-art:after{
+  background:linear-gradient(90deg,#06171be8, #07191bbb 32%,#081c1d21 65%,transparent 78%),
+    linear-gradient(#061b20ed, #071c2070 22%,transparent 43%,transparent 82%,#0a272a9c);
+ }
+}

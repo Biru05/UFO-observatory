@@ -24,7 +24,7 @@ else if(kind==='Jellyfish'){path('M53 48 A37 34 0 0 1 127 48 M60 48 L60 85 Q65 9
 else if(kind==='Manta Ray'){path('M24 60 Q58 38 82 31 Q98 56 151 49 Q155 67 113 70 Q99 100 85 82 Q50 83 24 60 Z')}
 else if(kind==='Blob'||kind==='Bright Star'){path('M90 18 Q112 8 125 35 Q148 42 133 69 Q141 91 111 96 Q92 116 72 96 Q42 99 43 73 Q23 54 49 34 Q63 12 90 18 Z');if(kind==='Bright Star')path('M58 40 L120 42 L91 89 Z M58 40 L91 59 L120 42 M91 59 L91 89')}
 else {path('M62 39 Q64 14 93 17 Q129 18 126 46 Q125 62 95 69 L95 80');svg('circle',{cx:95,cy:99,r:2,...a},g)}return outer}
-const shell=el('main','shell',undefined,root);
+const shell=el('main','shell overlook',undefined,root);
 const head=el('header','masthead',undefined,shell);
 el('div','brand','UFO Observatory',head);
 const icons={
@@ -44,7 +44,20 @@ function icon(target,kind){
  svg('path',{d:icons[kind]},node);
  target.prepend(node);
 }
-let motionButton=btn(S.motion?'Motion: On':'Motion: Off',()=>{S.motion=!S.motion;document.body.classList.toggle('motion-off',!S.motion);motionButton.textContent=S.motion?'Motion: On':'Motion: Off';motionButton.setAttribute('aria-pressed',String(S.motion));S.globes.forEach(g=>g.setMotion(S.motion))},head,'motion-toggle');motionButton.setAttribute('aria-pressed',String(S.motion));motionButton.setAttribute('aria-label','Animate UFO shapes and globes');
+const motionButton=btn('',toggleMotion,head,'motion-toggle');
+function toggleMotion(){
+ setMotion(!S.motion);
+}
+function setMotion(enabled){
+ S.motion=enabled;
+ document.body.classList.toggle('motion-off',!enabled);
+ for(const control of [motionButton,sceneMotion]){
+  control.textContent=enabled?'Motion: On':'Motion: Off';
+  control.setAttribute('aria-pressed',String(enabled));
+ }
+ S.globes.forEach(globe=>globe.setMotion(enabled));
+ scene.setMotion(enabled);
+}
 let nav=el('nav','nav',undefined,head);nav.setAttribute('aria-label','Main sections');['Overview','Classifications','Archive'].forEach(page=>{
  const tab=btn(page,()=>{S.page=page;draw()},nav);
  icon(tab,page);
@@ -59,111 +72,42 @@ const heading=el('h1','',undefined,intro);
 const summary=el('p','sub',undefined,intro);
 const art=el('div','hero-art',undefined,hero);
 art.setAttribute('aria-hidden','true');
-drawDisc(art);
+const scene=createNightScene(art,S.motion);
+const expandScene=btn('View scene',openScene,hero,'open-scene');
+icon(expandScene,'Expand');
+expandScene.setAttribute('aria-haspopup','dialog');
+const theatre=el('dialog','theatre',undefined,document.body);
+theatre.setAttribute('aria-label','An illustrated craft above a mountain lake');
+const toolbar=el('div','scene-toolbar',undefined,theatre);
+const sceneMotion=btn('',toggleMotion,toolbar,'motion-toggle');
+const exitScene=btn('Close',()=>theatre.close(),toolbar,'exit-scene');
+setMotion(S.motion);
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',event=>{
+ if(event.matches)setMotion(false);
+});
 
-function drawDisc(parent){
- const canvas=el('canvas','sky-disc',undefined,parent);
- canvas.width=1440;
- canvas.height=480;
- const ctx=canvas.getContext('2d');
- ctx.scale(2,2);
- ctx.translate(373,121);
- const tau=Math.PI*2;
- function oval(x,y,w,h,stroke,fill,width=1){
-  ctx.beginPath();
-  ctx.ellipse(x,y,w,h,0,0,tau);
-  if(fill){ctx.fillStyle=fill;ctx.fill()}
-  if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke()}
- }
- function glow(x,y,r,color){
-  const light=ctx.createRadialGradient(x,y,0,x,y,r);
-  light.addColorStop(0,color);
-  light.addColorStop(1,'transparent');
-  oval(x,y,r,r,null,light);
- }
- glow(0,-8,200,'#86ffdd65');
- for(const angle of [-.19,.14]){
-  ctx.save();
-  ctx.rotate(angle);
-  oval(0,0,305,77,'#c4ffed38');
-  oval(0,0,256,67,'#afffe429');
-  for(const t of [.42,2.9,4.66]){
-   const x=305*Math.cos(t),y=77*Math.sin(t);
-   glow(x,y,12,'#b4ffe6a0');
-   oval(x,y,2,2,null,'#f6e3b6');
-  }
-  ctx.restore();
- }
- for(let i=0;i<200;i++){
-  const angle=i*tau/200;
-  const length=i%10?3:9;
-  ctx.strokeStyle=i%10?'#ccfcea40':'#c3ffead0';
-  ctx.beginPath();
-  ctx.moveTo(194*Math.cos(angle),107*Math.sin(angle));
-  ctx.lineTo((194+length)*Math.cos(angle),(107+length)*Math.sin(angle));
-  ctx.stroke();
- }
- ctx.rotate(-.115);
- // Reflect the sky and warm rim lights across the curved hull.
- const metal=ctx.createLinearGradient(-144,0,144,0);
- ['#81c4b5','#d7fff4','#62988c','#184140','#498978','#b4f9dc'].forEach((c,i)=>metal.addColorStop(i/5,c));
- const dome=ctx.createRadialGradient(-28,-43,2,0,-22,74);
- dome.addColorStop(0,'#a4e8da');
- dome.addColorStop(.42,'#376f6a');
- dome.addColorStop(1,'#0c222b');
- oval(0,6,148,39,'#cefdee',metal,1.4);
- oval(0,8,144,35,'#093230','#12333a',2);
- oval(0,8,133,30,'#d5fff8',null,1.1);
- oval(0,13,103,27,'#8ae1c7','#1c3c3d');
- for(let i=0;i<52;i++){
-  const a=i*tau/52;
-  oval(121*Math.cos(a),9+29*Math.sin(a),2.3,1.2,null,i%3?'#92cec4':'#fff0c1');
- }
- oval(0,16,74,24,'#c6fae8',dome);
- oval(0,23,57,18,'#619794','#0c2d31');
- for(let i=0;i<5;i++)oval(0,26,48-i*6,13-i*1.6,'#96e9d288');
- oval(0,29,24,6,'#c3fbe7','#b5fbe0');
- ctx.save();
- ctx.scale(1,.35);
- glow(0,85,78,'#a1ffde');
- ctx.restore();
- ctx.beginPath();
- ctx.moveTo(-148,5);
- ctx.bezierCurveTo(-140,-7,-86,-24,-68,-26);
- ctx.bezierCurveTo(-38,-77,34,-77,68,-26);
- ctx.bezierCurveTo(105,-18,143,-6,148,5);
- ctx.bezierCurveTo(115,36,-115,36,-148,5);
- ctx.fillStyle=dome;
- ctx.fill();
- ctx.strokeStyle=metal;
- ctx.lineWidth=1.7;
- ctx.stroke();
- for(let i=-6;i<=6;i++){
-  ctx.beginPath();
-  ctx.moveTo(11*i,-26);
-  ctx.quadraticCurveTo(7*i,-57,2*i,-58);
-  ctx.strokeStyle='#c1ffec61';
-  ctx.lineWidth=.7;
-  ctx.stroke();
- }
- for(let i=0;i<8;i++){
-  const radius=69+i*10;
-  ctx.beginPath();
-  ctx.ellipse(0,-26+i*4,radius,11+i*1.6,0,0,Math.PI);
-  ctx.strokeStyle=i===0?'#e1fff0':'#b2fbe6a0';
-  ctx.stroke();
- }
- for(let i=-7;i<=7;i++){
-  const x=18*i,y=14-x*x*.0008;
-  glow(x,y,10,'#ffe8ac88');
-  oval(x,y,3,1.4,null,'#fff0c3');
- }
+function openScene(){
+ theatre.prepend(art);
+ document.body.classList.add('scene-open');
+ theatre.showModal();
+ scene.expand(true);
+ exitScene.focus();
 }
+theatre.addEventListener('close',()=>{
+ hero.insertBefore(art,expandScene);
+ document.body.classList.remove('scene-open');
+ scene.expand(false);
+ expandScene.focus({preventScroll:true});
+});
+
 function pageHeading(){
  const overview=S.page==='Overview',gallery=S.page==='Classifications';
  hero.classList.toggle('compact',!overview);
  filters.hidden=gallery;
  art.hidden=!overview;
+ expandScene.hidden=!overview;
+ scene.setVisible(overview);
+ shell.classList.toggle('overlook',overview);
  kicker.textContent=gallery?'Skywatcher reference gallery':'Sightings explorer  /  '+(S.from===S.to?S.from:S.from+'–'+S.to);
  heading.textContent=overview?'Patterns in the ':gallery?'Visual ':'Sighting ';
  el('em','',overview?'unexplained.':gallery?'classifications':'archive',heading);
@@ -172,6 +116,7 @@ function pageHeading(){
   'Use the filters or choose a country on the globe to narrow the list.';
 }
 let filters=el('section','glass filters',undefined,shell);filters.setAttribute('aria-label','Filter sightings');
+pageHeading();
 function select(label,prop,opts){let l=el('label','',label,filters),s=el('select','',undefined,l);opts.forEach(v=>{let o=el('option','',v,s);o.value=v});s.value=S[prop];s.onchange=()=>{S[prop]=s.value;refresh()};return s}
 const controls={};controls.country=select('Country','country',['All',...countries]);controls.shape=select('Shape','shape',['All',...shapes]);controls.evidence=select('Evidence','evidence',['All','Yes','No']);
 ['from','to'].forEach((k,i)=>{let l=el('label','',i?'To':'From',filters),n=el('input','',undefined,l);n.type='number';n.min='1900';n.max='2024';n.value=S[k];n.setAttribute('aria-label',i?'End year':'Start year');controls[k]=n;n.onchange=()=>{let v=Number(n.value);if(!Number.isInteger(v)||v<1900||v>2024||(k==='from'&&v>S.to)||(k==='to'&&v<S.from)){n.value=S[k];status.textContent='Choose years between 1900 and 2024, with start before end.';return}S[k]=v;refresh()}});
@@ -396,7 +341,7 @@ function globe(parent,rows,onFilter=selectCountry){
  stage.onpointerleave=e=>{if(!stage.hasPointerCapture(e.pointerId))endDrag(e)};
  g.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home',' '].includes(e.key)){e.preventDefault();if(e.key===' '){running=!running;updateMotion();return}running=false;updateMotion();if(e.key==='ArrowLeft')lon-=12;if(e.key==='ArrowRight')lon+=12;if(e.key==='ArrowUp')lat=Math.min(80,lat+10);if(e.key==='ArrowDown')lat=Math.max(-80,lat-10);if(e.key==='Home'){lon=20;lat=15}render()}};
  const controller={host,destroy(){dead=true;cancelAnimationFrame(raf)},setMotion(v){running=v;last=0;updateMotion()}};S.globes.add(controller);
- function frame(t){if(dead)return;if(!host.isConnected){controller.destroy();S.globes.delete(controller);return}if(document.hidden){last=0;raf=requestAnimationFrame(frame);return}if(last===0)last=t;const dt=Math.min((t-last)/1000,.1);last=t;if(running&&!drag){lon=(lon+dt*7)%360;if(t-paintTime>40){render();paintTime=t}}raf=requestAnimationFrame(frame)}
+ function frame(t){if(dead)return;if(!host.isConnected){controller.destroy();S.globes.delete(controller);return}if(document.hidden||theatre.open){last=0;raf=requestAnimationFrame(frame);return}if(last===0)last=t;const dt=Math.min((t-last)/1000,.1);last=t;if(running&&!drag){lon=(lon+dt*7)%360;if(t-paintTime>40){render();paintTime=t}}raf=requestAnimationFrame(frame)}
  updateMotion();render();raf=requestAnimationFrame(frame);
  if(points.length===0)readout.textContent='No country reports in this selection.';
 }
