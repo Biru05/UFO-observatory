@@ -154,6 +154,123 @@ def test_night_scene_and_motion(dashboard):
     assert page.evaluate("document.documentElement.scrollWidth") <= 320
 
 
+def test_earth_comparison_and_timeline(page):
+    launch = page.get_by_role("button", name="Explore Earth")
+    launch.click()
+    dialog = page.locator(".earth-dialog[open]")
+    expect(dialog.locator(".earth-loading")).to_have_count(0)
+    expect(dialog.locator(".earth-time-head")).to_contain_text("100,000 reports")
+    first = dialog.get_by_label("First country")
+    second = dialog.get_by_label("Second country")
+    first.select_option("India")
+    second.select_option("USA")
+    expect(dialog.locator(".earth-delta")).to_have_text("India has 59 more reports than USA.")
+    first.select_option("USA")
+    expect(second).to_have_value("India")
+    dialog.locator(".earth-track").press("End")
+    expect(dialog.locator(".earth-period")).to_have_text("2024")
+    expect(dialog.locator(".earth-time-head")).to_contain_text("829 reports")
+    expect(dialog.locator(".earth-delta")).to_have_text("India has 18 more reports than USA.")
+    dialog.locator(".earth-play").click()
+    expect(dialog.locator(".earth-period")).to_have_text("1901", timeout=3500)
+    dialog.locator(".earth-play").click()
+    expect(dialog.locator(".earth-play")).to_have_attribute("aria-pressed", "false")
+    dialog.locator(".earth-all").click()
+    expect(dialog.locator(".earth-period")).to_have_text("1900–2024")
+    page.keyboard.press("Escape")
+    expect(launch).to_be_focused()
+    expect(page.locator(".kpi").first).to_contain_text("100,000")
+    expect(page.locator(".filters select").first).to_have_value("All")
+    page.set_viewport_size({"width": 320, "height": 790})
+    page.locator(".globe-stage").scroll_into_view_if_needed()
+    page.wait_for_function("""() => {
+        const stage = document.querySelector(".globe-stage");
+        const circle = stage.querySelector(".earth-orbit circle");
+        const canvas = stage.querySelector("canvas");
+        return Math.abs(canvas.width/canvas.height - stage.clientWidth/stage.clientHeight)<.01 &&
+          Number(circle.getAttribute("cx")) === stage.clientWidth/2;
+    }""", timeout=3000)
+    launch.click()
+    assert dialog.evaluate("d=>d.scrollWidth <= d.clientWidth")
+    dialog.locator(".earth-exit").click()
+    expect(launch).to_be_focused()
+
+
+def test_earth_archive_and_shape_filters(page):
+    start = page.get_by_role("spinbutton", name="Start year")
+    start.fill("2024")
+    start.press("Tab")
+    page.locator(".filters select").nth(2).select_option("Yes")
+    expect(page.locator(".kpi").first).to_contain_text("413")
+    page.locator(".shape-card").filter(has=page.get_by_role("heading", name="Disc", exact=True)).click()
+    page.locator(".modal .earth-launch").click()
+    dialog = page.locator(".earth-dialog[open]")
+    expect(dialog.locator(".earth-time-head")).to_contain_text("67 reports")
+    dialog.get_by_label("First country").select_option("India")
+    dialog.get_by_label("Second country").select_option("UK")
+    dialog.locator(".earth-track").press("Home")
+    expect(dialog.locator(".earth-period")).to_have_text("Jan 2024")
+    expect(dialog.locator(".earth-time-head")).to_contain_text("9 reports")
+    expect(dialog.locator(".earth-tile strong")).to_have_text(["0", "3"])
+    dialog.locator(".earth-all").click()
+    expect(dialog.locator(".earth-tile strong")).to_have_text(["6", "11"])
+    dialog.get_by_role("button", name="Filter to India").click()
+    expect(page.locator(".kpi").first.locator("strong")).to_have_text("6")
+    expect(page.locator(".earth-dialog")).to_have_count(1)
+    page.get_by_role("button", name="Archive", exact=True).click()
+    expect(page.locator(".archive-records tbody tr")).to_have_count(6)
+    page.locator(".earth-launch").click()
+    expect(dialog.locator(".earth-time-head")).to_contain_text("6 reports")
+    expect(dialog.locator(".earth-fit")).to_be_hidden()
+    expect(dialog.get_by_label("First country")).to_have_value("India")
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+
+
+def test_earth_geography_and_zoom(page):
+    # Sample all country anchors and ocean cells at latitudes where land
+    # polygons cross the date line. Those cells must remain water.
+    codes = page.evaluate("""async () => {
+        const image=new Image();
+        image.src="assets/regions.png";
+        await image.decode();
+        const canvas=document.createElement('canvas');
+        canvas.width=image.width;canvas.height=image.height;
+        const g=canvas.getContext('2d');
+        g.drawImage(image,0,0);
+        return [[134,-25],[-52,-14],[-106,57],[104,35],[10,51],[79,21],[-2,54],[-99,39],
+                [0,67],[3,71.2],[-130,-16.51],[30,-87]].map(([x,y]) =>
+          g.getImageData(Math.floor((x+180)*image.width/360),Math.floor((90-y)*image.height/180),1,1).data[0]);
+    }""")
+    assert codes == [2,3,4,5,6,7,8,9,0,0,0,1], codes
+    page.locator(".earth-launch").click()
+    dialog = page.locator(".earth-dialog[open]")
+    earth = dialog.locator(".world-sphere")
+    dialog.get_by_role("button", name="Zoom in").click()
+    expect(dialog.locator(".earth-coordinates")).to_contain_text("1.3×")
+    earth.press("+")
+    expect(dialog.locator(".earth-coordinates")).to_contain_text("1.7×")
+    earth.press("Home")
+    expect(dialog.locator(".earth-coordinates")).to_contain_text("1.0×")
+    expect(dialog.get_by_role("button", name="Zoom out")).to_be_disabled()
+    earth.press("ArrowLeft")
+    earth.press(" ")
+    expect(dialog.locator(".earth-spin")).to_have_attribute("aria-pressed", "true")
+    earth.press(" ")
+    expect(dialog.locator(".earth-spin")).to_have_attribute("aria-pressed", "false")
+
+
+def test_earth_without_map_assets(page):
+    page.route("**/assets/regions.png", lambda route: route.fulfill(status=404))
+    page.reload()
+    expect(page.locator(".earth-loading")).to_contain_text("Map unavailable")
+    page.locator(".earth-launch").click()
+    page.get_by_label("First country").select_option("Canada")
+    expect(page.locator(".earth-tile strong").first).to_have_text("12,558")
+    page.get_by_role("button", name="Filter to Canada").click()
+    expect(page.locator(".kpi").first).to_contain_text("12,558")
+
+
 if __name__ == "__main__":
     for check in (
         test_shape_filters_and_archive_position,
@@ -162,6 +279,10 @@ if __name__ == "__main__":
         test_mobile_navigation_to_signal_lab,
         test_signal_lab_missing_snapshot,
         test_night_scene_and_motion,
+        test_earth_comparison_and_timeline,
+        test_earth_archive_and_shape_filters,
+        test_earth_geography_and_zoom,
+        test_earth_without_map_assets,
     ):
         with dashboard() as page:
             check(page)

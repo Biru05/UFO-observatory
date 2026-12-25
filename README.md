@@ -22,8 +22,10 @@ Do not double-click index.html: browsers block local CSV fetches. If Python is i
 
 ## Controls
 
-- Drag a globe to turn it. Use arrow keys when the globe is focused. Space pauses/resumes rotation; Home resets the view.
-- Select a country, then use its filter button.
+- Drag the globe, pinch to zoom or use the + and − buttons. When the globe has keyboard focus, use the arrow keys to turn it, Space to toggle rotation, + and − to zoom and Home to reset.
+- Choose **Explore Earth** from Overview, Archive or a shape’s focus panel. Select countries from the map or list. **View pair** brings both comparison countries into view. The initial comparison pairs the highest report count with a nearby country when possible. With a country filter applied, the explorer stays on that country.
+- Choose **Play** to step through the filtered years, or months if a single year is selected. The chart shows the two countries on a common scale, with the selected period’s counts below. **All years** or **All months** restores totals. Playback is local to the explorer. Only the explicit country filter button changes the dashboard.
+- Close the explorer with Escape or **Close**. It restores the previous zoom and orientation.
 - Open shape cards or expand charts for focus mode. Escape closes a focus view.
 - On Overview, choose **View scene** to expand the illustrated night sky. Use **Close** or Escape to return with your filters intact.
 - The Motion control in either view pauses the scene, shapes and globes. Motion starts off when the browser requests reduced motion. The scene also pauses when it leaves the viewport.
@@ -31,7 +33,7 @@ Do not double-click index.html: browsers block local CSV fetches. If Python is i
 
 The mountain lake is an AI-generated illustration. The spacecraft, light and reflections are drawn in the browser. The scene is decorative and represents no specific report.
 
-Country markers are illustrative reference points, not precise sightings. Evidence flags and credibility scores are supplied dataset fields, not independent verification. Source descriptions repeat across the file.
+The map uses modern Natural Earth boundaries and NOAA ETOPO1 relief for geographic context. Borders remain fixed during playback. Markers identify countries because the CSV has no sighting coordinates. Lighting and atmospheric effects are illustrative. Report counts come from the Kaggle CSV alone. A zero means no matching rows in this file. Evidence flags and credibility scores are supplied dataset fields, not independent verification. Source descriptions repeat across the file.
 
 Third-party notices are in `src/vendor/NOTICE.txt`.
 

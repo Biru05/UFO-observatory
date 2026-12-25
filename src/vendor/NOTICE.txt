@@ -1,4 +1,34 @@
 D3 7.9.0: Copyright 2010-2023 Mike Bostock, ISC license, https://github.com/d3/d3
 TopoJSON Client 3.1.0: Copyright 2012-2019 Mike Bostock, ISC license, https://github.com/topojson/topojson-client
 World Atlas 2 land-110m: Natural Earth public-domain geography via https://github.com/topojson/world-atlas
-Static basemap only. Sighting counts are read from the embedded Tableau datasource.
+
+Earth explorer map assets
+
+assets/regions.png
+Natural Earth Admin 0 country boundaries, 1:50m, via world-atlas 2.0.2 countries-50m.json.
+https://github.com/topojson/world-atlas
+The 2560 × 1280 equirectangular index raster uses 0 for water, 1 for other land, then
+2–9 for Australia, Brazil, Canada, China, Germany, India, the UK and the USA.
+The map is split at the antimeridian before rasterization. Borders are illustrative.
+Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+assets/relief.webp
+Amante, C. and B.W. Eakins (2009). ETOPO1, NOAA National Geophysical Data Center.
+https://doi.org/10.7289/V5C8276M
+Relief visualization from etopo1.jpg in basemap-data 2.0.0, converted to grayscale
+and reduced to 2560 × 1280 for use as a texture. Accessed 25 December 2026.
+https://matplotlib.org/basemap/stable/users/geography.html
+
+The geographic layers are static. Sighting counts come from the supplied Kaggle CSV.
