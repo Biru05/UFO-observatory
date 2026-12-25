@@ -41,3 +41,13 @@ Signal Lab is available from the main navigation. It uses separate sources for e
 ## Browser regression checks
 
 Install Playwright for Python, run `python -m playwright install chromium`, then run `python tests/test_observatory.py` from the project root. Set `UFO_CHROMIUM_PATH` to use an existing Chromium binary.
+
+## Refresh the Signal Lab data
+
+Signal Lab reads the versioned aggregate snapshot at `data/signal-lab.json`. It is served alongside the app and never requests data from upstream sources in the visitor's browser.
+
+1. Obtain the three source CSVs listed under the lab's **Sources and snapshot quality**. Use the NUFORC scrubbed snapshot as `nuforc.csv`, the Release 01 PURSUE mirror as `pursue.csv`, and the Disclosure Archives event export as `disclosure.csv`. Keep these files outside the repo.
+2. Run `python tools/prepare_signal_lab.py /path/to/input-folder data/signal-lab.json --retrieved YYYY-MM-DD` using the date you obtained the inputs. The script uses the Python standard library.
+3. Review changes in row counts, available dates and release numbers before committing. The snapshot records the input hashes. The AARO closed-case percentages are a transcription of the historical chart ending on 10 October 2024.
+
+Civilian counts, document-index rows, editorial release totals and official closed cases have different units and coverage. The experiments keep their populations separate. The public snapshot includes no civilian record text, names or coordinates.

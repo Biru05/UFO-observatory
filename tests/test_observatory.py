@@ -90,9 +90,22 @@ def test_mobile_navigation_to_signal_lab(dashboard):
     expect(page.locator("#ratio")).to_have_text("2.11×")
     page.get_by_role("button", name="Time vault", exact=False).click()
     expect(page.locator("#count")).to_have_text("21")
+    expect(page.locator("#known")).to_have_text("of 101 dated rows")
+    expect(page.locator("#batch")).to_contain_text("158 files")
+    page.locator("#release").select_option(index=8)
+    expect(page.locator("#batch")).to_contain_text("81 files")
     page.get_by_role("button", name="Closed cases", exact=False).click()
     page.get_by_role("button", name="Reveal the result").click()
     expect(page.locator("#difference")).to_contain_text("75%")
+
+
+def test_signal_lab_missing_snapshot(dashboard):
+    page = dashboard
+    page.route("**/data/signal-lab.json", lambda route: route.fulfill(status=404))
+    page.get_by_role("link", name="Signal Lab", exact=False).click()
+    expect(page.get_by_role("status")).to_contain_text("Snapshot request failed (HTTP 404)")
+    expect(page.get_by_role("button", name="Reload Signal Lab")).to_be_visible()
+    expect(page.get_by_role("navigation", name="Experiments")).to_be_hidden()
 
 
 if __name__ == "__main__":
@@ -101,6 +114,7 @@ if __name__ == "__main__":
         test_globe_marker_click_and_drag,
         test_monthly_chart_evidence_baseline_and_score_bands,
         test_mobile_navigation_to_signal_lab,
+        test_signal_lab_missing_snapshot,
     ):
         with dashboard() as page:
             check(page)

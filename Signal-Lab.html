@@ -1,12 +1,13 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Lab · UFO Observatory</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 5%,#345c5c,transparent 55%),linear-gradient(150deg,#0f2026,#142e31 52%,#272d2c);color:#f3f6ed;font:16px/1.52 system-ui,sans-serif;min-height:100vh}main{max-width:1140px;margin:auto;padding:26px 4vw 70px}header,.flex,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ffffff2b;padding-bottom:18px;margin-bottom:30px}.tag,small{font:600 11px/1.6 ui-monospace,monospace;letter-spacing:1.6px;text-transform:uppercase;color:#b8d5cf}h1,h2,big{font-weight:350;line-height:1.08;letter-spacing:-.04em;margin:12px 0}h1{font-size:clamp(34px,5vw,61px)}h2{font-size:clamp(26px,3vw,39px)}p{max-width:70ch;color:#c3d6d2;margin:10px 0 18px}a{color:#f1cf9f;text-underline-offset:4px}nav{margin:24px 0}button,select{cursor:pointer;color:inherit;font:inherit;font-size:14px;padding:11px 15px;border-radius:25px;border:1px solid #ffffff40;background:#142e32}button[aria-pressed=true],button:hover{color:#102828;background:#c8e5da}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd7a0;outline-offset:3px}.panel{padding:clamp(16px,3vw,34px);background:linear-gradient(120deg,#f9ffff0d,#04171d66);border-radius:22px;border:1px solid #ccf5e534;box-shadow:0 16px 55px #06161920;backdrop-filter:blur(16px)}.grid{display:grid;grid-template-columns:1fr 2.15fr;gap:28px;margin:28px 0 12px}big{display:block;color:#f2cd96;font-size:clamp(52px,6vw,84px);font-variant-numeric:tabular-nums}label{font-size:14px}input{accent-color:#addece;vertical-align:middle}#plot{height:230px;display:flex;gap:3px;align-items:end;border-bottom:1px solid #9fbfb5;background:repeating-linear-gradient(to top,#ffffff12 0 1px,transparent 1px 25%)}#plot button{position:relative;flex:1;padding:0;border:0;height:100%;background:transparent;border-radius:0}#plot button:hover,#plot button:focus,#plot button.chosen{background:#ffffff12}i{display:block;position:absolute;bottom:0;width:74%;left:13%;background:linear-gradient(#f4d49f,#ab805366);border-radius:4px 4px 0 0}#plot span{position:absolute;left:0;width:100%;border-top:3px solid #b2f6e5}.axis{display:flex;justify-content:space-between;font:12px monospace;margin:8px 0;color:#cee0db}.gold{color:#f4d49f}.mint{color:#b2f6e5}.note,details{font-size:14px;color:#c3d6d2;border-top:1px solid #ffffff26;margin-top:20px;padding-top:16px}summary{cursor:pointer;color:white}output{display:block;margin-top:12px;font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:14px 0}.rows div{display:grid;grid-template-columns:110px auto 46px;gap:8px;align-items:center;margin:12px 0;font-size:14px}.rows b{background:#b2e1d4;height:10px;border-radius:3px}.rows div:first-child b{background:#edcb99}section{animation:show .35s ease-out}@keyframes show{from{opacity:.3;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){section{animation:none}}@media(max-width:730px){.grid{grid-template-columns:1fr;gap:10px}nav{gap:6px}nav button{font-size:13px;padding:10px}.flex{gap:9px}#plot{height:180px;gap:1px}main{padding:18px 4vw}big{margin:6px 0}header{margin-bottom:18px}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 5%,#345c5c,transparent 55%),linear-gradient(150deg,#0f2026,#142e31 52%,#272d2c);color:#f3f6ed;font:16px/1.52 system-ui,sans-serif;min-height:100vh}main{max-width:1140px;margin:auto;padding:26px 4vw 70px}[hidden]{display:none!important}header,.flex,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ffffff2b;padding-bottom:18px;margin-bottom:30px}.tag,small{font:600 11px/1.6 ui-monospace,monospace;letter-spacing:1.6px;text-transform:uppercase;color:#b8d5cf}h1,h2,big{font-weight:350;line-height:1.08;letter-spacing:-.04em;margin:12px 0}h1{font-size:clamp(34px,5vw,61px)}h2{font-size:clamp(26px,3vw,39px)}p{max-width:70ch;color:#c3d6d2;margin:10px 0 18px}a{color:#f1cf9f;text-underline-offset:4px}nav{margin:24px 0}button,select{cursor:pointer;color:inherit;font:inherit;font-size:14px;padding:11px 15px;border-radius:25px;border:1px solid #ffffff40;background:#142e32}button[aria-pressed=true],button:hover{color:#102828;background:#c8e5da}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd7a0;outline-offset:3px}.panel{padding:clamp(16px,3vw,34px);background:linear-gradient(120deg,#f9ffff0d,#04171d66);border-radius:22px;border:1px solid #ccf5e534;box-shadow:0 16px 55px #06161920;backdrop-filter:blur(16px)}.grid{display:grid;grid-template-columns:1fr 2.15fr;gap:28px;margin:28px 0 12px}big{display:block;color:#f2cd96;font-size:clamp(52px,6vw,84px);font-variant-numeric:tabular-nums}label{font-size:14px}input{accent-color:#addece;vertical-align:middle}#plot{height:230px;display:flex;gap:3px;align-items:end;border-bottom:1px solid #9fbfb5;background:repeating-linear-gradient(to top,#ffffff12 0 1px,transparent 1px 25%)}#plot button{position:relative;flex:1;padding:0;border:0;height:100%;background:transparent;border-radius:0}#plot button:hover,#plot button:focus,#plot button.chosen{background:#ffffff12}i{display:block;position:absolute;bottom:0;width:74%;left:13%;background:linear-gradient(#f4d49f,#ab805366);border-radius:4px 4px 0 0}#plot span{position:absolute;left:0;width:100%;border-top:3px solid #b2f6e5}.axis{display:flex;justify-content:space-between;font:12px monospace;margin:8px 0;color:#cee0db}.gold{color:#f4d49f}.mint{color:#b2f6e5}.note,details{font-size:14px;color:#c3d6d2;border-top:1px solid #ffffff26;margin-top:20px;padding-top:16px}summary{cursor:pointer;color:white}output{display:block;margin-top:12px;font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:14px 0}.rows div{display:grid;grid-template-columns:110px auto 46px;gap:8px;align-items:center;margin:12px 0;font-size:14px}.rows b{background:#b2e1d4;height:10px;border-radius:3px}.rows div:first-child b{background:#edcb99}section{animation:show .35s ease-out}@keyframes show{from{opacity:.3;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){section{animation:none}}@media(max-width:730px){.grid{grid-template-columns:1fr;gap:10px}nav{gap:6px}nav button{font-size:13px;padding:10px}.flex{gap:9px}#plot{height:180px;gap:1px}main{padding:18px 4vw}big{margin:6px 0}header{margin-bottom:18px}}
 </style>
 <main><header><span class="tag">◉ UFO Observatory &nbsp; / &nbsp; Signal Lab</span><a id="home" href="./index.html">← Observatory</a></header>
 <h1>What changes when<br>you change the question?</h1>
 <p>Test a night sky pattern, trace a file through time or predict what investigators found. Each experiment uses a separate archive.</p>
-<nav aria-label="Experiments"><button>01 &nbsp; Night shift</button><button>02 &nbsp; Time vault</button><button>03 &nbsp; Closed cases</button></nav>
-<section class="panel"><small>NUFORC · US reports · 2000–2013</small><h2>Can you spot the holiday?</h2>
+<p id="load-status" role="status">Loading the Signal Lab snapshot…</p>
+<nav hidden aria-label="Experiments"><button>01 &nbsp; Night shift</button><button>02 &nbsp; Time vault</button><button>03 &nbsp; Closed cases</button></nav>
+<section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2>Can you spot the holiday?</h2>
 <p>Compare a date with the same weekday one week before and after. Remove the evening hours. Does the spike survive?</p>
 <div class="flex"><select aria-label="Test date" id="day"><option value="7/4">July 4</option><option value="10/31">October 31</option><option value="6/6">June 6</option><option value="8/8">August 8</option></select><label><input id="evening" type="checkbox"> Exclude 20:00–23:59</label><label><input id="round" type="checkbox"> Exclude times ending in :00</label></div>
 <div class="grid"><div aria-live="polite"><big id="ratio"></big><strong id="totals"></strong><p id="breakdown"></p></div><div>
@@ -16,78 +17,15 @@
 <details><summary>How the comparison works</summary><p>Source · <a href="https://huggingface.co/datasets/jason1966/NUFORC_ufo-sightings/blob/main/scrubbed.csv">NUFORC snapshot on Hugging Face</a>. Each bar sums US-coded records on the selected calendar date over 14 years. The mint mark averages the corresponding totals seven days either side. Recorded hours are used as written, excluding 24:xx. Controls apply equally to all three dates. Excluding :00 tests sensitivity to rounded times, which can also be genuine. Counts reflect records, with no adjustment for duplicates, population or observer activity. These are exploratory dates selected after looking at the data.</p></details></section>
 <section class="panel" hidden><small>PURSUE · Release 01 · 8 May 2026</small><h2>How old is a newly released file?</h2>
 <p>Move the threshold to count index entries describing an incident at least that many calendar years before release.</p>
-<div class="grid"><div><big id="count"></big><strong id="known"></strong></div><div><label for="age" id="threshold"></label><input type="range" id="age" min="0" max="81" value="50"><div class="axis"><span>Same year</span><span>81 years</span></div><output id="unknown"></output></div></div>
+<div class="grid"><div><big id="count"></big><strong id="known"></strong></div><div><label for="age" id="threshold"></label><input type="range" id="age" min="0" max="0" value="50"><div class="axis"><span>Same year</span><span id="oldest"></span></div><output id="unknown"></output></div></div>
 <div class="note" id="limits"></div><h3>Follow the releases</h3><div class="flex"><select id="release" aria-label="PURSUE release"></select><a id="event">Open event record ↗</a></div><p id="batch"></p>
-<details><summary>Why do the source totals differ?</summary><p>The <a href="https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv">PURSUE CSV mirror</a> has 162 rows. Disclosure Archives describes 160 files in Release 01. The reason for the discrepancy is unverified. Rows, files and incidents are different units. The slider uses only the first index. Incident year is taken from an explicit year or US date, interpreting 00–26 as 2000–2026 and 27–99 as 1927–1999. We include approximate years and same-year ranges. The gap measures calendar years, not time classified.</p><p>Release dates and file totals adapted from <a href="https://disclosurearchives.com/data">Disclosure Archives, UAP Event Dataset</a>, retrieved 24 December 2026, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Each release links to its event page.</p></details></section>
+<details><summary>Why do the source totals differ?</summary><p><span id="source-totals"></span> The reason for any difference is unverified. Rows, files and incidents are different units. The slider uses only the first index. Incident year is taken from an explicit year or US date, interpreting 00–26 as 2000–2026 and 27–99 as 1927–1999. We include approximate years and same-year ranges. The gap measures calendar years, not time classified.</p><p>Release dates and file totals adapted from <a href="https://disclosurearchives.com/data">Disclosure Archives, UAP Event Dataset</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Each release links to its event page.</p></details></section>
 <section class="panel" hidden><small>AARO · 1 Jan 1996 – 10 Oct 2024</small><h2>What share of closed cases were balloons?</h2><p>Make a prediction before seeing the published breakdown. Consider which cases are easiest to close.</p><div id="guessbox"><big id="estimate">30%</big><input type="range" aria-label="Your estimate in percent" id="guess" value="30" min="0" max="100"><button id="reveal">Reveal the result</button></div>
 <div id="answer" hidden aria-live="polite"><h3 id="difference"></h3><div class="rows" id="bars"></div><button id="again">Try again</button></div>
 <div class="note">The denominator is closed AARO cases. Unresolved reports are outside this breakdown. The proportions cannot tell us what a civilian witness saw on July 4.</div><p><a href="https://www.aaro.mil/Portals/136/Images/UAP%20Reporting%20Trends/AARO_Trends_1996_2024_508.pdf">AARO reporting trends · historical PDF ↗</a></p></section>
+<details id="source-panel" hidden><summary>Sources and snapshot quality</summary>
+<p>Each experiment uses its own population. The supplied Kaggle dataset powers the Observatory and Archive. Its exact listing and creator are unverified.</p>
+<ul id="source-list"></ul></details>
 </main>
-<script id="lab-data" type="application/json">{"days":{"7/4":[[[6,2,7,5,7,1,2,1,1,0,4,1,1,3,0,4,1,4,1,3,11,22,22,13],[4,2,4,4,7,1,2,1,0,0,2,0,0,1,0,3,1,2,0,1,7,17,17,6]],[[21,7,6,6,5,4,1,0,3,2,9,4,6,3,3,1,5,10,13,22,71,295,320,131],[13,5,4,2,2,2,1,0,1,1,3,1,3,1,3,0,4,4,8,13,50,219,185,65]],[[13,13,11,7,2,4,0,0,1,1,1,1,1,2,0,3,3,4,1,2,9,16,35,24],[8,6,7,3,1,1,0,0,1,0,0,1,0,1,0,1,3,3,0,2,7,10,17,13]]],"10/31":[[[4,3,1,1,3,4,7,7,1,2,5,1,1,1,1,2,6,6,5,20,31,14,19,17],[1,2,1,0,3,4,7,4,1,2,5,1,0,1,1,2,3,4,3,18,19,7,15,8]],[[7,6,10,3,0,4,3,5,8,0,2,3,1,0,2,2,4,4,16,62,72,35,24,13],[1,4,6,2,0,4,3,4,6,0,2,2,1,0,1,1,3,3,12,44,36,22,11,7]],[[12,6,3,5,2,2,2,3,1,3,2,2,2,1,1,1,10,11,23,15,16,10,10,13],[6,5,3,5,1,1,2,2,1,1,1,2,2,1,0,0,8,8,21,9,10,5,5,8]]],"6/6":[[[6,2,4,1,3,1,0,0,2,1,1,2,3,4,1,1,3,4,5,4,11,21,17,14],[5,1,4,1,3,0,0,0,2,1,1,0,1,2,1,0,2,0,5,4,6,12,10,6]],[[5,5,5,8,3,4,0,0,2,2,6,4,2,2,2,2,3,3,0,4,7,20,32,20],[3,2,2,7,2,4,0,0,1,2,3,4,2,1,1,1,2,2,0,3,7,14,20,9]],[[8,3,4,3,1,0,1,1,1,3,2,2,2,4,2,0,2,1,1,3,8,17,24,19],[4,2,1,2,0,0,1,1,0,1,0,1,2,2,1,0,1,1,0,2,5,10,16,14]]],"8/8":[[[19,12,10,13,3,1,2,3,0,2,3,0,2,3,2,1,3,0,2,4,14,26,32,20],[15,8,2,6,1,0,1,1,0,1,2,0,0,1,2,1,2,0,0,2,10,14,20,6]],[[10,1,6,3,4,4,1,2,1,3,5,3,1,5,2,6,1,4,3,5,12,34,27,21],[5,1,4,1,3,2,1,2,1,0,4,2,1,2,1,4,0,3,0,3,7,19,15,11]],[[19,11,11,11,4,4,1,3,2,2,3,9,3,2,10,6,6,9,4,11,26,44,39,34],[13,8,5,6,2,4,0,3,0,2,1,4,2,1,0,4,0,3,3,8,17,30,15,14]]]},"dates":[79,78,61,61,81,78,71,76,63,74,68,69,4,4,4,4,4,3,3,3,3,2,2,2,2,2,2,3,3,6,6,6,30,26,1,0,2,10,6,6,6,6,6,6,6,6,6,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,57,54,61,57,57,57,57,57,54,41,32,25,22,23,1,3,3,3,3,3],"rows":162,"events":[["2026-05-08",160,"https://disclosurearchives.com/events/pursue-release-01-may-2026"],["2026-05-22",64,"https://disclosurearchives.com/events/pursue-release-02-may-2026"],["2026-06-12",72,"https://disclosurearchives.com/events/pursue-release-03-june-2026"],["2026-07-10",40,"https://disclosurearchives.com/events/pursue-release-04-july-2026"],["2026-08-07",41,"https://disclosurearchives.com/events/pursue-release-05-august-2026"],["2026-09-18",72,"https://disclosurearchives.com/events/pursue-release-06-september-2026"],["2026-10-23",28,"https://disclosurearchives.com/events/pursue-release-07-october-2026"],["2026-11-20",43,"https://disclosurearchives.com/events/pursue-release-08-november-2026"],["2026-12-11",81,"https://disclosurearchives.com/events/pursue-release-09-december-2026"]]}</script>
-<script>
-const $=id=>document.getElementById(id),data=JSON.parse($('lab-data').textContent)
-if(location.protocol==='file:')$('home').hidden=true
-const tabs=[...document.querySelectorAll('nav button')]
-function openTab(i){
- tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
-}
-tabs.forEach((b,i)=>b.onclick=()=>openTab(i))
-openTab(0)
-let selected=21
-function sky(){
- const stop=$('evening').checked?20:24
- const [before,test,after]=data.days[$('day').value].map(pair=>pair[+$('round').checked].map((v,i)=>i<stop?v:0))
- const ref=test.map((_,i)=>(before[i]+after[i])/2)
- const sum=a=>a.reduce((x,y)=>x+y,0)
- const peak=Math.max(...test,...ref,1)
- $('ratio').textContent=(sum(test)/sum(ref)).toFixed(2)+'×'
- $('totals').textContent=sum(test)+' reports vs '+sum(ref)+' on average'
- $('breakdown').textContent='Week before · '+sum(before)+' reports. Week after · '+sum(after)+'.'
- const plot=$('plot')
- plot.replaceChildren()
- function choose(i){
-  selected=i
-  Array.from(plot.children).forEach((b,k)=>b.classList.toggle('chosen',k===i))
-  $('hour').textContent=plot.children[i].ariaLabel
- }
- test.forEach((v,i)=>{
-  let b=document.createElement('button')
-  b.ariaLabel=String(i).padStart(2,'0')+':00–'+String(i).padStart(2,'0')+':59 · '+(i<stop?v+' reports vs '+ref[i]+' nearby mean':'excluded')
-  if(i<stop)b.innerHTML='<i style="height:'+v*94/peak+'%"></i><span style="bottom:'+ref[i]*94/peak+'%"></span>'
-  b.onclick=b.onfocus=b.onpointerenter=()=>choose(i)
-  plot.append(b)
- })
- choose(selected<stop?selected:19)
-}
-for(const id of ['day','evening','round'])$(id).onchange=sky
-sky()
-function vault(){
- const age=+$('age').value,found=data.dates.filter(n=>n>=age).length,missing=data.rows-data.dates.length
- $('threshold').textContent='At least '+age+' years · '+(2026-age)+' or earlier'
- $('count').textContent=found
- $('known').textContent='of '+data.dates.length+' dated rows'
- $('unknown').textContent=missing+' of '+data.rows+' rows lack an incident year.'
- $('limits').textContent='Among dated rows, '+(100*found/data.dates.length).toFixed(1)+'% meet this threshold. Across all rows, missing dates leave a possible range of '+(100*found/data.rows).toFixed(1)+'% to '+(100*(found+missing)/data.rows).toFixed(1)+'%. These are extreme bounds, not a forecast.'
-}
-$('age').oninput=vault
-vault()
-data.events.forEach(([date],i)=>$('release').add(new Option('Release '+(i+1)+' · '+date,i)))
-function batch(){
- const [,n,url]=data.events[+$('release').value]
- $('batch').textContent=n+' files reported by Disclosure Archives. The slider above stays on Release 01.'
- $('event').href=url
-}
-$('release').onchange=batch
-batch()
-$('guess').oninput=()=>$('estimate').textContent=$('guess').value+'%'
-$('bars').innerHTML=[['Balloons',75],['Drones / UAS',16],['Birds',6],['Aircraft',1],['Satellites',1],['Other',1]].map(([k,v])=>'<div>'+k+'<b style="width:'+v+'%"></b>'+v+'%</div>').join('')
-$('reveal').onclick=()=>{
- const v=+$('guess').value
- $('guessbox').hidden=true
- $('answer').hidden=false
- $('difference').textContent='You estimated '+v+'%. AARO reported 75%. '+(v===75?'Exact match.':'Gap of '+Math.abs(75-v)+' percentage point'+(Math.abs(75-v)===1?'':'s')+'.')
- $('again').focus()
-}
-$('again').onclick=()=>{$('answer').hidden=true;$('guessbox').hidden=false;$('guess').focus()}
-</script></html>
+<script defer src="src/signal-lab.js"></script>
+</html>
