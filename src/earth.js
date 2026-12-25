@@ -144,7 +144,8 @@ const ObservatoryEarth = (() => {
       const year=Number(r.date.slice(0,4));
       if(year<scope.from||year>scope.to)continue;
       const i=monthly?Number(r.date.slice(5,7))-1:year-scope.from;
-      values[i]++;totals[i]++;
+      const weight=r.count??1;
+      values[i]+=weight;totals[i]+=weight;
     }
     return {ticks,byName,totals,monthly};
   }
@@ -164,7 +165,7 @@ const ObservatoryEarth = (() => {
     const partner=name=>(points.find(p=>p.name!==name &&
       d3.geoDistance(anchors[p.name],anchors[name])<1.08)||
       points.find(p=>p.name!==name))?.name;
-    const cam={lon:44,lat:22,zoom:1,radius:1};
+    const cam={lon:scope.label?-66:44,lat:scope.label?37:22,zoom:1,radius:1};
     let w=0,h=0,enabled=motion,running=motion,visible=true,dead=false,raf=0,previous=0;
     let selected=selectedOnly?points[0].name:null, other=null, savedView=null;
     let atlas=null,expanded=false,playing=false,series=null,period=-1,periodClock=0;
@@ -185,7 +186,7 @@ const ObservatoryEarth = (() => {
     const status=el('p','earth-scope',undefined,heading);
     status.textContent=[fullRange,scope.country==='All'?'All countries':scope.country,
       scope.shape==='All'?'All shapes':scope.shape,
-      scope.evidence==='All'?'All evidence flags':'Evidence marked '+scope.evidence].join('  ·  ');
+      scope.label||(scope.evidence==='All'?'All evidence flags':'Evidence marked '+scope.evidence)].join('  ·  ');
     const exit=action('Close ×','Close Earth explorer',()=>dialog.close(),top,'earth-exit');
     const well=el('div','earth-well',undefined,host);
     const scene=el('div','earth-view',undefined,well);
@@ -228,7 +229,7 @@ const ObservatoryEarth = (() => {
     const readout=el('span','globe-readout',undefined,selection);
     readout.setAttribute('aria-live','polite');
     const apply=btn('',()=>{if(selected){const name=selected;if(expanded){dialog.close();restore()}onFilter(name)}},selection,'globe-filter');
-    el('div','earth-note','Unverified sample · Markers represent countries. Exact sighting locations are unavailable.',host);
+    el('div','earth-note',scope.note||'Unverified sample · Markers represent countries. Exact sighting locations are unavailable.',host);
     const spacer=document.createElement('div');
     const anchor=document.createComment('Earth explorer');
     parent.insertBefore(anchor,host);
@@ -301,7 +302,7 @@ const ObservatoryEarth = (() => {
     function describe(p){
       if(!p){readout.textContent='Choose a country to filter the dashboard.';return}
       const n=countFor(p),d=currentTotal();
-      readout.textContent=p.name+' · '+fmt(n)+' reports'+(d?' · '+(100*n/d).toFixed(1)+'%':'');
+      readout.textContent=p.name+' · '+fmt(n)+' reports'+(d?' · '+(100*n/d).toFixed(1)+'%'+(scope.label?' of mapped':''):'');
     }
     function updateCounts(){
       const max=Math.max(1,...points.map(countFor));

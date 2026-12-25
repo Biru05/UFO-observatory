@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 @contextmanager
-def dashboard():
+def dashboard(sample=True):
     handler = partial(SimpleHTTPRequestHandler, directory=Path(__file__).resolve().parents[1])
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -20,7 +20,9 @@ def dashboard():
             page.on("pageerror", lambda error: errors.append(str(error)))
             try:
                 page.goto(f"http://127.0.0.1:{server.server_port}/")
-                expect(page.get_by_text("100,000", exact=True).first).to_be_visible()
+                if sample:
+                    page.get_by_role("button", name="Kaggle sample").click()
+                    expect(page.get_by_text("100,000", exact=True).first).to_be_visible(timeout=15000)
                 yield page
                 assert not errors
             finally:
@@ -266,6 +268,13 @@ def test_earth_without_map_assets(page):
     expect(page.locator(".earth-loading")).to_contain_text("Map unavailable")
     page.locator(".earth-launch").click()
     page.get_by_label("First country").select_option("Canada")
+    expect(page.locator(".earth-tile strong").first).to_have_text("2,456")
+    page.keyboard.press("Escape")
+    page.get_by_role("button",name="Kaggle sample").click()
+    expect(page.locator(".kpi strong").first).to_have_text("100,000",timeout=15000)
+    expect(page.locator(".earth-loading")).to_contain_text("Map unavailable")
+    page.locator(".earth-launch").click()
+    page.get_by_label("First country").select_option("Canada")
     expect(page.locator(".earth-tile strong").first).to_have_text("12,558")
     page.get_by_role("button", name="Filter to Canada").click()
     expect(page.locator(".kpi").first).to_contain_text("12,558")
@@ -349,6 +358,7 @@ def test_csv_validation(page):
         page.unroute("**/*.csv")
         page.route("**/*.csv", lambda route: route.fulfill(body=header + body))
         page.reload()
+        page.get_by_role("button", name="Kaggle sample").click()
     load(rows)
     expect(page.locator(".kpi strong").first).to_have_text("2")
     expect(page.locator(".source-check summary")).not_to_contain_text("Likely synthetic")
@@ -385,7 +395,69 @@ def test_reading_room(page):
     expect(page.locator(".kpi").first).to_contain_text("100,000")
 
 
+def test_public_rollups(page):
+    expect(page.locator(".kpi strong")).to_have_text(["62,566","55,410","7,156","2012"])
+    expect(page.locator(".status").first).to_be_empty()
+    expect(page.locator(".civil-night")).to_contain_text("30,711 of 62,566")
+    page.get_by_role("button",name="Explore Earth").click()
+    dialog = page.locator(".earth-dialog")
+    expect(dialog.locator(".earth-time-head")).to_contain_text("55,410 reports")
+    dialog.get_by_label("First country").select_option("USA")
+    page.get_by_role("button",name="Filter to USA").click()
+    expect(page.locator(".kpi strong").first).to_have_text("50,849")
+    page.locator(".civil-filters select").nth(1).select_option("20:00–23:59")
+    expect(page.locator(".kpi strong").first).to_have_text("25,234")
+    page.get_by_role("button",name="Archive",exact=True).click()
+    assert sum(int(v.replace(",","")) for v in page.locator("tbody tr td:nth-child(2)").all_text_contents())==25234
+    page.locator(".civil-filters select").first.select_option("Unspecified")
+    expect(page.locator(".kpi strong").first).to_have_text("3,300")
+    expect(page.locator(".globe-world")).to_have_count(0)
+    page.get_by_role("button",name="Reset filters").click()
+    page.get_by_role("button",name="Overview",exact=True).click()
+    page.locator(".shape-card").first.click()
+    expect(page.get_by_role("dialog")).to_contain_text("5,442 of 25,152")
+    page.keyboard.press("Escape")
+    page.locator(".civil-filters select").last.select_option("2007–2013")
+    expect(page.locator(".kpi strong").first).to_have_text("37,414")
+    page.get_by_role("button",name="Kaggle sample").click()
+    expect(page.locator(".kpi strong").first).to_have_text("100,000",timeout=15000)
+    page.locator(".filters select").first.select_option("India")
+    page.get_by_role("button",name="NUFORC",exact=True).click()
+    expect(page.locator(".kpi strong").first).to_have_text("37,414")
+    page.get_by_role("button",name="Kaggle sample").click()
+    expect(page.locator(".kpi strong").first).to_have_text("12,543")
+
+
+def test_private_import(page):
+    control=page.locator('input[type=file]')
+    def submit(text):
+        control.set_input_files({"name":"private.csv","mimeType":"text/csv","buffer":text.encode()})
+    submit("datetime,city,state,country,shape,duration (seconds)\n"
+           "2/29/2004 20:30,Alpha,tx,us,light,60\n"
+           "11/7/2004 24:00,Beta,,,,bad\n"
+           "2/29/2003 01:00,Invalid,au,au,triangle,5\n"
+           "1/3/2004 19:59,Gamma,bc,ca,circle,180\n")
+    expect(page.locator(".kpi strong")).to_have_text(["3","2","1","2 min"])
+    expect(page.locator("footer")).to_contain_text("1 excluded")
+    page.get_by_role("button",name="Archive",exact=True).click()
+    expect(page.locator("tbody tr")).to_have_count(3)
+    expect(page.locator("tbody tr").first).to_contain_text("24:00")
+    page.locator(".civil-filters select").nth(1).select_option("Light")
+    expect(page.locator("tbody tr")).to_have_count(1)
+    expect(page.locator("tbody")).to_contain_text("Alpha")
+    submit("date,city\n1,Toronto")
+    expect(page.locator(".status").first).to_contain_text("File not applied")
+    expect(page.locator("tbody")).to_contain_text("Alpha")
+    page.get_by_role("button",name="Forget CSV").click()
+    expect(page.locator(".kpi strong").first).to_have_text("62,566")
+    expect(page.get_by_text("Alpha",exact=False)).to_have_count(0)
+
+
 if __name__ == "__main__":
+    for check in (test_public_rollups, test_private_import):
+        with dashboard(sample=False) as page:
+            check(page)
+        print(f"PASS {check.__name__}")
     for check in (
         test_source_context,
         test_csv_validation,

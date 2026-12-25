@@ -2,6 +2,23 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 6 · Choose a source
+
+**NUFORC** is the default. The Overview and Archive show statistical summaries of 62,566 civilian reports dated 2000–2013. This is the same historical file as the Night shift experiment, which uses only US reports. The window excludes sparse earlier history and partial 2014. A report is a submission, not a unique or verified event. Changes in reporting activity and geographic coverage can affect the results.
+
+- **Country** uses the recorded code. The 7,156 rows without a country code are included in totals under Unspecified and excluded from Earth. Map shares use only the 55,410 mapped rows before filters. These points indicate countries, not individual sightings.
+- **Recorded time** splits 20:00–23:59 from all other times. No time-zone conversion is applied. A recorded 24:00 stays on its stated date outside that window. The evening indicator and Archive percentage use all hours under the active geography and date filters. The annual table reconciles the selection with mapped and unmapped counts.
+- **Period** compares two equal seven-year windows or the entire range. The five illustrated shape cards are a fixed full-window reference. Select one to compare its share of all reports across the two windows. Unknown is a source label.
+- **Kaggle sample** loads the separate demonstration CSV on demand. Its evidence and credibility fields do not apply to NUFORC. Source filters are kept separately for the page session. Refreshing starts on NUFORC.
+- **Open CSV** reads a local scrubbed-format file you are authorised to use, up to 40 MiB. UTF-8 headers must include datetime, city, state, country, shape and duration (seconds). Dates use M/D/YYYY HH:MM. Invalid timestamps are skipped and counted. No event deduplication is attempted. Supported country codes are us, ca, gb, au and de. Missing or unrecognised codes remain in totals and are omitted from Earth. Local rows use 1-based file ordinals, not official IDs. City names are labels only. The duration median excludes blanks, malformed values and nonpositive seconds. Select **Forget CSV** to discard the file from the app. It is never sent to a server or stored by the app.
+- **Signal Lab**, **PURSUE** and **Greer library** retain their own scopes. Neither document counts nor experiment results add to reporting totals.
+
+### Reproducing the public statistics
+
+The input fingerprint is recorded in `data/signal-lab.json`. The [historical snapshot listing](https://huggingface.co/datasets/jason1966/NUFORC_ufo-sightings) has an unknown licence. Review [NUFORC's terms](https://nuforc.org/terms/) and obtain any necessary authorisation. Do not commit source CSVs or witness accounts. No individual NUFORC records, comments or coordinate pairs are packaged here.
+
+Given authorised access to the matching file outside this repository, run `python scripts/summary.py /path/to/scrubbed.csv > /tmp/summary.js` and compare it with `src/civilian-summary.js`. The script checks the SHA-256 and row count and produces only summary results. No network calls or third-party packages are required. Annual pairs are total and evening counts in the listed country order. The two shape columns represent 2000–06 and 2007–13. Review coverage and attribution before changing the snapshot.
+
 ## Publish with GitHub Pages
 
 1. Create a public repository named `ufo-observatory`.
@@ -14,7 +31,7 @@ If you upload through the browser, drag the `src`, `assets` and `data` folders t
 
 ## Data and privacy
 
-The included CSV is a static copy of the supplied 100,000-row dataset. Uploading it to a public repository makes the CSV and dashboard publicly accessible. Data is processed in the visitor's browser; there is no backend, analytics, or Tableau login. Tableau changes do not automatically update this version. To update the data, replace `data/ufo_sightings_1900_2024.csv` with a file having the same columns. The app uses relative paths and works under a GitHub project URL.
+The included Kaggle CSV is a static copy of the supplied 100,000-row dataset. Uploading it to a public repository makes the CSV and dashboard publicly accessible. Data is processed in the visitor's browser; there is no backend, analytics, or Tableau login. Tableau changes do not automatically update this version. To update the data, replace `data/ufo_sightings_1900_2024.csv` with a file having the same columns. The app uses relative paths and works under a GitHub project URL.
 
 ## Local preview
 
@@ -29,11 +46,11 @@ Do not double-click index.html: browsers block local CSV fetches. If Python is i
 - Open shape cards or expand charts for focus mode. Escape closes a focus view.
 - On Overview, choose **View scene** to expand the illustrated night sky. Use **Close** or Escape to return with your filters intact.
 - The Motion control in either view pauses the scene, shapes and globes. Motion starts off when the browser requests reduced motion. The scene also pauses when it leaves the viewport.
-- Archive displays 40 records per page, newest first, and supports all dashboard filters.
+- The public NUFORC Archive shows annual summaries. Kaggle and local CSV archives display 40 records per page, newest first.
 
 The mountain lake is an AI-generated illustration. The spacecraft, light and reflections are drawn in the browser. The scene is decorative and represents no specific report.
 
-The map uses modern Natural Earth boundaries and NOAA ETOPO1 relief for geographic context. Borders remain fixed during playback. Markers identify countries because the CSV has no sighting coordinates. Lighting and atmospheric effects are illustrative. Report counts come from the Kaggle CSV alone. A zero means no matching rows in this file. Evidence flags and credibility scores are supplied dataset fields, not independent verification. Source descriptions repeat across the file.
+The map uses modern Natural Earth boundaries and NOAA ETOPO1 relief for geographic context. Borders remain fixed during playback. Markers identify countries in every source. Lighting and atmospheric effects are illustrative. Each count comes from the selected source. A zero means no matching rows in that scope. Evidence flags and credibility scores are supplied dataset fields, not independent verification. Descriptions repeat throughout the Kaggle file.
 
 Third-party notices are in `src/vendor/NOTICE.txt`.
 
@@ -65,7 +82,7 @@ Civilian counts, document-index rows, editorial release totals and official clos
 
 ## PURSUE Release 01
 
-Open **Explore release** on Overview or **PURSUE files** inside Explore Earth. This is an independent snapshot of the 8 May 2026 release. The CSV filters, comparisons and timeline continue to use the Kaggle file.
+Open **Explore** on Overview or **Sources** inside Explore Earth. This is an independent snapshot of the 8 May 2026 release. The CSV filters, comparisons and timeline continue to use the Kaggle file.
 
 - The [official portal](https://www.war.gov/UFO/release/01/) provides the original material. The searchable metadata uses the [Release 01 CSV mirror](https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv), SHA-256 `43297d1cf176869a7bcd10613ba926aedf16863c1ea6e7a9497ae2e5f47762fa`, also used in Signal Lab. There are 120 PDF rows, 14 images and 28 media rows, including one NASA audio excerpt. Each row represents a file. A single event can have multiple files.
 - PDF/image links and DVIDS IDs come from the index. Serial 153 has a malformed URL and links to the official index instead. External destinations can change. Blank agencies remain unlisted. Original captions and date strings can contain errors. This snapshot does not refresh automatically.
