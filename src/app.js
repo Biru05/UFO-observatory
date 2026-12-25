@@ -75,6 +75,7 @@ let nav=el('nav','nav',undefined,head);nav.setAttribute('aria-label','Main secti
 const labLink=el('a','signal-link','Signal Lab',nav);
 labLink.href='./Signal-Lab.html';
 icon(labLink,'Lab');
+const overviewUI=ObservatoryOverview.create({el,btn,svg,fmt,pct});
 const hero=el('section','hero',undefined,shell);
 const intro=el('div','intro',undefined,hero);
 const kicker=el('div','eyebrow',undefined,intro);
@@ -85,6 +86,15 @@ art.setAttribute('aria-hidden','true');
 const scene=createNightScene(art,S.motion);
 const expandScene=btn('View scene',openScene,hero,'open-scene');
 icon(expandScene,'Expand');
+let folded=false;
+const fold=btn('Compact view',()=>{
+ folded=!folded;
+ shell.classList.toggle('fold-scene',folded);
+ fold.textContent=folded?'Show scene':'Compact view';
+ fold.setAttribute('aria-expanded',String(!folded));
+ scene.setVisible(!folded);
+},hero,'fold-toggle');
+fold.setAttribute('aria-expanded','true');
 expandScene.setAttribute('aria-haspopup','dialog');
 const theatre=el('dialog','theatre',undefined,document.body);
 theatre.setAttribute('aria-label','An illustrated craft above a mountain lake');
@@ -117,7 +127,8 @@ function pageHeading(){
  sourceBox.hidden=filters.hidden;
  art.hidden=!overview;
  expandScene.hidden=!overview;
- scene.setVisible(overview);
+ fold.hidden=!overview;
+ scene.setVisible(overview&&!folded);
  shell.classList.toggle('overlook',overview);
  kicker.textContent=gallery?'Skywatcher reference gallery':'Sample explorer  /  '+(S.from===S.to?S.from:S.from+'–'+S.to);
  heading.textContent=overview?'Patterns in the ':gallery?'Visual ':'Sighting ';
@@ -207,6 +218,7 @@ async function readWorkbookRows(){
     if(!last||date>last)last=date;
     row.date=date;
    }
+  S.fileShapes=Array.from(d3.rollup(rows,v=>v.length,r=>r.shape),([Shape,Reports])=>({Shape,Reports})).sort((a,b)=>b.Reports-a.Reports);
   showProfile(rows,ids,descriptions,lateDays,places,first,last);
   S.loadedAt=new Date().toLocaleString();
   if(S.source==='sample')attribution.textContent='Kaggle sample · '+fmt(rows.length)+' rows · Unverified origin';
@@ -252,19 +264,24 @@ function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{vie
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}
 function titleMark(n,t){let s=svg('title',{},n);s.textContent=t}
 let chartId=0;
-function line(p,rows,SCOPE=S){
+function line(p,rows,SCOPE=S,comparison=null){
  const monthly=SCOPE.from===SCOPE.to;
  const first=monthly?1:SCOPE.from,last=monthly?12:SCOPE.to;
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const label=i=>monthly?months[i-1]:String(i);
  const counts=new Map(rows.map(r=>[num(r,'Period'),num(r,'Reports')]));
  const values=Array.from({length:last-first+1},(_,i)=>counts.get(i+first)||0);
+ if(comparison){
+  const legend=el('div','trend-legend',undefined,p);
+  el('span','metric-key',comparison.primary,legend);
+  el('span','metric-key second',comparison.name,legend);
+ }
  const g=chartBase(p);
- accessible(g,(monthly?'Monthly reports in '+SCOPE.from:'Annual reports from '+SCOPE.from+' to '+SCOPE.to)+'. '+values.map((v,i)=>label(i+first)+' '+fmt(v)).join(', '));
+ accessible(g,(monthly?'Monthly reports in '+SCOPE.from:'Annual reports from '+SCOPE.from+' to '+SCOPE.to)+'. '+values.map((v,i)=>label(i+first)+' '+fmt(v)+(comparison?' '+comparison.primary+', '+fmt(comparison.values[i])+' '+comparison.name:'')).join(', '));
  const peak=Math.max(...values);
- const high=Math.max(1,peak);
+ const high=Math.max(1,peak,...(comparison?.values||[]));
  const floor=0;
- const step=d3.tickStep(0,high*1.06,4)||1;
+ const step=Math.max(1,d3.tickStep(0,high*1.06,4)||1);
  const ceiling=Math.ceil(high*1.05/step)*step;
  const left=60,right=605,top=22,bottom=191;
  const x=i=>left+i/(values.length-1)*(right-left);
@@ -283,6 +300,10 @@ function line(p,rows,SCOPE=S){
  const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
  svg('polygon',{points:left+','+bottom+' '+points+' '+right+','+bottom,fill:'url(#'+fillId+')'},g);
  svg('polyline',{points,stroke:'#9ef5d8','stroke-width':2,'stroke-linejoin':'round',fill:'none'},g);
+ if(comparison){
+  const path=comparison.values.map((v,i)=>x(i)+','+y(v)).join(' ');
+  svg('polyline',{points:path,stroke:'#ffd297','stroke-width':2,'stroke-dasharray':'6 4','stroke-linejoin':'round',fill:'none'},g);
+ }
  const columns=Math.min(innerWidth<650?4:6,values.length);
  for(let i=0;i<columns;i++){
   const index=Math.round(i*(values.length-1)/(columns-1));
@@ -293,7 +314,8 @@ function line(p,rows,SCOPE=S){
  const dot=svg('circle',{r:5,fill:'#f4ca8b',stroke:'#193638','stroke-width':2},g);
  const readout=el('div','series-readout',undefined,p);
  const value=el('strong','',undefined,readout);
- el('span','','Drag the slider to inspect',readout);
+ const contrast=el('span','',comparison?'':'Drag the slider to inspect',readout);
+ const altDot=comparison&&svg('circle',{r:4,fill:'#ffce89',stroke:'#153530'},g);
  const period=el('input','scrubber',undefined,p);
  period.type='range';
  period.setAttribute('aria-label',monthly?'Inspect month':'Inspect year');
@@ -310,7 +332,11 @@ function line(p,rows,SCOPE=S){
   guide.setAttribute('y1',py);
   period.value=index;
   value.textContent=label(first+index)+' · '+fmt(values[index])+' reports'+(peak>0&&values[index]===peak?' · Peak':'');
-  period.setAttribute('aria-valuetext',value.textContent);
+  if(comparison){
+   altDot.setAttribute('cx',px);altDot.setAttribute('cy',y(comparison.values[index]));
+   contrast.textContent=fmt(comparison.values[index])+' · '+comparison.name;
+  }
+  period.setAttribute('aria-valuetext',value.textContent+(comparison?', '+comparison.primary+', '+contrast.textContent:''));
  }
  period.oninput=()=>inspect(+period.value);
  g.onpointermove=g.onpointerdown=e=>{
@@ -329,7 +355,7 @@ function globe(parent,rows,onFilter=selectCountry,shape=S.shape){
  const scope={shape,country:S.country,evidence:S.evidence,from:S.from,to:S.to};
  const controller=ObservatoryEarth.create({
   parent,counts,scope,rows:S.rows,onFilter,motion:S.motion,el,svg,btn,icon,
-  onExpand:open=>scene.setVisible(!open&&S.page==='Overview')
+  onExpand:open=>scene.setVisible(!folded&&!open&&S.page==='Overview')
  });
  S.globes.add(controller);
 }
@@ -378,7 +404,7 @@ function kpi(parent,label,value,note){
 function releaseBanner(){
 const release=btn('',()=>{
  scene.setVisible(false);
- ReleaseAtlas.open(release,S.motion,()=>scene.setVisible(S.page==='Overview'));
+ ReleaseAtlas.open(release,S.motion,()=>scene.setVisible(!folded&&S.page==='Overview'));
 },view,'pr-banner');
 el('span','pr-kicker','Source library',release);
 el('strong','','PURSUE 01  +  Greer archive',release);
@@ -395,7 +421,7 @@ let ks=el('section','kpis',undefined,view);kpi(ks,'SAMPLE RECORDS',fmt(n),S.from
 releaseBanner();
 let grid=el('div','grid primary',undefined,view);expandable('Sample records over time',S.from===S.to?'REPORTS BY MONTH':'REPORTS BY YEAR',line,c.years,grid);expandable('Sample records by country','DRAG TO ROTATE · SELECT A COUNTRY',globe,c.locations,grid);
 let section=panel('Reported shapes','Select a shape to inspect its reports',view);let cards=el('div','cards',undefined,section.p);shapes.forEach((s,i)=>{let r=c.byShape.find(r=>value(r,'Shape')===s),v=r?num(r,'Reports'):0;let b=btn('',()=>focusShape(s),cards,'glass shape-card');signature(s,b);el('h3','',s,b);el('strong','',fmt(v),b);let track=el('div','mini-track',undefined,b);el('span','',undefined,track).style.width=(n?v/n*100:0)+'%';el('p','',pct(v,n)+' of filtered reports',b);b.disabled=S.shape!=='All'&&S.shape!==s;el('span','tiny',b.disabled?'EXCLUDED BY SHAPE FILTER':'Inspect shape',b)});
-let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape frequency','COUNTS · COMMON ZERO BASELINE',(p,r)=>bars(p,r,'Shape',focusShape),c.byShape,lower);expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower);
+let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape share','Selection vs full sample',(p,r)=>overviewUI.shapeBaseline(p,r,S.fileShapes,n,S.rows.length),c.byShape,lower);expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower);
 el('p','notice','The sample covers country-level records only. Compare the independent sources in Signal Lab to explore reporting patterns.',view)}
 function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);el('h2','',title,body);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
 function closeModal(){if(S.modal){disposeGlobesWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
@@ -459,7 +485,7 @@ async function drawArchive(){
 
 window.addEventListener('error',e=>{status.textContent='App error: '+e.message});window.addEventListener('unhandledrejection',e=>{status.textContent='App error: '+(e.reason?.message||e.reason)});
 const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,modal,panel,line,expandable,
- releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,summary,
+ releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,summary,overviewUI,folded:()=>folded,
  change(){
   S.version++;S.archiveVersion=(S.archiveVersion||0)+1;
   status.textContent='';stamp.textContent='';view.classList.remove('loading');

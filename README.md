@@ -2,6 +2,18 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 7 · Explore the Overview
+
+The default scene can be collapsed with **Compact view**. **Show scene** restores the illustration without changing the selected source or filters. At narrow widths, the public Overview shows a summary of its filters. Expand **Filters** to edit them.
+
+### Field notes
+
+- **Evening** compares the percentage of reports at 20:00–23:59 with the four-hour window's 16.7% share of the day. The two arcs use a common 0–100% scale. The denominator includes every hour in the selected period, country and shape. Clock time is used as recorded. This comparison does not measure hours of darkness, exposure or the probability of seeing an object.
+- **Exclude evenings** updates the filters, metrics, timeline, globe and Archive. **Restore all hours** reverses it. With all hours selected, the dashed timeline shows the counterfactual counts. In a restricted time window it shows the all-hours reference. Drag the slider or use its arrow keys to compare both counts for the same period. Peak comparisons handle tied maxima and empty selections. One-year local files use calendar months.
+- Try all countries, then UK, for 2000–2013. Excluding evenings leaves 2012 in the lead overall but moves the UK's peak from 2009 to 2006. These are reporting patterns within a historical file.
+- **Coverage** deliberately uses all countries for the current hours, period and shape. **Inspect unmapped** selects rows lacking a supported country. The map stays empty for those rows. Choosing **Show all countries** preserves the other filters.
+- Public shape cards compare fixed seven-year shares on a common 0–25% scale. The difference in percentage points is calculated before rounding. The Kaggle view compares each filtered shape share with its share of the full sample, including excluded categories at zero. The gold marker shows the full-file reference.
+
 ## Phase 6 · Choose a source
 
 **NUFORC** is the default. The Overview and Archive show statistical summaries of 62,566 civilian reports dated 2000–2013. This is the same historical file as the Night shift experiment, which uses only US reports. The window excludes sparse earlier history and partial 2014. A report is a submission, not a unique or verified event. Changes in reporting activity and geographic coverage can affect the results.

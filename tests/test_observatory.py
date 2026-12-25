@@ -395,6 +395,68 @@ def test_reading_room(page):
     expect(page.locator(".kpi").first).to_contain_text("100,000")
 
 
+def test_findings(page):
+    question = page.locator(".finding h2")
+    action = page.locator(".finding-run")
+    expect(question).to_contain_text("Would 2012")
+    expect(page.locator(".civil-grid polyline").first).to_be_visible()
+    expect(page.locator(".civil-grid .chart polyline")).to_have_count(2)
+    expect(page.locator(".peak-note")).to_contain_text("3,242")
+    action.click()
+    expect(question).to_have_text("2012 still leads.")
+    expect(page.locator(".kpi strong").first).to_have_text("31,855")
+    expect(page.locator(".civil-filters select").nth(1)).to_have_value("Other hours")
+    expect(action).to_be_focused()
+    page.get_by_role("button", name="Expand reporting timeline").click()
+    expect(page.get_by_role("dialog").locator(".peak-note")).to_contain_text("2012 still leads")
+    page.keyboard.press("Escape")
+    action.click()
+    page.locator(".civil-filters select").first.select_option("UK")
+    expect(question).to_contain_text("Would 2009")
+    action.click()
+    expect(question).to_have_text("The peak shifts from 2009 to 2006.")
+    expect(page.locator(".kpi strong").last).to_have_text("2006")
+    action.click()
+    page.get_by_role("button", name="Coverage", exact=True).click()
+    expect(page.locator(".finding-copy p")).to_contain_text("7,156 of 62,566")
+    action.click()
+    expect(action).to_contain_text("Inspect unmapped")
+    action.click()
+    expect(page.locator(".kpi strong").first).to_have_text("7,156")
+    expect(page.locator(".globe-world")).to_have_count(0)
+    page.get_by_role("button", name="Archive", exact=True).click()
+    expect(page.locator(".finding")).to_have_count(0)
+    expect(page.locator(".kpi strong").first).to_have_text("7,156")
+    page.get_by_role("button", name="Overview", exact=True).click()
+    action.click()
+    expect(page.locator(".globe-world")).to_have_count(1)
+    expect(page.locator(".shape-story .shape-card").nth(3)).to_contain_text("+4.11 pp")
+
+
+def test_compact_overview(page):
+    page.set_viewport_size({"width": 320, "height": 740})
+    expect(page.locator(".finding-run")).to_be_in_viewport()
+    expect(page.locator(".civil-filters")).to_be_hidden()
+    page.get_by_role("button", name="Compact view").click()
+    expect(page.locator(".hero-art")).to_be_hidden()
+    page.locator(".filter-summary").click()
+    page.locator(".civil-filters select").first.select_option("Canada")
+    page.locator(".filter-summary").click()
+    expect(page.locator(".filter-summary")).to_contain_text("Canada")
+    expect(page.locator(".kpi strong").first).to_have_text("2,456")
+    for width in [320, 390, 700, 768, 1024, 1120, 1366]:
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.get_by_role("button", name="Show scene").click()
+    expect(page.locator(".hero-art")).to_be_visible()
+    page.get_by_role("button", name="Kaggle sample").click()
+    expect(page.locator(".baseline-row")).to_have_count(5,timeout=15000)
+    expect(page.locator(".baseline-row").first).to_contain_text("0.0 pp")
+    page.locator(".filters select").nth(1).select_option("Disc")
+    expect(page.locator(".baseline-row").nth(1)).to_contain_text("100.0% vs 20.2%")
+    expect(page.locator(".baseline-row").nth(1)).to_contain_text("+79.8 pp")
+
+
 def test_public_rollups(page):
     expect(page.locator(".kpi strong")).to_have_text(["62,566","55,410","7,156","2012"])
     expect(page.locator(".status").first).to_be_empty()
@@ -454,7 +516,7 @@ def test_private_import(page):
 
 
 if __name__ == "__main__":
-    for check in (test_public_rollups, test_private_import):
+    for check in (test_findings, test_compact_overview, test_public_rollups, test_private_import):
         with dashboard(sample=False) as page:
             check(page)
         print(f"PASS {check.__name__}")

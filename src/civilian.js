@@ -102,7 +102,13 @@ const CivilianExplorer = (()=>{
     const remove=btn('Forget CSV',()=>{
       version++;local=null;file.value='';choose('public');
     },actions);
+    const foldFilters=btn('',()=>{
+      foldFilters.setAttribute('aria-expanded',String(foldFilters.getAttribute('aria-expanded')!=='true'));
+    },area,'filter-summary');
+    foldFilters.setAttribute('aria-expanded','false');
+    foldFilters.setAttribute('aria-controls','civil-controls');
     const filters=el('section','glass civil-filters',undefined,area);
+    filters.id='civil-controls';
     filters.setAttribute('aria-label','Reporting filters');
     let mounted=null;
     function choose(id){
@@ -156,6 +162,7 @@ const CivilianExplorer = (()=>{
       for(const [node,id] of [[nu,'public'],[sample,'sample'],[own,'local']])
         node.setAttribute('aria-pressed',String(S.source===id));
       filters.hidden=S.source==='sample';
+      foldFilters.hidden=filters.hidden;
       if(filters.hidden){filters.replaceChildren();mounted=null}
       else if(mounted!==active){build();mounted=active}
     }
@@ -195,14 +202,39 @@ const CivilianExplorer = (()=>{
       const controller=ObservatoryEarth.create({parent:p,counts:d.counts,scope,rows:d.selected,
         motion:S.motion,el,svg,btn,icon,onFilter:name=>{
           s.country=name;s.page=0;build();draw();
-        },onExpand:open=>scene.setVisible(!open&&S.page==='Overview')});
+        },onExpand:open=>scene.setVisible(!open&&!ui.folded()&&S.page==='Overview')});
       S.globes.add(controller);
+    }
+    function periodsFor(s,years){
+        // Build a full period spine, including zero-count months in local files.
+        const monthly=s.from===s.to;
+        const periods=monthly?d3.range(1,13):d3.range(s.from,s.to+1);
+        const series=periods.map(Period=>({Period,Reports:0,All:0,Other:0,
+          label:monthly?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Period-1]:String(Period)}));
+        if(monthly){
+          for(const row of s.rows){
+            if(row.year!==s.from||(s.country!=='All'&&s.country!==row.location)||(s.shape!=='All'&&s.shape!==row.shape))continue;
+            const bin=series[+row.date.slice(5,7)-1];
+            bin.All++;bin.Other+=1-row.late;
+          }
+        }else{
+          for(const r of years){
+            const bin=series[r.year-s.from];
+            bin.All=r.all;bin.Other=r.all-r.late;
+          }
+        }
+        series.forEach(bin=>bin.Reports=s.band===day?bin.All:s.band===other?bin.Other:bin.All-bin.Other);
+        return series;
     }
     function render(){
       const s=active,d=calculate(s);
       const {n,late,base,years,missing,selected}=d;
       const range=s.from===s.to?String(s.from):s.from+'–'+s.to;
       const archive=S.page==='Archive';
+      foldFilters.hidden=s.local||archive;
+      foldFilters.replaceChildren();
+      el('span','',[s.country==='All'?'All countries':s.country,s.band,range].join(' · '),foldFilters);
+      el('b','','Filters',foldFilters);
       const title=s.local?'Local reports':'NUFORC';
       ui.kicker.textContent=title+'  /  '+range;
       if(archive){
@@ -212,7 +244,18 @@ const CivilianExplorer = (()=>{
       }else ui.summary.textContent=s.local?'Exploring a private CSV on this device.':'Civilian reports by time and country. The objects remain unverified.';
       attribution.textContent=s.local?'Local file · '+fmt(s.rows.length)+' valid rows · '+fmt(s.invalid)+' excluded':'NUFORC · Historical summary · 2000–2013';
       stamp.textContent='Selected · '+range+' · '+s.band;
-      const ks=el('section','kpis',undefined,view);
+      const series=archive?null:periodsFor(s,years);
+      const stage=archive?view:el('div','investigation',undefined,view);
+      if(!archive){
+        const reference=s.story==='coverage'&&s.country!=='All'?calculate({...s,country:'All'}):d;
+        ui.overviewUI.story(stage,s,d,reference,series,(key,v,focus)=>{
+          s[key]=v;
+          if(key!=='story'){s.page=0;build()}
+          draw();
+          view.querySelector(focus?'.pick-'+focus:'.finding-run')?.focus({preventScroll:true});
+        });
+      }
+      const ks=el('section','kpis',undefined,stage);
       kpi(ks,'REPORTS',fmt(n),s.band+' · '+range);
       kpi(ks,'MAPPED',fmt(n-missing),pct(n-missing,n)+' of selection');
       kpi(ks,'UNMAPPED',fmt(missing),'Country unavailable');
@@ -222,22 +265,28 @@ const CivilianExplorer = (()=>{
         kpi(ks,'MEDIAN DURATION',median==null?'—':median<60?+median.toFixed(2)+' sec':+(median/60).toFixed(1)+' min',fmt(durations.length)+' usable durations');
       }else{
         const peak=d3.greatest(years,r=>r.count);
-        kpi(ks,'PEAK YEAR',n?String(peak.year):'—',n?fmt(peak.count)+' reports':'No matching reports');
+        const tied=n&&years.filter(r=>r.count===peak.count).length>1;
+        kpi(ks,'PEAK YEAR',n?(tied?'Tie':String(peak.year)):'—',n?fmt(peak.count)+(tied?' reports each':' reports'):'No matching reports');
       }
+      if(!archive)ui.overviewUI.decorate(ks,d,s);
       if(!n)el('p','notice','No matching reports. Reset filters to see the full selection.',view);
       const layout=el('div',archive?'archive-layout':'grid primary civil-grid',undefined,view);
       const left=panel(archive?(s.local?'Matching reports':'Reports by year'):'Reporting timeline',archive?(s.local?'Original row numbers · local file':'Evening share uses all hours'):(s.from===s.to?'Reports by month':'Reports by year'),layout);
       if(archive)table(left.p,s,d);
       else{
-        const timeline=s.from===s.to?Array.from(d3.rollup(selected,v=>v.length,r=>+r.date.slice(5,7)),([Period,Reports])=>({Period,Reports})):
-          years.map(r=>({Period:r.year,Reports:r.count}));
-        const renderLine=p=>line(p,timeline,s);
+        const comparison={primary:s.band===other?'Without evenings':s.band,name:s.band===day?'Without evenings':'All hours',
+          values:series.map(bin=>s.band===day?bin.Other:bin.All)};
+        const renderLine=p=>{
+          line(p,series,s,comparison);
+          if(s.band===evening){
+            const note=el('div','peak-note',undefined,p);
+            el('b','',pct(late,base)+' in the evening',note);
+            el('span','',fmt(late)+' out of '+fmt(base)+' across all hours',note);
+          }else ui.overviewUI.compare(p,series);
+        };
         const expand=btn('',()=>modal('Reporting timeline',renderLine),left.hdr,'expand');
         expand.setAttribute('aria-label','Expand reporting timeline');icon(expand,'Expand');
         renderLine(left.p);
-        const strip=el('div','civil-night',undefined,left.p);
-        el('strong','',pct(late,base),strip);
-        el('span','',fmt(late)+' of '+fmt(base)+' reports between 20:00 and 23:59. This comparison always includes all hours.',strip);
       }
       if(d.counts.length)expandable('Country coverage','Drag to rotate · Select a country',p=>geo(p,s,d),[],layout);
       else{
@@ -281,7 +330,9 @@ const CivilianExplorer = (()=>{
     }
     function leaders(){
       const {leaders,totals}=CivilianSummary;
-      const {p}=panel('Five most reported shapes','Fixed reference · All countries and hours · 2000–2013',view);
+      const {p}=panel('How did shape descriptions change?','Five leading labels · Fixed comparison across all countries and hours',view);
+      p.classList.add('shape-story');
+      el('p','compare-note','Compare shares in 2000–06 and 2007–13. Each bar uses a 0–25% scale. Changes are shown in percentage points (pp).',p);
       const cards=el('div','cards',undefined,p);
       for(const [name,pair] of Object.entries(leaders)){
         const count=d3.sum(pair),base=d3.sum(totals);
@@ -296,7 +347,7 @@ const CivilianExplorer = (()=>{
           el('p','ref',(diff>0?'+':'')+diff.toFixed(2)+' percentage points',body);
         }),cards,'glass shape-card');
         signature(name,button);el('h3','',name,button);el('strong','',fmt(count),button);
-        el('p','',pct(count,base)+' of '+fmt(base),button);el('span','tiny','Compare periods →',button);
+        el('p','',pct(count,base)+' of '+fmt(base),button);ui.overviewUI.split(button,pair,totals);el('span','tiny','Compare periods →',button);
       }
     }
     function localShapes(d){
