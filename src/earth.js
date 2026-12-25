@@ -211,6 +211,12 @@ const ObservatoryEarth = (() => {
     const launch=btn('Explore Earth',open,toolbar,'earth-launch');
     icon(launch,'Expand');
     launch.setAttribute('aria-haspopup','dialog');
+    const sourceButton=btn('PURSUE files',()=>{
+      const resume=running;
+      stopSpin();
+      if(playing){playing=false;updatePlayback()}
+      ReleaseAtlas.open(sourceButton,enabled,()=>{running=resume;updateSpin();invalidate()});
+    },toolbar,'earth-action pr-earth');
     const coordinates=el('span','earth-coordinates',undefined,toolbar);
     const side=el('div','earth-side',undefined,well);
     const sideTitle=el('div','earth-side-title',undefined,side);
@@ -706,5 +712,5 @@ const ObservatoryEarth = (() => {
       }
     };
   }
-  return {create};
+  return {create,surface,maps};
 })();

@@ -271,8 +271,65 @@ def test_earth_without_map_assets(page):
     expect(page.locator(".kpi").first).to_contain_text("12,558")
 
 
+def test_pursue_places_and_isolation(page):
+    page.locator(".filters select").first.select_option("India")
+    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    page.set_viewport_size({"width": 320, "height": 765})
+    page.locator(".pr-banner").click()
+    modal = page.locator(".pursue")
+    expect(modal).to_be_visible()
+    expect(modal.locator(".pr-detail h3")).to_have_text("Tehran")
+    modal.get_by_role("button", name="Previous place").click()
+    expect(modal.locator(".pr-detail h3")).to_have_text("Nancy")
+    picker = modal.get_by_label("Place in release")
+    assert picker.locator("option").count() == 8
+    picker.select_option(label="Detroit")
+    modal.get_by_role("button", name="15 km").click()
+    expect(modal.locator("canvas")).to_have_attribute("aria-label", "Detroit, United States, 15 km view. Town centre only.")
+    expect(modal.locator("iframe")).to_have_count(0)
+    # Check the requested viewport without downloading third party tiles.
+    page.route("https://www.openstreetmap.org/**", lambda route: route.fulfill(status=200, body="map"))
+    modal.get_by_role("button", name="Streets").click()
+    assert "bbox=-83." in modal.locator("iframe").get_attribute("src")
+    modal.get_by_role("button", name="Globe", exact=True).click()
+    expect(modal.locator("iframe")).to_have_count(0)
+    assert modal.evaluate("d=>d.scrollWidth<=d.clientWidth")
+    page.keyboard.press("Escape")
+    expect(page.locator(".pr-banner")).to_be_focused()
+    expect(page.locator(".kpi").first).to_contain_text("12,543")
+
+
+def test_pursue_media_and_search(page):
+    page.locator(".earth-launch").click()
+    page.locator(".pr-earth").click()
+    page.get_by_role("button", name="162 files").click()
+    records = page.locator(".pr-record")
+    expect(records).to_have_count(162)
+    kind = page.get_by_label("File type")
+    for key, count in [("PDF",120),("IMG",14),("VID",28)]:
+        kind.select_option(key)
+        expect(records).to_have_count(count)
+    expect(page.locator(".pr-record a[href*='dvidshub.net']")).to_have_count(28)
+    query = page.get_by_label("Find a release file")
+    query.fill("PR21")
+    expect(records).to_have_count(1)
+    expect(records.get_by_text("Watch", exact=False)).to_have_attribute("href","https://www.dvidshub.net/video/1006059")
+    expect(records.locator("a[href$='.pdf']")).to_have_count(1)
+    query.fill("no-such-title")
+    expect(records).to_have_count(0)
+    page.locator(".pr-filters button").click()
+    expect(records).to_have_count(162)
+    page.locator(".pr-close").click()
+    expect(page.locator(".earth-dialog")).to_be_visible()
+    expect(page.locator(".pr-earth")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(page.locator(".earth-launch")).to_be_focused()
+
+
 if __name__ == "__main__":
     for check in (
+        test_pursue_places_and_isolation,
+        test_pursue_media_and_search,
         test_shape_filters_and_archive_position,
         test_globe_marker_click_and_drag,
         test_monthly_chart_evidence_baseline_and_score_bands,

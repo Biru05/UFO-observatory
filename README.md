@@ -56,3 +56,13 @@ Signal Lab reads the versioned aggregate snapshot at `data/signal-lab.json`. It 
 3. Review changes in row counts, available dates and release numbers before committing. The snapshot records the input hashes. The AARO closed-case percentages are a transcription of the historical chart ending on 10 October 2024.
 
 Civilian counts, document-index rows, editorial release totals and official closed cases have different units and coverage. The experiments keep their populations separate. The public snapshot includes no civilian record text, names or coordinates.
+
+## PURSUE Release 01
+
+Open **Explore release** on Overview or **PURSUE files** inside Explore Earth. This is an independent snapshot of the 8 May 2026 release. The CSV filters, comparisons and timeline continue to use the Kaggle file.
+
+- The [official portal](https://www.war.gov/UFO/release/01/) provides the original material. The searchable metadata uses the [Release 01 CSV mirror](https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv), SHA-256 `43297d1cf176869a7bcd10613ba926aedf16863c1ea6e7a9497ae2e5f47762fa`, also used in Signal Lab. There are 120 PDF rows, 14 images and 28 media rows, including one NASA audio excerpt. Each row represents a file. A single event can have multiple files.
+- PDF/image links and DVIDS IDs come from the index. Serial 153 has a malformed URL and links to the official index instead. External destinations can change. Blank agencies remain unlisted. Original captions and date strings can contain errors. This snapshot does not refresh automatically.
+- Seven locality references come from the independent COMETA report in the NASA collection, sections 2.1, 2.3, 2.5, 3.1, 4.1, 4.3 and 4.4. Detroit comes from the indexed location of FBI Serial 844. These are context for reading, not coordinates of observed objects. Inclusion in an archive does not establish the validity of a claim.
+- Town centres and nearby place names are derived from [GeoNames](https://www.geonames.org/) via cities.json 1.1.67 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Surrounding towns are sampled for legibility. The offline local map uses east and north distances from the selected town centre, approximated at that latitude. The circles indicate distance only.
+- The Streets control requests an [OpenStreetMap](https://www.openstreetmap.org/copyright) frame around the selected locality. It requires a network connection. The index, globe and town maps work offline in the self-contained preview. Media and documents remain on their source sites.
