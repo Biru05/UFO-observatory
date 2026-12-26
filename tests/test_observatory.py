@@ -835,6 +835,14 @@ def test_atlas_motion_and_fallback(page):
 
 def test_atlas_pending_retry_and_live_totals(page):
     pending = []
+
+    def intercepted():
+        for _ in range(500):
+            if pending:
+                return pending.pop()
+            page.wait_for_timeout(10)
+        raise AssertionError("Sample route was not intercepted within five seconds")
+
     page.route("**/data/ufo_sightings_1900_2024.csv", lambda route: pending.append(route))
     with page.expect_request("**/data/ufo_sightings_1900_2024.csv"):
         page.get_by_role("button", name="Kaggle sample").click()
@@ -843,10 +851,10 @@ def test_atlas_pending_retry_and_live_totals(page):
     atlas.get_by_role("button", name="Reports", exact=True).click()
     expect(atlas.locator(".at-location")).to_contain_text("Loading reports")
     expect(atlas.locator(".at-search")).to_be_disabled()
-    pending.pop().abort()
+    intercepted().abort()
     with page.expect_request("**/data/ufo_sightings_1900_2024.csv"):
         atlas.get_by_role("button", name="Retry sample").click()
-    pending.pop().continue_()
+    intercepted().continue_()
     expect(atlas.locator(".at-sub")).to_contain_text("100,000 mapped", timeout=20000)
     expect(atlas.locator(".at-entry")).to_have_count(8)
     expect(atlas.locator(".at-search")).to_be_enabled()

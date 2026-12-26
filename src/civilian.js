@@ -19,14 +19,14 @@ const CivilianExplorer = (()=>{
   }
   function source(data,local){
     const years=d3.extent(data.rows,r=>r.year);
-    return {...data,local,years,from:years[0],to:years[1],country:'All',shape:'All',band:day,page:0};
+    return {...data,local,years,from:years[0],to:years[1],country:'All',shape:local?'':'All',band:day,page:0};
   }
   function calculate(s){
     const selected=[],byYear=new Map(),byCountry=new Map();
     let n=0,base=0,late=0;
     for(const r of s.rows){
       if(r.year<s.from||r.year>s.to||(s.country!=='All'&&s.country!==r.location)||
-         (s.shape!=='All'&&s.shape!==r.shape))continue;
+         (s.local&&s.shape&&s.shape!==r.shape))continue;
       const count=s.band===day?r.count:s.band===evening?r.late:r.count-r.late;
       const year=byYear.get(r.year)||{year:r.year,all:0,late:0,count:0,missing:0};
       year.all+=r.count;year.late+=r.late;year.count+=count;
@@ -110,6 +110,12 @@ const CivilianExplorer = (()=>{
         const note=t=>el('p','origin-copy',t,p);
         if(active.local){
           note(fmt(active.rows.length)+' valid rows from the selected file. '+fmt(active.invalid)+' excluded for invalid dates or times. Each row is counted independently.');
+          if(active.malformed.length){
+            note(fmt(active.malformed.length)+' excluded for incorrect column counts. Data row numbers start at 1.');
+            const details=el('details','',undefined,p);
+            el('summary','','Review excluded row numbers',details);
+            details.ontoggle=()=>{if(details.open&&details.children.length===1)el('p','origin-copy',active.malformed.join(', '),details)};
+          }
           note(fmt(active.otherCodes)+' unsupported country codes grouped with blanks. '+fmt(active.midnight)+' entries marked 24:00 stay on their recorded date and count outside the evening window.');
           note('Median duration uses only positive numeric seconds. Row numbers follow the original file, starting at 1. City and state are recorded labels. Optional latitude and longitude columns enable grouped city views in Atlas. Coordinates stay on this device. The city layer checks state and distance where possible. It holds conflicts, ambiguous places and zero pairs for review. Unmatched names remain unverified. The archive lists each result.');
         }else{
@@ -150,7 +156,11 @@ const CivilianExplorer = (()=>{
       }
       const unique=k=>Array.from(new Set(s.rows.map(r=>r[k]))).sort();
       select('Country',['All',...unique('location')],s.country,v=>s.country=v);
-      if(s.local)select('Shape',['All',...unique('shape')],s.shape,v=>s.shape=v);
+      if(s.local){
+        const shape=select('Shape',['',...unique('shape')],s.shape,v=>s.shape=v);
+        shape.options[0].value='';
+        shape.options[0].textContent='All shapes';
+      }
       select('Recorded time',[day,evening,other],s.band,v=>s.band=v);
       if(!s.local){
         const periods={'2000–2013':[2000,2013],'2000–2006':[2000,2006],'2007–2013':[2007,2013]};
@@ -161,7 +171,7 @@ const CivilianExplorer = (()=>{
         const to=select('To',years,s.to,v=>{s.to=+v;if(s.to<s.from)from.value=s.from=s.to});
       }
       const reset=btn('Reset filters',()=>{
-        Object.assign(s,{country:'All',shape:'All',band:day,from:s.years[0],to:s.years[1]});
+        Object.assign(s,{country:'All',shape:s.local?'':'All',band:day,from:s.years[0],to:s.years[1]});
         build();update();filters.querySelector('button').focus({preventScroll:true});
       },filters,'reset');
       icon(reset,'Reset');
@@ -184,7 +194,7 @@ const CivilianExplorer = (()=>{
           label:monthly?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Period-1]:String(Period)}));
         if(monthly){
           for(const row of s.rows){
-            if(row.year!==s.from||(s.country!=='All'&&s.country!==row.location)||(s.shape!=='All'&&s.shape!==row.shape))continue;
+            if(row.year!==s.from||(s.country!=='All'&&s.country!==row.location)||(s.shape&&s.shape!==row.shape))continue;
             const bin=series[+row.date.slice(5,7)-1];
             bin.All++;bin.Other+=1-row.late;
           }
@@ -213,7 +223,7 @@ const CivilianExplorer = (()=>{
         el('em','','archive',ui.heading);
         ui.summary.textContent=s.local?'Local rows only · Newest first':'Annual counts by recorded year. Open a local CSV for individual rows.';
       }else ui.summary.textContent=s.local?'Exploring a private CSV on this device.':'Civilian reports by time and country. The objects remain unverified.';
-      attribution.textContent=s.local?'Local file · '+fmt(s.rows.length)+' valid rows · '+fmt(s.invalid)+' excluded':'NUFORC · Historical summary · 2000–2013';
+      attribution.textContent=s.local?'Local file · '+fmt(s.rows.length)+' valid rows · '+fmt(s.invalid+s.malformed.length)+' excluded'+(s.malformed.length?' · Check column counts in About this data':''):'NUFORC · Historical summary · 2000–2013';
       stamp.textContent='Selected · '+range+' · '+s.band;
       const series=archive?null:periodsFor(s,years);
       const stage=archive?view:el('div','investigation',undefined,view);
@@ -327,7 +337,7 @@ const CivilianExplorer = (()=>{
       const {p}=panel('Reported shapes','Filter this local selection',view);
       const list=el('div','local-shapes',undefined,p);
       for(const [name,n] of d3.rollups(d.selected,v=>v.length,r=>r.shape).sort((a,b)=>b[1]-a[1])){
-        const b=btn('',()=>{active.shape=active.shape===name?'All':name;active.page=0;build();draw()},list);
+        const b=btn('',()=>{active.shape=active.shape===name?'':name;active.page=0;build();draw()},list);
         b.setAttribute('aria-pressed',String(active.shape===name));
         el('span','',name,b);el('strong','',fmt(n),b);
         b.style.setProperty('--share',100*n/d.n+'%');
@@ -337,7 +347,7 @@ const CivilianExplorer = (()=>{
       const {country,shape,band,from,to}=active;
       const data=calculate(active);
       return {...data,local:active.local,source:active.local?'Local CSV':'NUFORC',
-        scope:[from===to?from:from+'–'+to,country==='All'?'All countries':country,band,active.local&&shape!=='All'?shape:null].filter(Boolean).join(' · '),
+        scope:[from===to?from:from+'–'+to,country==='All'?'All countries':country,band,active.local&&shape?'Shape · '+shape:null].filter(Boolean).join(' · '),
         filter(name){active.country=name;active.page=0;build();draw()}
       };
     }

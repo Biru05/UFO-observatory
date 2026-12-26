@@ -2,6 +2,14 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 9.6 · Data integrity and mobile controls
+
+- **Local imports** check the number of fields before assigning columns. Open About this data for the excluded data row numbers (starting at 1 after the header). Quoted commas and blank fields are supported. All shapes clears the filter even if a shape is literally named All.
+- **My cities** holds a possible country conflict when a same-name city in a different country is within 15 km and no same-name candidate in the recorded country is within 25 km. These distances allow for city-centre offsets and nearby names across borders. They cannot establish country boundaries. Archive retains the original report. Reports still aggregates the supplied country code.
+- **Signal Lab** checks incident counts before displaying date percentages. Night shift offers previous and next hour controls, direct selection and keyboard navigation with arrows, Home and End. In short landscape views Atlas puts search beside the globe.
+- **Browser checks** run on pull requests into main. Run python tests/test_phase96.py from the repository root for the local import fixtures, three landscape sizes, invalid and undated snapshots, 63 public filter combinations and ten intercepted retries.
+
+
 ## Phase 9.5 · Atlas performance and mobile controls
 
 Open **Atlas** and choose a rendering mode beside Close. The mode lasts until the Atlas closes. Changing it preserves the selected place, filters, camera position and zoom.
