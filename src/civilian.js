@@ -274,6 +274,14 @@ const CivilianExplorer = (()=>{
         const gap=panel('Country coverage','No mapped reports',layout);
         el('p','origin-copy','Without a supported country code, a report stays in the timeline and archive. Choose another country or reset filters to restore Earth.',gap.p);
       }
+      if(!archive&&!s.local){
+        const link=el('a','glass radar-link',undefined,view);
+        link.href='#pattern-radar';
+        const copy=el('div','',undefined,link);
+        el('span','tiny','Signal Lab · 50 US states · 2000–2013',copy);
+        el('strong','','Does the July peak survive without evenings?',copy);
+        el('span','radar-go','Open pattern radar →',link);
+      }
       if(!archive){releaseBanner();if(!s.local)leaders();else localShapes(d)}
     }
     function table(parent,s,d){

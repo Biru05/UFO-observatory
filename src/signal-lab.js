@@ -38,9 +38,12 @@ const tabs=[...host.querySelectorAll('nav button')]
 function openTab(i){
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  host.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
+ const isRadar=tabs[i].id==='radar-tab'
+ host.classList.toggle('rad-open',isRadar)
+ if(isRadar)mountPatterns($('radar'),data.sources.nuforc.sha256)
 }
 tabs.forEach((b,i)=>b.onclick=()=>openTab(i))
-openTab(0)
+openTab(location.hash==="#pattern-radar"?tabs.length-1:0)
 let selected=21
 const pick=$('hour-select')
 for(let i=0;i<24;i++)pick.add(new Option(String(i).padStart(2,'0')+':00',i))
