@@ -1407,3 +1407,7 @@ body:has(.overlook){overflow-x:clip}
  .atlas .at-detail{padding:10px}
  .atlas .at-back{display:none}
 }
+@media(max-width:360px) and (max-height:780px){
+ .investigation .finding-actions{grid-row:2}
+ .investigation .finding-gauge,.investigation .finding-copy p{grid-row:3}
+}
