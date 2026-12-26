@@ -1235,3 +1235,94 @@ body:has(.overlook){overflow-x:clip}
  .overlook h1{margin-block:6px}
  .finding-run{min-height:40px}
 }
+
+/* Atlas · continuous scale and selection guides */
+.atlas{--beacon:#9df6dd}
+.atlas[data-layer=cases]{--beacon:#ffcd85}
+.atlas .at-stage{background:radial-gradient(ellipse at 37% 35%,#0b3645a3,transparent 61%)}
+.at-canvas{z-index:0}
+.at-scale{
+ display:flex;align-items:center;gap:18px;margin:2px 23px 0;padding:6px 0;
+ border-bottom:1px solid #a0e9dc21
+}
+.at-band{
+ display:flex;align-items:center;gap:9px;min-width:109px;
+ text-transform:uppercase;letter-spacing:.14em;font-size:.68rem;color:var(--beacon);font-weight:600
+}
+.at-band:before{
+ content:'';display:inline-block;width:10px;height:10px;border-radius:50%;
+ border:1px solid currentColor;box-shadow:inset 3px -2px currentColor;transform:rotate(-25deg)
+}
+.at-scale input.at-slider{
+ --at-progress:0%;--fill:linear-gradient(90deg,#83d9cf,var(--beacon) var(--at-progress),#42636b var(--at-progress));
+ flex:1;min-width:0;width:100%;height:36px;cursor:ew-resize;border:0;
+ background:var(--fill) center/100% 3px no-repeat;appearance:none;padding:0;
+ margin:0;border-radius:4px;box-shadow:none;touch-action:pan-y
+}
+.at-slider::-webkit-slider-thumb{
+ appearance:none;width:15px;height:15px;border-radius:50%;border:3px solid #f2fff8;
+ background:#236465;box-shadow:0 0 0 5px #acffe421,0 0 15px #80ffef6b
+}
+.at-slider::-moz-range-thumb{
+ width:10px;height:10px;border-radius:50%;border:3px solid #f2fff8;
+ background:#236465;box-shadow:0 0 0 5px #acffe421
+}
+.at-slider:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.atlas .at-animate{
+ border-radius:28px;display:flex;align-items:center;gap:8px;
+ padding:6px 12px;min-height:34px;font-size:.78rem;color:#c8e0dd;
+ background:#0b232d9e;border:var(--at-edge);white-space:nowrap
+}
+.at-animate:before{
+ content:'';width:7px;height:7px;border:1px solid currentColor;border-radius:50%;opacity:.75
+}
+.atlas .at-animate[aria-pressed=true]{color:var(--a)}
+.at-animate[aria-pressed=true]:before{background:currentColor;box-shadow:0 0 10px currentColor}
+.at-pulse,.at-wave{position:absolute;left:0;top:0;pointer-events:none;width:0;height:0}
+.at-pulse:before,.at-pulse:after,.at-wave:before{
+ content:'';position:absolute;border-radius:50%;border:1.5px solid var(--beacon);
+ width:36px;height:36px;left:-18px;top:-18px;box-sizing:border-box;
+ animation:atlas-signal 3.6s cubic-bezier(.25,.6,.48,1) infinite;
+ box-shadow:0 0 14px #ffdaad4d,inset 0 0 8px #ffdaad36
+}
+.at-pulse:after{animation-delay:-1.8s}
+.at-wave:before{
+ width:calc(var(--radius) * 2);height:calc(var(--radius) * 2);
+ left:calc(0px - var(--radius));top:calc(0px - var(--radius));
+ animation:atlas-range 5s linear infinite;border:1px solid #b5ffed;box-shadow:0 0 18px #74ffda28
+}
+@keyframes atlas-signal{
+ 0%{transform:scale(.66);opacity:0}18%{opacity:.88}90%,100%{transform:scale(2.15);opacity:0}
+}
+@keyframes atlas-range{
+ 0%{transform:scale(.12);opacity:0}20%{opacity:.45}88%,100%{transform:scale(1);opacity:0}
+}
+.at-online .at-pulse,.at-online .at-wave{display:none}
+.atlas .at-key{min-height:3.5em}
+.atlas .at-readout{font-size:.79rem}
+@media(max-width:1060px){
+ .at-scale{margin-inline:15px;gap:12px}
+}
+@media(max-width:850px){
+ .at-scale{margin:0 12px;gap:11px;padding:3px 0}
+ .at-band{font-size:.63rem;letter-spacing:.075em;min-width:78px;gap:6px}
+ .atlas .at-animate{font-size:.72rem;padding:6px 8px;gap:5px}
+ .atlas .at-key{min-height:0}
+}
+@media(max-width:410px){
+ .at-band{min-width:65px}
+ .at-band:before{display:none}
+ .at-scale{margin-inline:10px;gap:8px}
+}
+.at-compass:after{content:'';border:5px solid transparent;border-bottom:11px solid var(--sand);width:0;margin-top:-2px}
+.at-floating button:before{display:block;box-sizing:border-box}
+.at-floating [aria-label="Recenter"]:before{
+ content:'';width:16px;height:16px;border:1.5px solid currentColor;border-radius:50%;
+ background:radial-gradient(circle,currentColor 2px,transparent 3px)
+}
+.at-floating [aria-label="Rotate globe"]:before{
+ content:'';margin-left:3px;border:7px solid transparent;border-right:none;border-left:11px solid currentColor
+}
+.at-floating [aria-label="Pause rotation"]:before{
+ content:'';width:10px;height:13px;border-inline:3px solid currentColor
+}

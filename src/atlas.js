@@ -17,16 +17,23 @@ const EarthAtlas=(()=>{
       if(!Array.isArray(rows)||!rows.length||rows.some(row=>!Number.isInteger(row[5])))throw Error('Invalid city directory');
       const names=new Map();
       const repeats=new Map();
-      const cities=rows.map(([name,code,state,lat,lon,id,admin])=>{
+      const cities=[];
+      let start=performance.now();
+      for(const [name,code,state,lat,lon,id,admin] of rows){
+        // Yield while preparing city labels so the first descent keeps moving.
+        if(cities.length%512===0&&performance.now()-start>6){
+          await new Promise(resolve=>setTimeout(resolve,0));
+          start=performance.now();
+        }
         if(!names.has(code))names.set(code,regionNames?.of(code)||code);
         const country=names.get(code);
         const label=admin||state||'';
         const title=fold(name);
         const group=title+'|'+code;
         repeats.set(group,(repeats.get(group)||0)+1);
-        return {name,country,code,state,lat,lon,id,admin:label,title,group,
-          key:fold([name,country,state,code,label,id].join(' '))};
-      });
+        cities.push({name,country,code,state,lat,lon,id,admin:label,title,group,
+          key:fold([name,country,state,code,label,id].join(' '))});
+      }
       for(const p of cities)p.ambiguous=repeats.get(p.group)>1;
       return cities;
     })().catch(e=>{directory=null;throw e});
@@ -145,6 +152,10 @@ const EarthAtlas=(()=>{
     const canvas=el('canvas','at-canvas',undefined,stage);
     canvas.tabIndex=0;canvas.setAttribute('role','group');
     canvas.setAttribute('aria-label','Earth Atlas map. Drag or use arrows to move, plus or minus to zoom, Home to recenter. Select places in the list.');
+    const pulse=el('div','at-pulse',undefined,stage);
+    pulse.setAttribute('aria-hidden','true');
+    const wave=el('div','at-wave',undefined,stage);
+    wave.setAttribute('aria-hidden','true');
     const compass=el('span','at-compass','N',stage);
     const floating=el('div','at-floating',undefined,stage);
     const control=(name,label,fn,host=floating)=>{
@@ -152,9 +163,23 @@ const EarthAtlas=(()=>{
     };
     const plus=control('Zoom in','+',()=>camera.zoom(1.4));
     const minus=control('Zoom out','−',()=>camera.zoom(1/1.4));
-    control('Recenter','◎',()=>camera.reset());
-    const spin=control('Rotate globe','▷',()=>camera.toggle());
+    control('Recenter','',()=>camera.reset());
+    const spin=control('Rotate globe','',()=>camera.toggle());
     const missing=el('span','at-error','',stage);
+    const scale=el('div','at-scale',undefined,main);
+    const band=el('span','at-band','Orbit',scale);
+    const slider=el('input','at-slider',undefined,scale);
+    slider.type='range';slider.min=0;slider.max=1000;slider.step=1;
+    slider.setAttribute('aria-label','Atlas zoom');
+    slider.title='Drag to zoom toward the selected place';
+    const animate=btn('',()=>setMotion(!motion),scale,'at-animate');
+    animate.setAttribute('aria-label','Atlas motion');
+    function setMotion(value){
+      motion=value;
+      animate.textContent=value?'Motion on':'Motion off';
+      animate.setAttribute('aria-pressed',String(value));
+      camera.setMotion(value);
+    }
     const view=el('div','at-controls',undefined,main);
     const levels=el('div','at-levels',undefined,view);
     const orbit=btn('Globe',()=>{clearStreet();camera.reset()},levels);
@@ -195,6 +220,9 @@ const EarthAtlas=(()=>{
     let page=0,loaded=false,loadError=false,coords='';
     const pageSize=40;
     const camera=createAtlasCamera({canvas,motion,asset,onSelect:select,onUpdate:update});
+    setMotion(motion);
+    let contextRequested=false;
+    slider.oninput=()=>camera.scrub(.84*Math.pow(camera.ceiling()/.84,slider.valueAsNumber/1000));
     let countryRows=countryPoints();
     let scope=report.source+' · '+report.scope;
     let mapped=d3.sum(countryRows,p=>p.count);
@@ -211,7 +239,7 @@ const EarthAtlas=(()=>{
     }
     function clearStreet(){
       if(!street)return;
-      street.remove();street=null;stage.classList.remove('at-online');
+      street.remove();street=null;stage.classList.remove('at-online');scale.hidden=false;
     }
     function revealMap(){
       if(matchMedia('(max-width:850px)').matches)dialog.scrollTop=0;
@@ -226,23 +254,40 @@ const EarthAtlas=(()=>{
       const dy=.026,dx=Math.min(.38,dy/Math.cos(lat*Math.PI/180));
       const box=[lon-dx,lat-dy,lon+dx,lat+dy].map(n=>n.toFixed(5));
       street=el('iframe','at-streets',undefined,stage);
-      stage.classList.add('at-online');
+      stage.classList.add('at-online');scale.hidden=true;
       street.title='OpenStreetMap around '+selected.name;
       street.referrerPolicy='no-referrer';
       street.src='https://www.openstreetmap.org/export/embed.html?bbox='+box.join(',')+'&layer=mapnik';
       camera.stop();
     }
-    function update({spin:turning,range,zoom,lon,lat,failed,ready,terrain}){
+    function update({spin:turning,range,zoom,lon,lat,failed,ready,terrain,maxZoom,pin,moving,base}){
       if(dead)return;
       for(const [node,on] of [[orbit,!range],[region,range>25],[city,range>0&&range<=25],[streets,!!street]]){
         node.setAttribute('aria-pressed',String(street?node===streets:!!on));
       }
-      plus.disabled=range?range<=5:zoom>=6;
-      minus.disabled=range?range>=50:zoom<=.84;
+      if(!contextRequested&&zoom>1.4&&(mode==='cases'||mode==='cities')){
+        contextRequested=true;
+        loadDirectory().then(rows=>{if(!dead)camera.references(rows)})
+          .catch(()=>{ /* A missing index leaves case terrain independent. */ });
+      }
+      const maxScale=maxZoom;
+      plus.disabled=zoom>=maxZoom-.00001;
+      minus.disabled=zoom<=.840001;
+      const level=range?(range<=25?'City':'Region'):zoom>2.2?'Continent':'Orbit';
+      if(dialog.dataset.scale!==level)dialog.dataset.scale=level;
+      if(band.textContent!==level)band.textContent=level;
+      const value=Math.round(1000*Math.log(zoom/.84)/Math.log(maxZoom/.84));
+      if(slider.valueAsNumber!==value)slider.value=value;
+      slider.style.setProperty('--at-progress',value/10+'%');
+      slider.setAttribute('aria-valuetext',level+' · '+(range?+range.toFixed(1)+' km radius':zoom.toFixed(1)+'×'));
+      const lit=motion&&!moving&&pin&&!street&&mode!=='reports';
+      pulse.hidden=!lit;wave.hidden=!lit||!range;
+      if(lit){
+        for(const node of [pulse,wave])node.style.transform='translate('+pin.x+'px,'+pin.y+'px)';
+        wave.style.setProperty('--radius',base+'px');
+      }
       spin.hidden=!!range;compass.hidden=!range;
       spin.setAttribute('aria-pressed',String(turning));
-      const glyph=turning?'Ⅱ':'▷';
-      if(spin.textContent!==glyph)spin.textContent=glyph;
       spin.title=turning?'Pause rotation':'Rotate globe';
       spin.setAttribute('aria-label',spin.title);
       const info=street?'Online map':range?'Outer ring · '+(+range.toFixed(1))+' km':
@@ -260,7 +305,8 @@ const EarthAtlas=(()=>{
       }else text=mode==='reports'?'Circle size shows report count. Points represent countries only.':
         mode==='local'?'Grouped CSV coordinates · circle size shows row count. No coordinates leave this page.':
         mode==='cities'?'Reference cities only. Zoom or search for more places. No sighting counts.':
-        'Gold diamonds mark approximate town centres. Drag to turn the globe.';
+        zoom>2.2?'Gold diamonds mark case references. Blue dots show cities for context only.':
+        'Gold diamonds mark approximate town centres. Drag the globe or zoom toward the selected place.';
       if(note.textContent!==text)note.textContent=text;
     }
     function option(text,value){const o=el('option','',text,nation);o.value=value}
@@ -269,6 +315,7 @@ const EarthAtlas=(()=>{
       mode=id;clearStreet();camera.stop();
       for(const [key,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(key===mode));
       dialog.dataset.layer=mode;
+      slider.title=mode==='reports'?'Zoom the country map':'Drag to zoom toward the selected place';
       for(const b of [region,city])b.hidden=mode==='reports';
       streets.hidden=mode==='local'||mode==='reports';
       nation.hidden=mode!=='cities';
@@ -442,7 +489,7 @@ const EarthAtlas=(()=>{
           ReleaseAtlas.open(event.currentTarget,motion,undefined,p.tile);
         },tools);
         if(!local){
-          const link=el('a','','Street map ↗',tools);
+          const link=el('a','','Street map →',tools);
           link.href='https://www.openstreetmap.org/#map=12/'+p.lat+'/'+p.lon;
           link.target='_blank';link.rel='noopener noreferrer';
         }
@@ -455,6 +502,8 @@ const EarthAtlas=(()=>{
       btn('Close ×',()=>sheet.close(),sheet,'at-exit');
       el('h3','','Map sources & precision',sheet);
       const para=t=>el('p','',t,sheet);
+      para('Drag the zoom slider, pinch or scroll to approach the selected place. Globe, Region and City set the scale directly. Above the local view, the readout gives magnification. Below it, the outer ring gives approximate distance from the place. A 5 km ring is the closest offline view.');
+      para('Lighting and pulses are visual guides. A pulse marks your selection. Rings measure distance and do not show an object’s movement or a confidence boundary. Country totals stay on the globe.');
       para('Reference points can describe a town, an observer or a tracking station. Incident positions may differ from the town centres. Country markers use fixed anchors. Road lines and settlement areas show approximate modern geography.');
       if(report.local)para('My cities checks coordinates against named places within 100 km. Region conflicts and ambiguous matches stay in Archive. Each group uses a place ID when available and a 20 km radius around its first row. Unknown names or regions are unverified. A nearby match cannot establish an incident location. The Reports layer counts supported country codes separately.');
       para('PURSUE centres and nearby offsets use GeoNames. The world index uses GeoNames cities15000, sorted by population and rounded to four decimals. The globe thins crowded markers. The full index is searchable. North-up plots use approximate distances, with rings measured from the selected centre.');
@@ -474,7 +523,7 @@ const EarthAtlas=(()=>{
     };
     document.body.classList.add('atlas-open');dialog.showModal();
     switchTo('cases');close.focus({preventScroll:true});
-    return {sync};
+    return {sync,setMotion};
   }
   return {open,screenLocations};
 })();

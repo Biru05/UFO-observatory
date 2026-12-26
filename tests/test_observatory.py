@@ -1,6 +1,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import re
 from pathlib import Path
 from threading import Thread
 
@@ -516,6 +517,96 @@ def test_private_import(page):
 
 
 
+def test_atlas_zoom_continuity(page):
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    atlas = page.locator(".atlas")
+    button = lambda name: atlas.get_by_role("button", name=name, exact=True)
+    slider = atlas.get_by_role("slider", name="Atlas zoom")
+    motion = button("Atlas motion")
+    expect(motion).to_have_attribute("aria-pressed", "false")
+    expect(atlas.locator(".at-pulse")).to_be_hidden()
+    for value, level in [(280, "Continent"), (545, "Region"), (850, "City")]:
+        slider.fill(str(value))
+        expect(atlas.locator(".at-band")).to_have_text(level)
+        expect(slider).to_have_attribute("aria-valuetext", re.compile(level))
+    slider.press("End")
+    expect(atlas.locator(".at-readout")).to_contain_text("5 km")
+    expect(button("Zoom in")).to_be_disabled()
+    slider.press("Home")
+    expect(button("Zoom out")).to_be_disabled()
+    button("Region").click()
+    expect(atlas.locator(".at-readout")).to_contain_text("50 km")
+    button("Zoom out").click()
+    expect(atlas.locator(".at-readout")).to_contain_text("70 km")
+    atlas.locator(".at-canvas").press("-")
+    expect(atlas.locator(".at-readout")).to_contain_text("94.5 km")
+    button("Reports").click()
+    slider.press("End")
+    expect(atlas.locator(".at-readout")).to_contain_text("6.0×")
+    expect(button("Zoom in")).to_be_disabled()
+    expect(button("City")).to_have_count(0)
+    expect(atlas.locator(".at-entry")).to_have_count(5)
+    expect(atlas.locator(".at-key")).to_contain_text("countries only")
+    expect(atlas.locator("iframe")).to_have_count(0)
+
+
+def test_atlas_flight_and_interruption(page):
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    atlas = page.locator(".atlas")
+    button = lambda name: atlas.get_by_role("button", name=name, exact=True)
+    button("Atlas motion").click()
+    expect(atlas.locator(".at-pulse")).not_to_have_attribute("hidden", "")
+    atlas.evaluate("""d => {
+        window.scaleLog = [];
+        const input=d.querySelector('.at-slider');
+        new MutationObserver(() => scaleLog.push([+input.value,d.dataset.scale]))
+            .observe(input,{attributes:true,attributeFilter:['aria-valuetext']});
+    }""")
+    button("City").click()
+    expect(atlas.locator(".at-readout")).to_contain_text("15 km", timeout=6500)
+    trace = page.evaluate("scaleLog")
+    assert len(set(v for v, _ in trace)) >= 5, trace
+    assert {"Orbit", "Region", "City"}.issubset({s for _, s in trace}), trace
+    assert all(a[0] <= b[0] for a, b in zip(trace, trace[1:])), trace
+    expect(atlas.locator(".at-wave")).not_to_have_attribute("hidden", "")
+    button("Next place").click()
+    expect(atlas.locator(".at-location h3")).to_have_text("San Carlos de Bariloche")
+    expect(atlas.locator(".at-band")).to_have_text("Orbit", timeout=5000)
+    button("Atlas motion").click()
+    expect(atlas.locator(".at-readout")).to_contain_text("15 km")
+    expect(atlas.locator(".at-wave")).to_be_hidden()
+    button("Globe").click()
+    expect(atlas.locator(".at-readout")).to_contain_text("71.3°W")
+    button("Atlas motion").click()
+    button("Region").click()
+    atlas.locator(".at-slider").press("End")
+    expect(atlas.locator(".at-readout")).to_contain_text("5 km")
+    page.keyboard.press("Escape")
+    expect(atlas).to_have_count(0)
+
+
+def test_atlas_mobile_zoom_and_motion_preference(page):
+    page.set_viewport_size({"width":320,"height":740})
+    page.emulate_media(reduced_motion="no-preference")
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    atlas = page.locator(".atlas")
+    motion = atlas.get_by_role("button", name="Atlas motion")
+    motion.click()
+    atlas.get_by_role("button", name="City", exact=True).click()
+    page.emulate_media(reduced_motion="reduce")
+    expect(motion).to_have_attribute("aria-pressed", "false")
+    expect(atlas.locator(".at-readout")).to_contain_text("15 km")
+    expect(atlas.locator(".at-wave")).to_be_hidden()
+    assert atlas.evaluate("d=>d.scrollWidth<=d.clientWidth")
+    slider = atlas.locator(".at-slider")
+    assert slider.bounding_box()["width"] >= 80
+    for width in [360, 390, 768, 900, 1280]:
+        page.set_viewport_size({"width":width,"height":810})
+        expect(slider).to_be_visible()
+        assert atlas.evaluate("d=>d.scrollWidth<=d.clientWidth")
+        expect(atlas.locator(".at-readout")).to_contain_text("15 km")
+
+
 def test_atlas_immediate_pan(page):
     # Give input in the same task as opening, before resize and first paint.
     page.evaluate("""() => {
@@ -836,7 +927,8 @@ def test_mobile_metrics_and_standalone_lab(page):
 
 
 if __name__ == "__main__":
-    for check in (test_geo_identity_and_regions, test_lab_retains_investigation, test_lab_retains_local_archive,
+    for check in (test_atlas_zoom_continuity, test_atlas_flight_and_interruption,
+                  test_atlas_mobile_zoom_and_motion_preference, test_geo_identity_and_regions, test_lab_retains_investigation, test_lab_retains_local_archive,
                   test_worker_and_fallback, test_mobile_metrics_and_standalone_lab, test_atlas_pending_retry_and_live_totals, test_city_identity_navigation_and_focus,
                   test_location_sanity_and_archive, test_atlas_motion_and_fallback, test_atlas_immediate_pan, test_atlas_terrain_and_source,
                   test_atlas_coverage_and_cities, test_atlas_local_mobile,

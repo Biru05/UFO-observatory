@@ -60,6 +60,7 @@ function toggleMotion(){
 }
 function setMotion(enabled){
  S.motion=enabled;
+ S.atlas?.setMotion(enabled);
  document.body.classList.toggle('motion-off',!enabled);
  for(const control of [motionButton,sceneMotion]){
   control.textContent=enabled?'Motion: On':'Motion: Off';

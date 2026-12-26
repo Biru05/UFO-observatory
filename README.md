@@ -2,6 +2,17 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 9 · Cinematic Earth and continuous geographic zoom
+
+Open **Atlas**, leave **Tehran** selected and choose **City**. The camera follows a great-circle path to the selected town and changes magnification on a logarithmic scale. Choose **Next place** to pull back, turn toward the next town and return to the same scale. **Globe** returns to orbit.
+
+- **Explore the scale.** Drag the slider, pinch, use the mouse wheel or press + and − on the map. Use the slider’s arrow keys for smaller steps, or Home and End for the limits. The camera centres on the selected place as you move in. Above the local view, the readout shows camera coordinates and magnification. At local scales it shows the outer ring radius in kilometres. Each of the four rings adds one quarter of that radius.
+- **Read the map.** The global relief blends into a north-up distance plot. Eight case places also have shaded terrain near the centre. Blue dots represent nearby reference places in the case layer. The gold diamond marks the selected town or reference location. Lighting is illustrative and pulses highlight a selection. They carry no time, probability or event information. Local labels are sampled for clarity.
+- **Respect geographic precision.** Region and City start at 50 km and 15 km. The minimum offline radius is 5 km. The Reports layer stops at 6× without distributing a country total to cities. World cities and My cities use distance plots. Private rows stay on the device. Streets requires a separate choice and an internet connection for an eligible public place.
+- **Control motion.** Atlas starts with the dashboard motion setting. The switch beside the slider controls the open Atlas. With motion off, preset changes apply immediately and selection effects stop. Manual rotation remains available. Enabling system reduced motion stops the active flight at its destination. Rendering uses a lower detail budget while moving, restores detail at rest and pauses frame requests in hidden tabs.
+
+To check the interaction, run `python tests/test_observatory.py` with Playwright and Chromium available. The suite covers immediate input, zoom across map scales, a change of destination, interrupted flight, mobile layout, report limits, missing assets and reduced motion.
+
 ## Phase 8.6 · Keep an investigation open
 
 - **Signal Lab** opens in the same tab. Use the return link or browser Back to resume public filters, an open local file and the current Archive page. The Lab uses its own public snapshot. Reloading the page or selecting **Forget CSV** clears the local investigation.

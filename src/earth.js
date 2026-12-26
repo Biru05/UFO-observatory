@@ -50,15 +50,15 @@ const ObservatoryEarth = (() => {
   // For each visible pixel, intersect a parallel camera ray with the unit
   // sphere. Cache longitude, latitude and light until pitch or scale changes.
   // Spin only shifts the sampled longitude, without recomputing trigonometry.
-  function surface(canvas) {
+  function surface(canvas,cinematic=false) {
     const g=canvas.getContext('2d');
-    let buffer,u,v,shade,fog,previous='',width,height;
+    let buffer,u,v,shade,fog,fracX,fracY,previous='',width,height;
     function prepare(camera,w,h,q) {
       const key=[w,h,q,camera.zoom,camera.lat].join('/');
       if(key===previous)return;
       previous=key;
       width=Math.round(w*q);height=Math.round(h*q);
-      if(canvas.width!==width||canvas.height!==height) {
+      if(!buffer||canvas.width!==width||canvas.height!==height) {
         canvas.width=width;canvas.height=height;
         buffer=g.createImageData(width,height);
         const n=width*height;
@@ -66,6 +66,7 @@ const ObservatoryEarth = (() => {
         v=new Int32Array(n);
         shade=new Float32Array(n);
         fog=new Float32Array(n);
+        if(cinematic){fracX=new Float32Array(n);fracY=new Float32Array(n)}
       }
       const r=camera.radius*q;
       const sin=Math.sin(camera.lat*rad),cos=Math.cos(camera.lat*rad);
@@ -77,29 +78,68 @@ const ObservatoryEarth = (() => {
           if(d2>1){
             v[k]=-1;
             const haze=d2>1.65?0:Math.exp((1-d2)*12)*(.48+.29*y-.18*x);
+            if(cinematic){
+              // Directional, thin limb glow. This is illustration lighting.
+              const glow=Math.max(0,.45+.37*y-.26*x);
+              data[4*k]=74;data[4*k+1]=213;data[4*k+2]=255;
+              data[4*k+3]=255*glow*(.78*Math.exp((1-d2)*38)+.29*Math.exp((1-d2)*7));
+              continue;
+            }
             data[4*k]=97;data[4*k+1]=226;data[4*k+2]=234;data[4*k+3]=haze*235;
             continue;
           }
           const z=Math.sqrt(1-d2);
-          u[k]=Math.floor(W*(.5+Math.atan2(x,z*cos-y*sin)/(2*Math.PI)));
-          v[k]=W*clamp(Math.floor(H*(.5-Math.asin(clamp(y*cos+z*sin,-1,1))/Math.PI)),0,H-1);
+          const pxMap=W*(.5+Math.atan2(x,z*cos-y*sin)/(2*Math.PI));
+          const pyMap=clamp(H*(.5-Math.asin(clamp(y*cos+z*sin,-1,1))/Math.PI),0,H-1);
+          u[k]=Math.floor(pxMap);
+          v[k]=W*Math.floor(pyMap);
+          if(cinematic){
+            fracX[k]=pxMap-u[k];fracY[k]=pyMap-Math.floor(pyMap);
+          }
           const sun=clamp(-.52*x+.67*y+.49*z,0,1);
-          shade[k]=.29+.84*sun;
+          shade[k]=cinematic ? .16+1.07*sun : .29+.84*sun;
           // Optical depth rises near the limb. Tint the sunlit edge most.
-          fog[k]=Math.pow(1-z,3)*(.34+.78*sun)+Math.exp(-z*15)*.55;
+          if(cinematic){
+            // Approximate optical depth along the view ray and bias the
+            // scattered light toward shorter wavelengths on the bright rim.
+            const air=1-Math.exp(-.12*(1/(z+.05)-1/1.05));
+            fog[k]=air*(.48+1.55*sun)+.36*Math.exp(-z*18);
+          }else fog[k]=Math.pow(1-z,3)*(.34+.78*sun)+Math.exp(-z*15)*.55;
           data[4*k+3]=255;
         }
       }
     }
-    function draw(map,cam,w,h,selected,other,fast){
-      const ratio=Math.min(Math.max(1.35,window.devicePixelRatio||1),2,(fast?490:1100)/Math.max(w,h));
+    function draw(map,cam,w,h,selected,other,fast,limit=fast?490:1100){
+      const ratio=Math.min(Math.max(1.35,window.devicePixelRatio||1),2,limit/Math.max(w,h));
       prepare(cam,w,h,ratio);
-      const offset=Math.round(wrap(cam.lon)*W/360)+W;
+      const shift=wrap(cam.lon)*W/360+W;
+      const offset=cinematic?Math.floor(shift):Math.round(shift);
+      const fraction=shift-offset;
       const {id,texture}=map, pixels=buffer.data;
       for(let i=0;i<u.length;i++){
         if(v[i]<0) continue;
-        const tx=(u[i]+offset)%W, j=v[i]+tx, code=id[j], intensity=texture[j];
+        let tx=(u[i]+offset)%W;
+        let intensity,coast=0;
+        if(cinematic){
+          // Interpolate relief across the date line without interpolating
+          // country IDs. Smooth the coast separately from category fills.
+          let dx=fracX[i]+fraction;
+          if(dx>=1){dx--;tx=(tx+1)%W}
+          const dy=fracY[i],top=v[i],down=Math.min(top+W,(H-1)*W);
+          const right=(tx+1)%W,a=top+tx,b=top+right,c=down+tx,d=down+right;
+          const wa=(1-dx)*(1-dy),wb=dx*(1-dy),wc=(1-dx)*dy,wd=dx*dy;
+          intensity=wa*texture[a]+wb*texture[b]+wc*texture[c]+wd*texture[d];
+          coast=(id[a]?wa:0)+(id[b]?wb:0)+(id[c]?wc:0)+(id[d]?wd:0);
+        }else intensity=texture[v[i]+tx];
+        const code=id[v[i]+tx];
         const s=shade[i], a=fog[i], t=intensity*s;
+        const idx=i*4;
+        if(cinematic&&code!==selected&&code!==other){
+          pixels[idx]=3+t*.105+coast*(10+t*.435+11*s)+91*a;
+          pixels[idx+1]=19+t*.48+14*s+coast*(21+t*.39+10*s)+192*a;
+          pixels[idx+2]=32+t*.58+23*s+coast*(13+t*.24-19*s)+250*a;
+          continue;
+        }
         let red,green,blue;
         if(!code){
           red=3+t*.105;
@@ -112,7 +152,6 @@ const ObservatoryEarth = (() => {
         }else{
           red=13+t*.54;green=40+t*.87+12*s;blue=45+t*.82+10*s;
         }
-        const idx=i*4;
         pixels[idx]=red+112*a;
         pixels[idx+1]=green+200*a;
         pixels[idx+2]=blue+207*a;
