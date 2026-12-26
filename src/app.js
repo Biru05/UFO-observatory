@@ -478,14 +478,14 @@ function kpi(parent,label,value,note){
  }
  el('small','',note,tile);
 }
-function releaseBanner(){
+function releaseBanner(trails=false){
 const release=btn('',()=>{
  scene.setVisible(false);
- ReleaseAtlas.open(release,S.motion,()=>scene.setVisible(!folded&&S.page==='Overview'));
+ ReleaseAtlas.open(release,S.motion,()=>scene.setVisible(!folded&&S.page==='Overview'),0,trails);
 },view,'pr-banner');
 el('span','pr-kicker','Source library',release);
-el('strong','','PURSUE 01  +  Greer archive',release);
-el('span','pr-count','8 mapped places · 2 collections',release);
+el('strong','',trails?'Archive trails':'PURSUE 01 · Greer · Archive trails',release);
+el('span','pr-count',trails?'UK National Archives · Bemidji guide':'8 mapped places · 10 archival references',release);
 el('span','pr-link','Explore →',release);
 }
 function draw(){pageHeading();civil.sync();disposeGlobesWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';

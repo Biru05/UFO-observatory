@@ -251,6 +251,7 @@ const CivilianExplorer = (()=>{
       }
       if(!archive)ui.overviewUI.decorate(ks,d,s);
       if(!n)el('p','notice','No matching reports. Reset filters to see the full selection.',view);
+      if(archive&&!s.local)releaseBanner(true);
       const layout=el('div',archive?'archive-layout':'grid primary civil-grid',undefined,view);
       const left=panel(archive?(s.local?'Matching reports':'Reports by year'):'Reporting timeline',archive?(s.local?'Original row numbers · local file':'Evening share uses all hours'):(s.from===s.to?'Reports by month':'Reports by year'),layout);
       if(archive)table(left.p,s,d);

@@ -374,6 +374,41 @@ def test_csv_validation(page):
         expect(page.locator(".kpi")).to_have_count(0)
 
 
+def test_archive_trails(page):
+    page.get_by_role('button',name='Archive',exact=True).click()
+    before=page.locator('.kpi strong').all_text_contents()
+    page.locator('.pr-banner').click()
+    dlg=page.locator('.pursue')
+    grid=dlg.locator('.trail-list button')
+    expect(grid).to_have_count(10)
+    expect(dlg.locator('.trail-ref')).to_have_text('DEFE 24/1948/1')
+    for width in (1280,390,320):
+        page.set_viewport_size({'width':width,'height':844})
+        assert dlg.evaluate('e=>e.scrollWidth<=e.clientWidth')
+    field=dlg.locator('.trail-controls input')
+    dlg.get_by_label('Archive source').select_option('uk')
+    expect(grid).to_have_count(5)
+    field.fill('1990')
+    expect(grid).to_have_count(2)
+    field.fill('DEFE 31/172/1')
+    expect(grid).to_have_count(1)
+    expect(dlg.locator('.trail-detail a').first).to_have_attribute('href',re.compile('https://www.nationalarchives.gov.uk/'))
+    field.fill('no-such-archive')
+    expect(dlg.locator('.trail-grid')).to_be_hidden()
+    dlg.get_by_text('Compare Haines',exact=True).click()
+    expect(grid).to_have_count(2)
+    expect(dlg.locator('.trail-pair a')).to_have_count(2)
+    grid.last.click()
+    expect(dlg.locator('.trail-ref')).to_have_text('MS 0706')
+    dlg.get_by_text('Reset search',exact=True).click()
+    expect(grid).to_have_count(10)
+    dlg.get_by_text('162 files',exact=True).click()
+    expect(dlg.locator('.pr-record')).to_have_count(162)
+    page.keyboard.press('Escape')
+    expect(page.locator('.pr-banner')).to_be_focused()
+    expect(page.locator('.kpi strong')).to_have_text(before)
+
+
 def test_reading_room(page):
     import re
     page.locator(".pr-banner").click()
@@ -1011,7 +1046,7 @@ if __name__ == "__main__":
                   test_worker_and_fallback, test_mobile_metrics_and_standalone_lab, test_atlas_pending_retry_and_live_totals, test_city_identity_navigation_and_focus,
                   test_location_sanity_and_archive, test_atlas_motion_and_fallback, test_atlas_immediate_pan, test_atlas_terrain_and_source,
                   test_atlas_coverage_and_cities, test_atlas_local_mobile,
-                  test_findings, test_compact_overview, test_public_rollups, test_private_import):
+                  test_findings, test_compact_overview, test_public_rollups, test_private_import, test_archive_trails):
         with dashboard(sample=False) as page:
             check(page)
         print(f"PASS {check.__name__}")

@@ -18,6 +18,13 @@ Open **Signal Lab → Pattern radar**, use the invitation below the NUFORC Overv
 
 Use the authorised historical NUFORC input specified below. The generator checks its SHA-256 against the existing snapshot. With Python 3.12 and SciPy 1.17.0, run `python scripts/patterns.py /path/to/scrubbed.csv > /tmp/patterns.json`, then compare with `data/patterns.json`. Only summary counts and test results are shipped. The static site requires no Python service. Run `python tests/test_patterns.py` for independent probability enumeration and `python tests/test_radar.py` for Chromium interaction, navigation, data failure and recovery tests.
 
+## Archive trails · Source library
+
+Open Archive in NUFORC and select **Archive trails**, or choose the same tab from the Overview source library. Search by title, place, identifier or a four-digit year inside a listed span. **Compare Haines** opens two collections with overlapping dates. A span represents catalogue coverage or the stated example date. It cannot establish a continuous series of events. None of these references enter Pattern radar or reporting totals.
+
+- [The National Archives · UFO reports](https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/postwar/ufo-reports/) supplies five catalogue examples including the Rendlesham account, a civil aviation form, correspondence on Belgium, a letter and illustrated claims. Text fragments target the relevant headings where supported. The reference numbers work independently of those links.
+- [Bemidji State University · UFOArchives](https://libguides.bemidjistate.edu/ufoarchives) is a discovery guide. Five selected holdings are linked to their own institutional descriptions or finding aids. Access arrangements vary. These are catalogue summaries, without copies of personal papers or witness accounts.
+
 ## Phase 9.6 · Data integrity and mobile controls
 
 - **Local imports** check the number of fields before assigning columns. Open About this data for the excluded data row numbers (starting at 1 after the header). Quoted commas and blank fields are supported. All shapes clears the filter even if a shape is literally named All.
