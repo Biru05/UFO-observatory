@@ -12,7 +12,7 @@ async function loadSnapshot(){
   values.every(value=>Number.isInteger(value)&&value>=0)
  const days=Array.from($('day').options,option=>data.civilian.days[option.value])
  if(!days.every(day=>day?.length===3&&day.every(pair=>pair.length===2&&pair.every(validCounts)))||
-   !data.pursue.gapCounts.length||!data.disclosure.releases.some(row=>row[0]===1)||
+   !data.disclosure.releases.some(row=>row[0]===1)||
    total(data.aaro.outcomes.map(row=>row[1]))!==100){
   throw Error('Snapshot totals or required series are invalid.')
  }
@@ -42,6 +42,8 @@ function openTab(i){
 tabs.forEach((b,i)=>b.onclick=()=>openTab(i))
 openTab(0)
 let selected=21
+const pick=$('hour-select')
+for(let i=0;i<24;i++)pick.add(new Option(String(i).padStart(2,'0')+':00',i))
 function sky(){
  const stop=$('evening').checked?20:24
  const [before,test,after]=data.civilian.days[$('day').value].map(pair=>pair[+$('round').checked].map((v,i)=>i<stop?v:0))
@@ -55,33 +57,55 @@ function sky(){
  plot.replaceChildren()
  function choose(i){
   selected=i
-  Array.from(plot.children).forEach((b,k)=>b.classList.toggle('chosen',k===i))
+  pick.value=String(i)
+  Array.from(plot.children).forEach((b,k)=>{
+   b.classList.toggle('chosen',k===i)
+   b.tabIndex=k===i?0:-1
+  })
   $('hour').textContent=plot.children[i].ariaLabel
+ }
+ pick.onchange=()=>choose(+pick.value)
+ $('earlier').onclick=()=>choose((selected+23)%24)
+ $('later').onclick=()=>choose((selected+1)%24)
+ plot.onkeydown=e=>{
+  const next={ArrowLeft:(selected+23)%24,ArrowRight:(selected+1)%24,Home:0,End:23}[e.key]
+  if(Number.isInteger(next)){e.preventDefault();plot.children[next].focus()}
  }
  test.forEach((v,i)=>{
   let b=document.createElement('button')
   b.ariaLabel=String(i).padStart(2,'0')+':00–'+String(i).padStart(2,'0')+':59 · '+(i<stop?v+' reports vs '+ref[i]+' nearby mean':'excluded')
   if(i<stop)b.innerHTML='<i style="height:'+v*94/peak+'%"></i><span style="bottom:'+ref[i]*94/peak+'%"></span>'
-  b.onclick=b.onfocus=b.onpointerenter=()=>choose(i)
+  b.onclick=b.onfocus=()=>choose(i)
+  b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!plot.contains(document.activeElement))choose(i)}
   plot.append(b)
  })
  choose(selected<stop?selected:19)
 }
 for(const id of ['day','evening','round'])$(id).onchange=sky
 sky()
-const {rows,gapCounts}=data.pursue
 const releases=data.disclosure.releases
-const known=total(gapCounts.map(([,count])=>count)),missing=rows-known
-const maxAge=Math.max(...gapCounts.map(([age])=>age))
+const releaseOne=releases.find(([number])=>number===1)
+const releaseYear=new Date(releaseOne[1]).getUTCFullYear()
+const {rows,gapCounts}=data.pursue||{}
+const valid=Number.isSafeInteger(rows)&&rows>0&&rows===data.sources.pursue.inputRows&&
+ Array.isArray(gapCounts)&&gapCounts.every(pair=>Array.isArray(pair)&&pair.length===2&&
+ pair.every(n=>Number.isSafeInteger(n)&&n>=0)&&pair[0]<=releaseYear)&&
+ new Set(gapCounts.map(pair=>pair[0])).size===gapCounts.length
+const known=valid?total(gapCounts.map(pair=>pair[1])):0
+const missing=rows-known
+$('source-totals').textContent='The PURSUE CSV mirror has '+data.sources.pursue.inputRows+' rows. Disclosure Archives lists '+releaseOne[2]+' files in Release 01.'
+if(!valid||known>rows||!known){
+ $('gaps').hidden=true
+ $('limits').textContent=!valid||known>rows?'Incident totals are inconsistent. Date comparison unavailable.':'No dated rows. All '+rows+' incident years are unknown.'
+}else{
+const maxAge=Math.max(...gapCounts.filter(pair=>pair[1]).map(pair=>pair[0]))
 $('age').max=maxAge
 $('age').value=Math.min(50,maxAge)
 $('oldest').textContent=maxAge+' years'
-const releaseOne=releases.find(([number])=>number===1)
-$('source-totals').textContent='The PURSUE CSV mirror has '+rows+' rows. Disclosure Archives lists '+releaseOne[2]+' files in Release 01.'
 function vault(){
  const age=+$('age').value
  const found=total(gapCounts.filter(([gap])=>gap>=age).map(([,count])=>count))
- $('threshold').textContent='At least '+age+' years · '+(2026-age)+' or earlier'
+ $('threshold').textContent='At least '+age+' years · '+(releaseYear-age)+' or earlier'
  $('count').textContent=found
  $('known').textContent='of '+known+' dated rows'
  $('unknown').textContent=missing+' of '+rows+' rows lack an incident year.'
@@ -89,10 +113,11 @@ function vault(){
 }
 $('age').oninput=vault
 vault()
+}
 releases.forEach(([number,date],i)=>$('release').add(new Option('Release '+number+' · '+date,i)))
 function batch(){
  const [,,n,url]=releases[+$('release').value]
- $('batch').textContent=n+' files reported by Disclosure Archives. The slider above stays on Release 01.'
+ $('batch').textContent=n+' files reported by Disclosure Archives. Incident dates are scoped to Release 01.'
  $('event').href=url
 }
 $('release').onchange=batch

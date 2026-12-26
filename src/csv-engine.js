@@ -5,16 +5,18 @@ const CsvEngine=(()=>{
   const {countries,shapes}=options;
   function parseCSV(text,progress){
     const codeNames=new Map(options.codes),unplaced=options.unplaced;
-    const parsed=d3.csvParse(text.replace(/^\uFEFF/,''));
-    const keys=parsed.columns.map(k=>k.trim().toLowerCase());
+    const parsed=d3.csvParseRows(text.replace(/^\uFEFF/,''));
+    const keys=(parsed.shift()||[]).map(k=>k.trim().toLowerCase());
     const required=['datetime','country','shape','city','state','duration (seconds)'];
     if(!required.every(k=>keys.includes(k))||new Set(keys).size!==keys.length)
       throw Error('Use a scrubbed CSV with datetime, country, shape, city, state and duration (seconds).');
-    const fields=Object.fromEntries(parsed.columns.map((key,i)=>[keys[i],key]));
+    const fields=Object.fromEntries(keys.map((key,i)=>[key,i]));
+    const malformed=[];
     const rows=[];
     let invalid=0,midnight=0,otherCodes=0;
     for(const [i,item] of parsed.entries()){
       if(!(i%10000))progress('Checking local rows',i,parsed.length);
+      if(item.length!==keys.length){malformed.push(i+1);continue}
       const get=k=>(item[fields[k]]||'').trim();
       const match=get('datetime').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})$/);
       if(!match){invalid++;continue}
@@ -41,9 +43,10 @@ const CsvEngine=(()=>{
         shape:shape?shape[0].toUpperCase()+shape.slice(1):unplaced,duration,
         count:1,late:+(h>=20&&h<24)});
     }
+    if(!rows.length&&malformed.length)throw Error('No valid reports. Check column counts in data rows '+malformed.slice(0,20).join(', ')+'.');
     if(!rows.length)throw Error('No valid reports. Expected M/D/YYYY HH:MM in the datetime column.');
     rows.sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time)||a.id-b.id);
-    return {rows,invalid,midnight,otherCodes};
+    return {rows,malformed,invalid,midnight,otherCodes};
   }
 
   if(options.local)return parseCSV(text,progress);

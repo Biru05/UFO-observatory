@@ -55,9 +55,11 @@ const EarthAtlas=(()=>{
       else candidates.push(r);
     }
     if(!candidates.length)return;
-    const library=new Map(),regions=new Set();
+    const library=new Map(),regions=new Set(),byName=new Map();
     try{
       for(const p of await loadDirectory()){
+        if(!byName.has(p.title))byName.set(p.title,[]);
+        byName.get(p.title).push(p);
         if(!library.has(p.group))library.set(p.group,[]);
         library.get(p.group).push(p);
         for(const name of [p.state,p.admin])if(name)regions.add(p.code+'|'+fold(name));
@@ -70,6 +72,14 @@ const EarthAtlas=(()=>{
       const raw=fold(r.state),alias=aliases[code];
       const area=alias&&Object.hasOwn(alias,raw)?fold(alias[raw]):raw;
       const places=library.get(key);
+      // Hold close cross-country matches for review. City centres are not borders.
+      const names=byName.get(fold(r.city));
+      if(code&&names?.some(p=>p.code!==code&&km(r,p)<=15)&&
+         !places?.some(p=>km(r,p)<=25)){
+        r.countryConflict=true;
+        r.cityCheck='Possible country conflict · review';
+        continue;
+      }
       let match;
       if(places){
         const near=places.map(p=>({p,d:km(r,p)})).filter(m=>m.d<=100).sort((a,b)=>a.d-b.d);
@@ -237,6 +247,7 @@ const EarthAtlas=(()=>{
       const [lon,lat]=ObservatoryEarth.anchors[name];
       return {name,count,lon,lat,code:countryCodes[name]};
     }).sort((a,b)=>b.count-a.count);
+    const conflicts=report.local?report.selected.filter(r=>r.countryConflict).length:0;
     const local=report.local?citiesFromFile(report.selected):[];
     let mode,points=[],matches=[],selected=null,dead=false,request=0,street=null,action=null;
     let page=0,loaded=false,loadError=false,coords='';
@@ -369,7 +380,7 @@ const EarthAtlas=(()=>{
         }
       }else if(mode==='local'){
         title.textContent=scope;
-        meta.textContent=fmt(mappedLocal)+' of '+fmt(report.n)+' rows plotted · '+fmt(unchecked)+' unverified · '+fmt(report.n-mappedLocal)+' omitted';
+        meta.textContent=fmt(mappedLocal)+' of '+fmt(report.n)+' rows plotted · '+fmt(unchecked)+' unverified · '+fmt(report.n-mappedLocal)+' omitted'+(conflicts?' · '+fmt(conflicts)+' possible country conflict(s)':'');
         points=local;
       }else{
         title.textContent='GeoNames   /   City index';
@@ -539,7 +550,7 @@ const EarthAtlas=(()=>{
       para('Drag the zoom slider, pinch or scroll to approach the selected place. Globe, Region and City set the scale directly. Above the local view, the readout gives magnification. Below it, the outer ring gives approximate distance from the place. A 5 km ring is the closest offline view.');
       para('Lighting and pulses are visual guides. A pulse marks your selection. Rings measure distance and do not show an object’s movement or a confidence boundary. Country totals stay on the globe.');
       para('Reference points can describe a town, an observer or a tracking station. Incident positions may differ from the town centres. Country markers use fixed anchors. Road lines and settlement areas show approximate modern geography.');
-      if(report.local)para('My cities checks coordinates against named places within 100 km. Region conflicts and ambiguous matches stay in Archive. Each group uses a place ID when available and a 20 km radius around its first row. Unknown names or regions are unverified. A nearby match cannot establish an incident location. The Reports layer counts supported country codes separately.');
+      if(report.local)para('My cities checks coordinates against named places within 100 km. Possible country conflicts, region conflicts and ambiguous matches stay in Archive. Each group uses a place ID when available and a 20 km radius around its first row. Unknown names or regions are unverified. A nearby match cannot establish an incident location. The Reports layer counts supported country codes separately.');
       para('PURSUE centres and nearby offsets use GeoNames. The world index uses GeoNames cities15000, sorted by population and rounded to four decimals. The globe thins crowded markers. The full index is searchable. North-up plots use approximate distances, with rings measured from the selected centre.');
       para('Globe relief © NOAA ETOPO1. Natural Earth land, lakes, rivers, urban areas, boundaries and roads. Terrain shading derived from Mapzen Terrain Tiles. US 3DEP and global GMTED2010 and SRTM courtesy of the US Geological Survey. Europe terrain produced using Copernicus data and information funded by the European Union, EU-DEM layers. UK terrain © Environment Agency copyright and/or database right 2015. All rights reserved. Canada terrain data contains information licensed under the Open Government Licence – Canada.');
       para('Street maps © OpenStreetMap contributors. Choosing Streets loads the public area from OpenStreetMap. Street requests are disabled for local files.');
