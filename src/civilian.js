@@ -251,6 +251,7 @@ const CivilianExplorer = (()=>{
       }
       if(!archive)ui.overviewUI.decorate(ks,d,s);
       if(!n)el('p','notice','No matching reports. Reset filters to see the full selection.',view);
+      if(archive&&!s.local)releaseBanner(true);
       const layout=el('div',archive?'archive-layout':'grid primary civil-grid',undefined,view);
       const left=panel(archive?(s.local?'Matching reports':'Reports by year'):'Reporting timeline',archive?(s.local?'Original row numbers · local file':'Evening share uses all hours'):(s.from===s.to?'Reports by month':'Reports by year'),layout);
       if(archive)table(left.p,s,d);
@@ -273,6 +274,14 @@ const CivilianExplorer = (()=>{
       else{
         const gap=panel('Country coverage','No mapped reports',layout);
         el('p','origin-copy','Without a supported country code, a report stays in the timeline and archive. Choose another country or reset filters to restore Earth.',gap.p);
+      }
+      if(!archive&&!s.local){
+        const link=el('a','glass radar-link',undefined,view);
+        link.href='#pattern-radar';
+        const copy=el('div','',undefined,link);
+        el('span','tiny','Signal Lab · 50 US states · 2000–2013',copy);
+        el('strong','','Does the July peak survive without evenings?',copy);
+        el('span','radar-go','Open pattern radar →',link);
       }
       if(!archive){releaseBanner();if(!s.local)leaders();else localShapes(d)}
     }

@@ -85,3 +85,122 @@ function readingRoom(parent,{node,button,link}){
   link(sources,'Full archive','https://www.dpiarchive.com/');
   return host;
 }
+
+// Each entry describes one archival reference, never a sighting observation.
+function archiveTrails(parent,{node,button,link,select}){
+  const uk='https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/postwar/ufo-reports/';
+  const guide='https://libguides.bemidjistate.edu/ufoarchives';
+  const records=[
+    {name:'Rendlesham Forest',years:[1980,1980],date:'December 1980 · Reported event',ref:'DEFE 24/1948/1',
+      theme:'Suffolk · RAF Woodbridge',topic:'Correspondence on the Rendlesham Forest incident',
+      note:'The archive identifies a single page as its direct record of the event. Much of the other paperwork follows questions from journalists and the public.',
+      question:'How many original observations would you count if the same report appeared in ten replies?',
+      extra:['Read the UK review','https://cdn.nationalarchives.gov.uk/documents/ufo-transcript-aug-09.pdf']},
+    {name:'Air Ministry letters',years:[1963,1963],date:'1963 · Illustrated letter',ref:'AIR 2/17318',
+      theme:'Retention policy',topic:'Early letters regarding UFO sightings',
+      note:'The Ministry once discarded this material after five years. A later decision to retain reports changed what researchers can count today.',
+      question:'Could a rise in surviving files come from a change in record keeping?'},
+    {name:'Civil aviation report',years:[1982,1982],date:'21 February 1982 · Report form',ref:'DEFE 31/172/1',
+      theme:'Civil Aviation Authority',topic:'UFO observation reports',
+      note:'The aviation authority forwarded this form to the Ministry of Defence. The reporting format captured movement, estimated distance and weather. Personal details were removed.',
+      question:'Which details would help you distinguish a distant light from a nearby object?'},
+    {name:'Belgian triangle reports',years:[1985,1995],date:'1985–1995 · File coverage',ref:'DEFE 24/1958/1',
+      theme:'Belgium · 30–31 March 1990',topic:'Documents on UFO policy and communications',
+      note:'The UK file discusses reports from Belgium. Radar tracking was reported, but the two responding fighter crews did not see the object. Britain received enquiries.',
+      question:'Should this record appear on a map of reported events in Belgium or a map of British correspondence?'},
+    {name:'Letters and sketches',years:[1985,1992],date:'1985–1992 · File coverage',ref:'DEFE 24/1943/1',
+      theme:'Personal accounts',topic:'Reports of alien encounters',
+      note:'A correspondent included drawings with an account of a wartime crash. The file preserves the claim and its illustrations.',
+      question:'What could independently corroborate the story beyond the letter itself?'},
+    {name:'James E. McDonald papers',years:[1904,1997],ref:'MS 412',theme:'University of Arizona',
+      url:'https://lib.arizona.edu/special-collections/collections/james-e-mcdonald-papers',
+      note:'Most material dates to 1958–1971. Individual case files cover 1945–1970 and include enquiries involving pilots, scientists and air traffic personnel in several countries.',
+      question:'Would you index a case by its reported date, its interview date or the year of the investigation?'},
+    {name:'William E. Jones collection',years:[1940,2013],ref:'SPEC.RARE.0018',theme:'Ohio State University',
+      url:'https://library.osu.edu/collections/SPEC.RARE.0018/inventory',
+      note:'Newsletters, group minutes and correspondence document how reports circulated among researchers. The inventory lists access restrictions for box 11.',
+      question:'Can you trace a newsletter account back to the first version of the report?'},
+    {name:'Richard F. Haines · Wyoming',years:[1945,2017],ref:'Collection 12722',theme:'University of Wyoming',
+      url:'https://archiveswest.orbiscascade.org/ark:/80444/xv847688',
+      extra:['View Box 1 examples','https://wyominghistoryday.org/index.php/theme-topics/collections/richard-f-haines'],
+      note:'Box 1 includes material concerning 1945 reports. The American Heritage Center holds this collection separately from Rice University.',
+      question:'If a letter also appears in the Rice collection, how would you identify a duplicate?'},
+    {name:'Richard F. Haines · Rice',years:[1947,2015],ref:'MS 0706',theme:'Rice University',
+      url:'https://archives.library.rice.edu/repositories/2/resources/1404',
+      note:'The finding aid describes annotated photographs, interviews and research drafts. Rice requests advance notice for retrieval from off-site storage.',
+      question:'Which parts of an interview would be lost if only a researcher’s summary survived?'},
+    {name:'Betty and Barney Hill papers',years:[1961,2006],ref:'Milne Special Collections',theme:'University of New Hampshire',
+      url:'https://library.unh.edu/find/archives/collections/betty-barney-hill-papers-1961-2006',
+      extra:['Plan a visit','https://library.unh.edu/find/archives/collections/using-materials/using-betty-barney-hill-collection'],
+      note:'The collection spans decades of personal writing, correspondence, images and media around the Hills’ account. Viewing is by appointment.',
+      question:'Which items were made close to the reported event and which were created after publicity?'}
+  ];
+  const host=node('section','trails','',parent);
+  const controls=node('div','trail-controls','',host);
+  const query=node('input','','',controls);
+  query.type='search';query.placeholder='Find a place, name, file or year';
+  query.setAttribute('aria-label',query.placeholder);
+  const source=select(controls,'Archive source',[['all','Both sources'],['uk','UK National Archives'],['guide','Bemidji guide']],refresh);
+  button(controls,'Compare Haines',()=>{query.value='Haines';source.value='guide';refresh()});
+  button(controls,'Reset search',()=>{query.value='';source.value='all';refresh();query.focus()});
+  const count=node('p','pr-note','',host);
+  count.setAttribute('role','status');
+  const grid=node('div','trail-grid','',host);
+  const list=node('div','trail-list','',grid);
+  const detail=node('div','trail-detail','',grid);
+  detail.setAttribute('aria-live','polite');
+  function show(record){
+    for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.ref===record.ref));
+    detail.replaceChildren();
+    node('span','pr-kind',record.topic?'UK National Archives':'Via Bemidji State University',detail);
+    node('h3','',record.name,detail);
+    node('p','trail-ref',record.ref,detail);
+    node('p','',record.theme,detail);
+    node('p','',record.date||record.years.join('–')+' · Collection coverage',detail);
+    node('p','rr-note',record.note,detail);
+    node('p','trail-question',record.question,detail);
+    const links=node('div','pr-links','',detail);
+    if(record.topic)link(links,'View UK archive entry',uk+'#:~:text='+encodeURIComponent(record.topic));
+    else link(links,'Open collection guide',record.url);
+    if(record.extra)link(links,...record.extra);
+    if(record.name.includes('Haines')){
+      const pair=records.filter(r=>r.name.includes('Haines'));
+      const box=node('div','trail-pair','',detail);
+      node('strong','','One researcher, two collections',box);
+      for(const r of pair)link(box,r.theme+' · '+r.years.join('–'),r.url);
+      node('p','pr-note','Overlapping dates alone cannot establish independent accounts.',box);
+    }
+  }
+  function refresh(){
+    const term=query.value.trim().toLowerCase();
+    const items=records.filter(r=>{
+      if(source.value!=='all'&&source.value!==(r.topic?'uk':'guide'))return false;
+      if(/^\d{4}$/.test(term))return r.years[0]<=+term&&+term<=r.years[1];
+      return [r.name,r.theme,r.ref,r.note,r.topic,r.date].join(' ').toLowerCase().includes(term);
+    });
+    count.textContent=items.length+' of '+records.length+' selected references · Year searches include date ranges. These entries never change report totals.';
+    list.replaceChildren();detail.replaceChildren();grid.hidden=!items.length;
+    if(!items.length){count.textContent='No matches. Try a year, Haines or a reference such as DEFE 31/172/1.';return}
+    for(const item of items){
+      const b=button(list,'',()=>{
+        show(item);
+        if(matchMedia('(max-width:760px)').matches)detail.scrollIntoView({block:'start'});
+      });
+      b.dataset.ref=item.ref;
+      node('span','',item.name,b);
+      const [lo,hi]=item.years;
+      node('small','',(item.topic?'UK':'Guide')+' · '+(lo===hi?lo:item.years.join('–')),b);
+      const track=node('i','','',b);
+      const bar=node('i','','',track);
+      bar.style.left=100*(lo-1904)/114+'%';
+      bar.style.width=100*(hi-lo+1)/114+'%';
+    }
+    show(items[0]);
+  }
+  query.oninput=refresh;refresh();
+  node('p','pr-note','Bars show the listed dates on a common 1904–2017 scale. A collection can span many years without records in every year. Some holdings require an appointment.',host);
+  const links=node('div','pr-sources','',host);
+  link(links,'Bemidji State University · UFOArchives',guide);
+  link(links,'The National Archives · UFO reports',uk);
+  return host;
+}

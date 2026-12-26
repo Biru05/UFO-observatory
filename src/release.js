@@ -30,7 +30,7 @@ const ReleaseAtlas=(()=>{
     return s;
   }
 
-  function open(trigger,motion,onClose,startIndex=0){
+  function open(trigger,motion,onClose,startIndex=0,startTrails=false){
     const dlg=node('dialog','pursue','',document.body);
     dlg.setAttribute('aria-label','PURSUE Release 01');
     const header=node('header','pr-header','',dlg);
@@ -42,6 +42,7 @@ const ReleaseAtlas=(()=>{
     const caseBtn=button(nav,'8 places',()=>tab(false));
     const fileBtn=button(nav,'162 files',()=>tab(true));
     const greer=button(nav,'Greer library',()=>tab(false,true));
+    const trailsBtn=button(nav,'Archive trails',()=>tab(false,false,true));
     const gov=link(nav,'War.gov',portal);
     const cases=node('div','pr-cases','',dlg);
     const panel=node('section','pr-visual','',cases);
@@ -208,18 +209,21 @@ const ReleaseAtlas=(()=>{
     link(footer,'Index mirror','https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv');
     link(footer,'GeoNames','https://www.geonames.org/');
     link(footer,'CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
-    function tab(filesOpen,reading=false){
+    const trails=archiveTrails(dlg,{node,button,link,select});
+    function tab(filesOpen,reading=false,explore=false){
+      trails.hidden=!explore;
+      trailsBtn.setAttribute('aria-pressed',String(explore));
       room.hidden=!reading;
-      footer.hidden=gov.hidden=reading;
+      footer.hidden=gov.hidden=reading||explore;
       greer.setAttribute('aria-pressed',String(reading));
-      title.firstElementChild.textContent=reading?'Independent archive  /  Steven Greer':'PURSUE   /   RELEASE 01    ·    8 MAY 2026';
-      title.lastElementChild.textContent=reading?'Reading room':filesOpen?'Release index':'Places in the files';
-      dlg.setAttribute('aria-label',reading?'Greer reading room':'PURSUE Release 01');
-      cases.hidden=reading||filesOpen;archive.hidden=reading||!filesOpen;
+      title.firstElementChild.textContent=explore?'UK records  /  University collections':reading?'Independent archive  /  Steven Greer':'PURSUE   /   RELEASE 01    ·    8 MAY 2026';
+      title.lastElementChild.textContent=explore?'Archive trails':reading?'Reading room':filesOpen?'Release index':'Places in the files';
+      dlg.setAttribute('aria-label',explore?'Archive trails':reading?'Greer reading room':'PURSUE Release 01');
+      cases.hidden=explore||reading||filesOpen;archive.hidden=explore||reading||!filesOpen;
       fileBtn.setAttribute('aria-pressed',String(filesOpen));
-      caseBtn.setAttribute('aria-pressed',String(!reading&&!filesOpen));
+      caseBtn.setAttribute('aria-pressed',String(!explore&&!reading&&!filesOpen));
       dlg.scrollTop=0;
-      if(filesOpen)search();else if(!reading)draw();
+      if(filesOpen)search();else if(!reading&&!explore)draw();
     }
     dlg.addEventListener('close',()=>{
       closed=true;cancelAnimationFrame(frame);resizer.disconnect();dlg.remove();
@@ -227,7 +231,7 @@ const ReleaseAtlas=(()=>{
       onClose?.();trigger.focus({preventScroll:true});
     });
     document.body.classList.add('pr-open');
-    tab(false);dlg.showModal();show();close.focus({preventScroll:true});
+    tab(false,false,startTrails);dlg.showModal();show();close.focus({preventScroll:true});
   }
   return {open};
 })();

@@ -121,7 +121,7 @@ function leaveLab(event){
 }
 async function routeLab(){
  const token=++labRequest;
- const visible=location.hash==='#signal-lab';
+ const visible=['#signal-lab','#pattern-radar'].includes(location.hash);
  if(!visible){
    if(!root.hidden)return;
    if(lab)lab.hidden=true;
@@ -164,6 +164,7 @@ async function routeLab(){
  }
  if(token===labRequest){
    lab.hidden=false;
+   if(location.hash==='#pattern-radar')lab.querySelector('#radar-tab')?.click();
    lab.querySelector('a')?.focus({preventScroll:true});
  }
 }
@@ -171,6 +172,13 @@ labLink.addEventListener('click',event=>{
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  history.pushState({labVisit:true},'','#signal-lab');
+ routeLab();
+});
+root.addEventListener('click',event=>{
+ const link=event.target.closest('a[href="#pattern-radar"]');
+ if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ history.pushState({labVisit:true},'','#pattern-radar');
  routeLab();
 });
 window.addEventListener('hashchange',routeLab);
@@ -470,14 +478,14 @@ function kpi(parent,label,value,note){
  }
  el('small','',note,tile);
 }
-function releaseBanner(){
+function releaseBanner(trails=false){
 const release=btn('',()=>{
  scene.setVisible(false);
- ReleaseAtlas.open(release,S.motion,()=>scene.setVisible(!folded&&S.page==='Overview'));
+ ReleaseAtlas.open(release,S.motion,()=>scene.setVisible(!folded&&S.page==='Overview'),0,trails);
 },view,'pr-banner');
 el('span','pr-kicker','Source library',release);
-el('strong','','PURSUE 01  +  Greer archive',release);
-el('span','pr-count','8 mapped places · 2 collections',release);
+el('strong','',trails?'Archive trails':'PURSUE 01 · Greer · Archive trails',release);
+el('span','pr-count',trails?'UK National Archives · Bemidji guide':'8 mapped places · 10 archival references',release);
 el('span','pr-link','Explore →',release);
 }
 function draw(){pageHeading();civil.sync();disposeGlobesWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
@@ -559,5 +567,5 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
 });
 async function boot(){sampleState('loading');try{await readWorkbookRows();if(S.source!=='sample')return;S.ds={name:'UFO Sightings CSV'};await refresh()}catch(e){if(S.source!=='sample')return;sampleState('failed');status.textContent='Cannot load the dataset: '+(e.message||e);btn('Retry loading',boot,view)}}
 draw();
-if(location.hash==='#signal-lab')routeLab();
+if(['#signal-lab','#pattern-radar'].includes(location.hash))routeLab();
 })();

@@ -9,7 +9,7 @@
 <p>Explore reporting patterns, trace document releases or predict what investigators found.</p>
 </div>
 <p id="load-status" role="status">Loading the Signal Lab snapshot…</p>
-<nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button></nav>
+<nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button></nav>
 <section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2>Do reports spike on holidays?</h2>
 <p class="lab-scope">50,530 US reports have usable clock times. The Overview includes another 319 US rows. Signal Lab excludes invalid times including 24:00. Dashboard filters and local files stay separate.</p>
 <p>Compare a date with the same weekday one week before and after. Remove the evening hours. Does the spike survive?</p>
@@ -27,9 +27,60 @@
 <section class="panel" hidden><small>AARO · 1 Jan 1996 – 10 Oct 2024</small><h2>What share of closed cases were balloons?</h2><p>Make a prediction before seeing the published breakdown. Consider which cases are easiest to close.</p><div id="guessbox"><big id="estimate">30%</big><input type="range" aria-label="Your estimate in percent" id="guess" value="30" min="0" max="100"><button id="reveal">Reveal the result</button></div>
 <div id="answer" hidden aria-live="polite"><h3 id="difference"></h3><div class="rows" id="bars"></div><button id="again">Try again</button></div>
 <div class="note">The denominator is closed AARO cases. Unresolved reports are outside this breakdown. The proportions cannot tell us what a civilian witness saw on July 4.</div><p><a href="https://www.aaro.mil/Portals/136/Images/UAP%20Reporting%20Trends/AARO_Trends_1996_2024_508.pdf">AARO reporting trends · historical PDF</a></p></section>
+<section id="radar" class="panel" hidden aria-labelledby="rad-title">
+ <div class="rad-top"><div><small>NUFORC &nbsp; / &nbsp; 50 US states &nbsp; / &nbsp; 2000–2013</small>
+ <h2 id="rad-title">Which months stand out?</h2></div>
+ <button id="rad-reset" disabled>Reset analysis</button></div>
+ <p id="rad-load" role="status">Preparing monthly counts…</p>
+ <div id="rad-ready" hidden>
+  <div class="rad-filters">
+   <label>Location<select id="rad-place"></select></label>
+   <label>Month<select id="rad-month"></select></label>
+   <label>Expected pattern<select id="rad-model"><option value="1">Equal reports per day</option><option value="2">Match the other 49 states</option></select></label>
+   <label>Recorded time<select id="rad-time"><option value="all">All hours</option><option value="other">Exclude evenings</option><option value="evening">Evenings only</option></select></label>
+   <label><input id="rad-skip" type="checkbox">Omit July 4</label>
+  </div>
+  <div class="rad-layout">
+   <div class="rad-card">
+    <div class="rad-top"><h3 id="rad-area"></h3><span id="rad-flag"></span></div>
+    <div id="rad-result" aria-live="polite" aria-atomic="true"><strong id="rad-ratio"></strong><span id="rad-counts"></span></div>
+    <div class="rad-legend"><span>Reported</span><span>Expected</span><span>◆ Adjusted p &lt; .05</span></div>
+    <div id="rad-bars" role="group" aria-label="Monthly counts. Use left and right arrows to select."></div>
+    <div class="rad-foot" id="rad-explain"></div>
+   </div>
+   <div class="rad-card">
+    <div class="rad-top"><h3 id="rad-grid-title"></h3><span id="rad-grid-count"></span></div>
+    <div id="rad-map" role="group" aria-label="Select a state with left and right arrows."></div>
+    <div class="rad-scale"><span>Below</span><i></i><span>Above expected</span></div>
+    <div id="rad-map-note" class="rad-foot" aria-live="polite"></div>
+   </div>
+   <div class="rad-card">
+    <h3>Does it hold up?</h3>
+    <p class="rad-text">Change the time window. Evenings cover 20:00–23:59 as recorded.</p>
+    <div id="rad-compare"></div>
+    <div class="rad-foot" id="rad-impact"></div>
+   </div>
+   <div class="rad-card">
+    <div class="rad-top"><h3>Statistical check</h3><button id="rad-details">Inspect test ↗</button></div>
+    <div id="rad-stats"></div>
+    <div class="rad-foot" id="rad-caution"></div>
+   </div>
+  </div>
+  <div id="rad-discover" class="rad-trails"></div>
+  <div class="rad-trails"><span>Explore</span><button data-example="US">July across the US</button><button data-example="WA">Washington in July</button><button data-example="FL">Florida in December</button></div>
+  <details><summary>How to read the radar and its limits</summary>
+   <p>The starting set is 50,835 NUFORC reports with one of the 50 state codes. It excludes seven DC and seven Puerto Rico records from the 50,849 US total. All years are pooled. Overview filters, private files and the Kaggle sample stay separate. Times marked 24:00 remain on their recorded date outside evenings.</p>
+   <p>Equal reports per day allocates the selected location’s total in proportion to the calendar days in each month, including leap days. The two-sided exact binomial test compares the recorded month count with that model. Omitting July 4 removes those reports and 14 dates from the year totals.</p>
+   <p>Match the other 49 states compares the selected state’s month share with the pooled share in the remaining states. The expected count uses that pooled share. A two-sided Fisher exact test uses state versus peers and selected month versus other months. Choosing this model from the national view starts with Washington. Returning to all states restores the calendar model.</p>
+   <p>The state tiles show the proportional deviation from expected counts. Colour saturates at ±60%. Each diamond indicates a Holm-adjusted p-value below .05 across 7,272 tests covering all locations, months, models, time windows and July 4 options. The Wilson 95% interval describes one month’s share of reports before multiple-testing adjustment. It is not a range for the number of objects.</p>
+   <p>Each test assumes independent reports. Repeat witnesses, shared events, daylight, weather, population and changes in reporting can all influence the result. A flagged difference is exploratory. It cannot establish a cause, a population rate or the probability of an extraterrestrial origin.</p>
+  </details>
+ </div>
+ <dialog id="rad-inspector"><form method="dialog"><button autofocus>Close ×</button></form><h3 id="rad-test-name"></h3><div id="rad-proof"></div></dialog>
+</section>
 <details id="source-panel" hidden><summary>Sources and snapshot quality</summary>
-<p>Each experiment uses its own population. Night shift uses US reports from the same historical snapshot as the NUFORC overview. The separate Kaggle sample is likely synthetic. Local CSV files do not enter these experiments.</p>
+<p>Each experiment uses its own population. Pattern radar covers the 50 states, including 24:00 outside the evening band. Night shift uses US reports from the same historical snapshot as the NUFORC overview. The separate Kaggle sample is likely synthetic. Local CSV files do not enter these experiments.</p>
 <ul id="source-list"></ul></details>
 </main>
-<script defer src="src/signal-lab.js"></script>
+<script defer src="src/patterns.js"></script><script defer src="src/signal-lab.js"></script>
 </body></html>

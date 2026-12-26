@@ -1411,3 +1411,33 @@ body:has(.overlook){overflow-x:clip}
  .investigation .finding-actions{grid-row:2}
  .investigation .finding-gauge,.investigation .finding-copy p{grid-row:3}
 }
+
+/* Archive trails · file dates and collection coverage */
+.trail-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.trail-controls input{flex:1;min-width:210px;border-radius:10px;border:1px solid var(--line);background:#041c25a1;color:var(--ink);padding:10px 12px}
+.trail-controls input::placeholder{color:#b8d1d3}
+.trail-controls>*{max-width:100%;min-height:44px}
+.trail-grid{display:grid;grid-template-columns:42% 1fr;gap:16px;margin:14px 0}
+.trail-list{display:grid;gap:5px;max-height:53vh;overflow:auto;align-content:start;padding:4px;scrollbar-width:thin}
+.trail-list button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:6px;padding:11px 13px}
+.trail-list small{color:#c1dad7}
+.trail-list i{grid-column:1/-1;display:block;background:#b4ffef15;height:4px;border-radius:8px;position:relative}
+.trail-list i i{background:#83cfc7;min-width:3px}
+.trail-list [aria-pressed=true] i i{background:var(--sand)}
+.trail-detail{border:1px solid var(--line);background:linear-gradient(135deg,#23595d44,#04191f99);border-radius:18px;padding:clamp(16px,2vw,28px);scroll-margin-top:115px;min-width:0}
+.trail-detail h3{font-size:clamp(22px,2.4vw,34px);margin:8px 0 12px;line-height:1.2}
+.trail-detail p{font-size:.91rem;color:#cde4e1}
+.trail-detail .trail-ref{color:var(--a);font:600 .92rem monospace;margin-bottom:10px}
+.trail-detail .trail-question{font-size:1.02rem;color:var(--sand);border-left:2px solid;padding-left:14px;margin:16px 0}
+.trail-pair{display:grid;gap:7px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.trail-pair a{color:var(--a);font-size:.88rem}
+@media(max-width:760px){
+ .trail-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .trail-list{max-height:205px}
+ .trail-list button{font-size:.79rem;padding:9px}
+ .trail-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .trail-controls>*{min-width:0;padding:8px;font-size:.82rem}
+ .trail-controls input,.trail-controls select{grid-column:span 2;min-width:0;width:100%}
+ .pursue .pr-tabs button{flex:1 1 42%;min-height:44px}
+ .trail-detail .pr-links a,.trail-pair a{display:flex;align-items:center;min-height:36px}
+}
