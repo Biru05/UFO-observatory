@@ -20,6 +20,95 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
   let anchor=null,activePin=null,animating=false;
   let references=[];
   let detail=420,avgCost=16,settle=0;
+  let quality='auto',suspended=false,pausedAt=0;
+  const limited=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
+  const eco=()=>quality==='eco';
+  let worker=null,workerFailed=false,pending='',wanted='',sharp=null,delay=0,refined='';
+  function cancelRefinement(){
+    clearTimeout(delay);delay=0;wanted='';
+    if(sharp){sharp.bitmap.close();sharp=null}
+  }
+  function disposeWorker(){
+    cancelRefinement();
+    if(worker){
+      worker.onerror=worker.onmessageerror=null;
+      worker.onmessage=e=>e.data.bitmap?.close();
+      worker.terminate();worker=null;
+    }
+    pending='';
+  }
+  function failWorker(event){
+    event?.preventDefault?.();
+    disposeWorker();workerFailed=true;invalidate();
+  }
+  function requestDetail(key,region,limit){
+    // Never queue a second high resolution frame behind an obsolete one.
+    if(eco()||workerFailed||pending||delay||dead||suspended||document.hidden)return;
+    delay=setTimeout(()=>{
+      delay=0;
+      if(dead||suspended||document.hidden||wanted!==key||pending)return;
+      try{
+        if(!worker){
+          if(!window.Worker||!window.OffscreenCanvas){failWorker();return}
+          worker=ObservatoryEarth.detailWorker();
+          worker.onerror=worker.onmessageerror=failWorker;
+          worker.onmessage=({data})=>{
+            pending='';
+            if(!dead&&!suspended&&!document.hidden&&wanted===data.key){
+              sharp?.bitmap.close();sharp=data;
+            }else data.bitmap.close();
+            if(wanted)invalidate();
+          };
+          worker.postMessage({map:atlas,density:devicePixelRatio||1});
+        }
+        pending=key;
+        worker.postMessage({key,cam,w,h,region,limit});
+      }catch{failWorker()}
+    },110);
+  }
+  function relief(fast,region,cap){
+    const key=[w,h,q,cam.zoom,cam.lat,cam.lon,region,quality].join('/');
+    if(fast||wanted!==key)cancelRefinement();
+    if(sharp&&key===sharp.key){
+      ctx.drawImage(sharp.bitmap,0,0,w,h);
+      canvas.dataset.render='refined';
+      return;
+    }
+    const budget=eco()?340:quality==='detail'?560:detail;
+    const max=eco()?520:workerFailed?680:quality==='detail'?1440:limited?832:1152;
+    const target=Math.min(max,cap);
+    const limit=Math.min(target,fast?budget:workerFailed||eco()?target:Math.max(440,budget));
+    // Reuse the last projected frame if only the controls or labels changed.
+    const signature=key+'/'+limit;
+    if(refined!==signature){
+      paint(atlas,cam,w,h,region,-1,fast,limit);
+      refined=signature;
+    }
+    ctx.drawImage(planet,0,0,w,h);
+    canvas.dataset.render=fast?'moving':eco()?'economy':workerFailed?'fallback':'preview';
+    if(!fast&&limit<target){
+      wanted=key;
+      requestDetail(key,region,target);
+    }
+  }
+  function setQuality(value){
+    if(quality===value)return;
+    quality=value;disposeWorker();detail=420;avgCost=16;
+    size();
+  }
+  function suspend(value){
+    if(suspended===value)return;
+    suspended=value;
+    canvas.dataset.paused=String(value);
+    if(value){
+      pausedAt=performance.now();
+      cancelAnimationFrame(frame);frame=0;cancelRefinement();
+      pointers.clear();drag=false;
+    }else{
+      if(flight)flight.start+=performance.now()-Math.max(flight.start,pausedAt);
+      last=0;invalidate();
+    }
+  }
   const sky=document.createElement('canvas');
   function paintSky(){
     // Seeded stars stay put while the planet rotates.
@@ -39,12 +128,15 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
     }
   }
   function schedule(){
-    if(!frame&&!dead&&!document.hidden)frame=requestAnimationFrame(tick);
+    if(!frame&&!dead&&!suspended&&!document.hidden)frame=requestAnimationFrame(tick);
   }
   function invalidate(){needsDraw=true;schedule()}
   function size(){
     w=canvas.clientWidth;h=canvas.clientHeight;
-    q=Math.min(2,devicePixelRatio||1,2200/Math.max(1,w,h));
+    q=Math.min(eco()?1.25:2,devicePixelRatio||1,(eco()?1350:2200)/Math.max(1,w,h));
+    if(canvas.width===Math.round(w*q)&&canvas.height===Math.round(h*q)&&base===.412*Math.min(w,h)){
+      invalidate();return;
+    }
     canvas.width=Math.round(w*q);canvas.height=Math.round(h*q);
     base=.412*Math.min(w,h);
     if(w&&h)paintSky();
@@ -149,9 +241,8 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
       const region=layer==='reports'&&selected?ObservatoryEarth.names.indexOf(selected.name)+2:-1;
       // Lower resolution during flight. Avoid magnifying individual
       // texels when the global relief approaches its native resolution.
-      const cap=Math.min(1200,Math.max(340,3600/cam.zoom));
-      paint(atlas,cam,w,h,region,-1,fast,Math.min(cap,fast?detail:1320));
-      ctx.drawImage(planet,0,0,w,h);
+      const cap=Math.max(340,3600/cam.zoom);
+      relief(fast,region,cap);
     }else circle(x,y,R,'#91e4ca85','#0b344180');
     ctx.save();
     ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.clip();
@@ -288,6 +379,7 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
     ctx.setTransform(q,0,0,q,0,0);ctx.clearRect(0,0,w,h);
     boxes=[];hits=[];labels=[];markers=[];activePin=null;
     if(!range||range>105)globe(fast);
+    else{cancelRefinement();canvas.dataset.render='local'}
     if(range)plane();
     for(const item of labels)pinLabel(item);
     update();
@@ -326,17 +418,18 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
   }
   function tick(now){
     frame=0;if(document.hidden||dead)return;
-    if(!needsDraw&&last&&now-last<30){schedule();return}
+    if(suspended)return;
+    if(!needsDraw&&last&&now-last<(eco()?45:30)){schedule();return}
     const dt=last?Math.min(100,now-last):0;last=now;
     if(flight)advance(now);
     else if(spin)cam.lon=wrap(cam.lon+dt*.004);
     const start=performance.now();
     animating=!!flight||spin||drag||!!settle;
     needsDraw=false;draw(animating);
-    if(animating){
+    if(animating&&quality==='auto'&&!eco()&&!range){
       avgCost=.78*avgCost+.22*(performance.now()-start);
-      if(avgCost>24&&detail>300)detail-=40;
-      else if(avgCost<10&&detail<540)detail+=20;
+      if(avgCost>21&&detail>300)detail-=40;
+      else if(avgCost<9&&detail<(limited?420:540))detail+=20;
     }
     if(flight||spin)schedule();
   }
@@ -433,7 +526,13 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
   }
   function pick(e){
     const [x,y]=point(e);
-    return hits.find(v=>v.half?Math.abs(v.x-x)<v.half&&Math.abs(v.y-y)<12:Math.hypot(v.x-x,v.y-y)<12)?.p;
+    // Prefer the nearest pin when touch targets in Europe overlap.
+    let best=null,distance=e.pointerType==='touch'?23:12;
+    for(const v of hits){
+      const d=v.half?Math.hypot(Math.max(0,Math.abs(v.x-x)-v.half),v.y-y):Math.hypot(v.x-x,v.y-y);
+      if(d<distance){distance=d;best=v.p}
+    }
+    return best;
   }
   function pinch(){
     const [a,b]=pointers.values();
@@ -441,7 +540,7 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
   }
   let origin;
   canvas.onpointerdown=e=>{
-    if(e.button!==0)return;
+    if(e.button!==0||pointers.size>=2)return;
     stop();origin=point(e);canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,origin);if(pointers.size>1)drag=true;invalidate();
   };
@@ -451,20 +550,28 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
       canvas.style.cursor=pick(e)?'pointer':'grab';return;
     }
     const next=point(e);
-    if(!drag&&Math.hypot(next[0]-origin[0],next[1]-origin[1])<4)return;
+    if(!drag&&Math.hypot(next[0]-origin[0],next[1]-origin[1])<(e.pointerType==='touch'?8:4))return;
     drag=true;
     const distance=pointers.size===2?pinch():0;
     pointers.set(e.pointerId,next);
-    if(distance)zoom(pinch()/distance);
+    if(distance)zoom(clamp(pinch()/distance,.5,2));
     else pan(next[0]-prev[0],next[1]-prev[1]);
   };
-  canvas.onpointerup=canvas.onpointercancel=e=>{
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if(!pointers.has(e.pointerId))return;
     pointers.delete(e.pointerId);
-    if(!drag&&e.type==='pointerup'){const p=pick(e);if(p)onSelect(p)}
+    if(!drag&&e.type==='pointerup'){
+      const p=pick(e);
+      if(p)onSelect(p);
+    }
     if(!pointers.size){drag=false;invalidate()}
   };
-  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(-e.deltaY*.002,-.5,.5)))},{passive:false});
+  canvas.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    const factor=e.deltaMode===1?16:e.deltaMode===2?h:1;
+    zoom(Math.exp(clamp(-e.deltaY*factor*.002,-.5,.5)));
+  },{passive:false});
   canvas.onkeydown=e=>{
     const keys={ArrowLeft:()=>pan(30,0),ArrowRight:()=>pan(-30,0),ArrowDown:()=>pan(0,-30),ArrowUp:()=>pan(0,30),
       '+':()=>zoom(1.35),'=':()=>zoom(1.35),'-':()=>zoom(1/1.35),Home:reset,' ':toggle};
@@ -473,13 +580,24 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
   const observer=new ResizeObserver(size);
   observer.observe(canvas);size();
   ObservatoryEarth.maps().then(data=>{atlas=data;invalidate()}).catch(()=>{failed=true;invalidate()});
-  document.addEventListener('visibilitychange',invalidate);
-  return {choose,setRange,toggle,zoom,reset,scrub,setMotion,ceiling,
+  let covered=false;
+  const visibility=()=>suspend(document.hidden||covered);
+  document.addEventListener('visibilitychange',visibility);
+  visibility();
+  return {choose,setRange,toggle,zoom,reset,scrub,setMotion,ceiling,setQuality,
+    cover(value){
+      covered=value;visibility();
+      // A hidden map has no animation frame to refresh the Streets legend.
+      if(covered)update();
+    },
     references(rows){references=rows;invalidate()},
-    stop(){
-    stop();invalidate();
-  },destroy(){
-    dead=true;clearTimeout(settle);cancelAnimationFrame(frame);observer.disconnect();
-    document.removeEventListener('visibilitychange',invalidate);images.clear();
-  }};
+    stop(){stop();invalidate()},
+    destroy(){
+      dead=true;clearTimeout(settle);cancelAnimationFrame(frame);observer.disconnect();
+      document.removeEventListener('visibilitychange',visibility);disposeWorker();
+      for(const image of images.values())image.onload=image.onerror=null;
+      images.clear();pointers.clear();
+      planet.width=sky.width=0;
+    }
+  };
 }

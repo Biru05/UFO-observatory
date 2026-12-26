@@ -141,13 +141,25 @@ const EarthAtlas=(()=>{
     if(report.local)layers.local='My cities';
     const buttons={};
     for(const [key,name] of Object.entries(layers))buttons[key]=btn(name,()=>switchTo(key),tabs);
-    const close=btn('Close ×',()=>dialog.close(),head,'at-exit');
+    const options=el('div','at-options',undefined,head);
+    const quality=el('select','at-quality',undefined,options);
+    quality.setAttribute('aria-label','Rendering quality');
+    quality.title='Auto adjusts detail to your device. Saver reduces rendering work. Detail sharpens the globe after movement.';
+    for(const [value,name] of [['auto','Auto'],['eco','Saver'],['detail','Detail']]){
+      el('option','',name,quality).value=value;
+    }
+    quality.onchange=()=>camera.setQuality(quality.value);
+    const close=btn('Close ×',()=>dialog.close(),options,'at-exit');
     close.setAttribute('aria-label','Close Atlas');
     const body=el('div','at-body',undefined,dialog);
     const main=el('section','at-main',undefined,body);
     const context=el('div','at-context',undefined,main);
     const title=el('span','eyebrow','',context);
     const meta=el('span','at-sub','',context);
+    const dock=el('div','at-dock',undefined,main);
+    const jump=btn('',()=>jumpTo(detail),dock,'at-summary');
+    const placeName=el('strong','',undefined,jump);
+    const placeDesc=el('span','',undefined,jump);
     const stage=el('div','at-stage',undefined,main);
     const canvas=el('canvas','at-canvas',undefined,stage);
     canvas.tabIndex=0;canvas.setAttribute('role','group');
@@ -209,6 +221,16 @@ const EarthAtlas=(()=>{
     const clear=btn('Clear',()=>{search.value=nation.value='';find();search.focus()},results);
     const list=el('div','at-list',undefined,aside);
     list.setAttribute('aria-label','Atlas results');
+    btn('↑ Map',()=>{revealMap();canvas.focus({preventScroll:true})},sequence,'at-back');
+    const earlier=control('Previous map selection','‹',()=>step(-1),dock);
+    const later=control('Next map selection','›',()=>step(1),dock);
+    const lookup=control('Find a place','',()=>jumpTo(search),dock);
+    lookup.className='at-lookup';
+    detail.tabIndex=-1;
+    function jumpTo(node){
+      node.focus({preventScroll:true});
+      node.scrollIntoView({block:'start'});
+    }
     const credits=btn('Map sources & precision',showCredits,aside,'at-credits');
     const cases=release01.places.map((p,tile)=>({...p,tile}));
     const countryPoints=()=>report.counts.map(({name,count})=>{
@@ -220,6 +242,12 @@ const EarthAtlas=(()=>{
     let page=0,loaded=false,loadError=false,coords='';
     const pageSize=40;
     const camera=createAtlasCamera({canvas,motion,asset,onSelect:select,onUpdate:update});
+    const visibility=()=>camera.cover(!!street||!stageVisible);
+    let stageVisible=true;
+    const observer=window.IntersectionObserver&&new IntersectionObserver(entries=>{
+      stageVisible=entries[entries.length-1].isIntersecting;visibility();
+    },{root:dialog});
+    observer?.observe(stage);
     setMotion(motion);
     let contextRequested=false;
     slider.oninput=()=>camera.scrub(.84*Math.pow(camera.ceiling()/.84,slider.valueAsNumber/1000));
@@ -239,7 +267,7 @@ const EarthAtlas=(()=>{
     }
     function clearStreet(){
       if(!street)return;
-      street.remove();street=null;stage.classList.remove('at-online');scale.hidden=false;
+      street.remove();street=null;stage.classList.remove('at-online');scale.hidden=false;visibility();
     }
     function revealMap(){
       if(matchMedia('(max-width:850px)').matches)dialog.scrollTop=0;
@@ -257,6 +285,7 @@ const EarthAtlas=(()=>{
       stage.classList.add('at-online');scale.hidden=true;
       street.title='OpenStreetMap around '+selected.name;
       street.referrerPolicy='no-referrer';
+      visibility();
       street.src='https://www.openstreetmap.org/export/embed.html?bbox='+box.join(',')+'&layer=mapnik';
       camera.stop();
     }
@@ -447,7 +476,11 @@ const EarthAtlas=(()=>{
       }
       location.replaceChildren();tools.replaceChildren();
       for(const b of [region,city,streets])b.disabled=!p;
-      prev.disabled=next.disabled=matches.length<2;
+      prev.disabled=next.disabled=earlier.disabled=later.disabled=matches.length<2;
+      jump.disabled=!p;lookup.disabled=search.disabled;
+      placeName.textContent=p?p.name:!loaded&&!loadError?'Loading…':'No selection';
+      placeDesc.textContent=p?(mode==='reports'?fmt(p.count)+' reports':describe(p)):'';
+      jump.setAttribute('aria-label',p?'Details for '+p.name:'No selection');
       badge.textContent=p?(matches.indexOf(p)+1)+' / '+fmt(matches.length):'Atlas';
       if(waiting()){
         el('h3','',loadError?'Could not load reports':'Loading reports…',location);
@@ -502,6 +535,7 @@ const EarthAtlas=(()=>{
       btn('Close ×',()=>sheet.close(),sheet,'at-exit');
       el('h3','','Map sources & precision',sheet);
       const para=t=>el('p','',t,sheet);
+      para('Rendering quality applies while the Atlas is open. Auto adapts to drawing time and device capacity. Saver lowers the resolution and rotation rate. Detail requests a sharper globe after you stop. Browsers without background rendering use a smaller image.');
       para('Drag the zoom slider, pinch or scroll to approach the selected place. Globe, Region and City set the scale directly. Above the local view, the readout gives magnification. Below it, the outer ring gives approximate distance from the place. A 5 km ring is the closest offline view.');
       para('Lighting and pulses are visual guides. A pulse marks your selection. Rings measure distance and do not show an object’s movement or a confidence boundary. Country totals stay on the globe.');
       para('Reference points can describe a town, an observer or a tracking station. Incident positions may differ from the town centres. Country markers use fixed anchors. Road lines and settlement areas show approximate modern geography.');
@@ -516,7 +550,7 @@ const EarthAtlas=(()=>{
       sheet.showModal();
     }
     dialog.onclose=()=>{
-      dead=true;request++;camera.destroy();dialog.remove();
+      dead=true;request++;observer?.disconnect();camera.destroy();dialog.remove();
       document.body.classList.remove('atlas-open');
       done(action);
       if(trigger.isConnected)trigger.focus({preventScroll:true});

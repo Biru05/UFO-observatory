@@ -517,6 +517,73 @@ def test_private_import(page):
 
 
 
+def test_atlas_render_quality(page):
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    atlas = page.locator(".atlas")
+    quality = atlas.get_by_label("Rendering quality")
+    canvas = atlas.locator(".at-canvas")
+    expect(quality).to_have_value("auto")
+    expect(canvas).to_have_attribute("data-render", "refined")
+    quality.select_option("eco")
+    expect(canvas).to_have_attribute("data-render", "economy")
+    canvas.press("ArrowLeft")
+    expect(atlas.locator(".at-readout")).not_to_contain_text("19.0°E")
+    position = atlas.locator(".at-readout").inner_text()
+    quality.select_option("detail")
+    expect(canvas).to_have_attribute("data-render", "refined")
+    expect(atlas.locator(".at-readout")).to_have_text(position)
+    atlas.get_by_role("button", name="City", exact=True).click()
+    expect(canvas).to_have_attribute("data-render", "local")
+    quality.select_option("auto")
+    expect(atlas.locator(".at-readout")).to_contain_text("15 km")
+    expect(atlas.locator(".at-location h3")).to_have_text("Tehran")
+    atlas.get_by_role("button", name="Globe", exact=True).click()
+    expect(canvas).to_have_attribute("data-render", "refined")
+    page.keyboard.press("Escape")
+    expect(atlas).to_have_count(0)
+
+
+def test_atlas_worker_unavailable(page):
+    page.add_init_script("window.Worker=undefined")
+    page.reload()
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    atlas = page.locator(".atlas")
+    expect(atlas.locator(".at-canvas")).to_have_attribute("data-render", "fallback")
+    atlas.get_by_role("button", name="City", exact=True).click()
+    expect(atlas.locator(".at-key")).to_contain_text("Terrain")
+    atlas.get_by_role("button", name="Reports", exact=True).click()
+    expect(atlas.locator(".at-sub")).to_contain_text("55,410")
+    expect(atlas.locator(".at-entry")).to_have_count(5)
+
+
+def test_atlas_mobile_shortcuts(page):
+    page.set_viewport_size({"width":320,"height":740})
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    atlas = page.locator(".atlas")
+    button = lambda s: atlas.get_by_role("button", name=s, exact=True)
+    expect(button("Next map selection")).to_be_in_viewport()
+    button("Next map selection").click()
+    expect(atlas.locator(".at-summary strong")).to_have_text("San Carlos de Bariloche")
+    button("Details for San Carlos de Bariloche").click()
+    expect(atlas.locator(".at-detail")).to_be_focused()
+    expect(atlas.locator(".at-location h3")).to_be_in_viewport()
+    atlas.locator(".at-back").click()
+    expect(atlas.locator(".at-canvas")).to_be_focused()
+    button("Find a place").click()
+    search = atlas.get_by_label("Search atlas")
+    expect(search).to_be_focused()
+    search.fill("Detroit")
+    search.press("Enter")
+    expect(atlas.locator(".at-summary strong")).to_have_text("Detroit")
+    expect(atlas.locator(".at-canvas")).to_be_in_viewport()
+    expect(button("Previous map selection")).to_be_disabled()
+    for width in (320,375,430,768,854,1024,1440):
+        page.set_viewport_size({"width":width,"height":812})
+        assert atlas.evaluate("d=>d.scrollWidth<=d.clientWidth")
+        assert atlas.locator(".at-head").evaluate("h=>h.scrollWidth<=h.clientWidth")
+    expect(atlas.locator(".at-dock")).to_be_hidden()
+
+
 def test_atlas_zoom_continuity(page):
     page.get_by_role("button", name="Atlas", exact=True).click()
     atlas = page.locator(".atlas")
@@ -649,8 +716,11 @@ def test_atlas_terrain_and_source(page):
     button("Streets").click()
     assert "bbox=6." in modal.locator("iframe").get_attribute("src")
     expect(modal.locator(".at-key")).to_contain_text("OpenStreetMap")
+    expect(modal.locator(".at-canvas")).to_have_attribute("data-paused", "true")
+    expect(button("Streets")).to_have_attribute("aria-pressed", "true")
     button("Globe").click()
     expect(modal.locator("iframe")).to_have_count(0)
+    expect(modal.locator(".at-canvas")).to_have_attribute("data-paused", "false")
     button("View source").click()
     expect(page.locator(".pr-detail h3")).to_have_text("Nancy")
     page.keyboard.press("Escape")
@@ -670,7 +740,7 @@ def test_atlas_coverage_and_cities(page):
     expect(button("City")).to_have_count(0)
     modal.locator(".at-entry").filter(has_text="Canada").click()
     button("Browse cities").click()
-    expect(modal.locator("select")).to_have_value("CA")
+    expect(modal.get_by_label("Limit cities by country")).to_have_value("CA")
     search = modal.get_by_label("Search atlas")
     search.fill("montreal")
     expect(modal.locator(".at-location h3")).to_have_text("Montréal")
@@ -927,7 +997,8 @@ def test_mobile_metrics_and_standalone_lab(page):
 
 
 if __name__ == "__main__":
-    for check in (test_atlas_zoom_continuity, test_atlas_flight_and_interruption,
+    for check in (test_atlas_render_quality, test_atlas_worker_unavailable, test_atlas_mobile_shortcuts,
+                  test_atlas_zoom_continuity, test_atlas_flight_and_interruption,
                   test_atlas_mobile_zoom_and_motion_preference, test_geo_identity_and_regions, test_lab_retains_investigation, test_lab_retains_local_archive,
                   test_worker_and_fallback, test_mobile_metrics_and_standalone_lab, test_atlas_pending_retry_and_live_totals, test_city_identity_navigation_and_focus,
                   test_location_sanity_and_archive, test_atlas_motion_and_fallback, test_atlas_immediate_pan, test_atlas_terrain_and_source,

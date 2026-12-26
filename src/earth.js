@@ -50,7 +50,7 @@ const ObservatoryEarth = (() => {
   // For each visible pixel, intersect a parallel camera ray with the unit
   // sphere. Cache longitude, latitude and light until pitch or scale changes.
   // Spin only shifts the sampled longitude, without recomputing trigonometry.
-  function surface(canvas,cinematic=false) {
+  function surface(canvas,cinematic=false,density=globalThis.devicePixelRatio||1) {
     const g=canvas.getContext('2d');
     let buffer,u,v,shade,fog,fracX,fracY,previous='',width,height;
     function prepare(camera,w,h,q) {
@@ -110,7 +110,7 @@ const ObservatoryEarth = (() => {
       }
     }
     function draw(map,cam,w,h,selected,other,fast,limit=fast?490:1100){
-      const ratio=Math.min(Math.max(1.35,window.devicePixelRatio||1),2,limit/Math.max(w,h));
+      const ratio=Math.min(Math.max(1.35,density),2,limit/Math.max(w,h));
       prepare(cam,w,h,ratio);
       const shift=wrap(cam.lon)*W/360+W;
       const offset=cinematic?Math.floor(shift):Math.round(shift);
@@ -754,5 +754,31 @@ const ObservatoryEarth = (() => {
       }
     };
   }
-  return {create,surface,maps,project,names,anchors};
+  // Share the exact same projection and colour rules with the idle renderer.
+  // Only public texture channels, camera geometry and a region ID cross threads.
+  function detailWorker(){
+    function start(){
+      let map,canvas,paint;
+      self.onmessage=({data})=>{
+        if(data.map){
+          map=data.map;
+          canvas=new OffscreenCanvas(1,1);
+          paint=surface(canvas,true,data.density);
+          return;
+        }
+        const {key,cam,w,h,region,limit}=data;
+        paint(map,cam,w,h,region,-1,false,limit);
+        const bitmap=canvas.transferToImageBitmap();
+        self.postMessage({key,bitmap},[bitmap]);
+      };
+    }
+    const script=[
+      'const W='+W+',H='+H+',rad=Math.PI/180,clamp='+clamp+',wrap='+wrap+';',
+      surface.toString(),'('+start.toString()+')();'
+    ].join('\n');
+    const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
+    try{return new Worker(url,{name:'Atlas relief'})}
+    finally{URL.revokeObjectURL(url)}
+  }
+  return {create,surface,detailWorker,maps,project,names,anchors};
 })();

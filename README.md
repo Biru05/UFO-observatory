@@ -2,6 +2,24 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 9.5 · Atlas performance and mobile controls
+
+Open **Atlas** and choose a rendering mode beside Close. The mode lasts until the Atlas closes. Changing it preserves the selected place, filters, camera position and zoom.
+
+| Mode | How the Atlas draws |
+| --- | --- |
+| Auto (default) | Adapts the moving globe to recent drawing time. Limits peak resolution on devices reporting fewer cores or less memory. |
+| Saver | Uses a smaller canvas budget, slower automatic rotation updates and no background refinement. |
+| Detail | Uses a larger moving globe and requests the sharpest available static relief after movement ends. |
+
+Rendering modes change the display only. They cannot improve geographic precision, add new terrain or change the number of reports. The motion switch works independently.
+
+**On a phone**, use the arrows above the globe to change places. Tap the place name to open its details, the magnifying glass to jump to search or **↑ Map** to return. Drag to move, pinch to zoom and tap a pin to select it. When touch areas overlap the closest hit wins. You can also select a place by name in the list. A cancelled gesture clears its active pointer.
+
+**Rendering and privacy.** While moving, the Atlas projects a smaller preview and draws the markers independently. After 110 ms at rest, supported browsers can refine the globe in a dedicated worker using the same projection. The worker receives the bundled base map, camera geometry and a region colour selection. It receives no imported file, report list or witness text. Results from outdated views are discarded. If workers or OffscreenCanvas are unavailable the Atlas draws locally at a capped resolution. Rendering pauses when the map scrolls out of view, the document is hidden or Streets covers the map. Closing Atlas releases the worker and cached bitmap.
+
+**Regression checks.** Run `python tests/test_observatory.py` with Playwright and Chromium, and `python tests/test_sources.py` for offline link inventory checks. To use a custom executable, set `UFO_CHROMIUM_PATH`. The quality tests exercise background rendering and a simulated browser without workers. The mobile checks cover selection, search, keyboard return and narrow screens.
+
 ## Phase 9 · Cinematic Earth and continuous geographic zoom
 
 Open **Atlas**, leave **Tehran** selected and choose **City**. The camera follows a great-circle path to the selected town and changes magnification on a logarithmic scale. Choose **Next place** to pull back, turn toward the next town and return to the same scale. **Globe** returns to orbit.
