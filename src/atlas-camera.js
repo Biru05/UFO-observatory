@@ -214,13 +214,18 @@ function createAtlasCamera({canvas,motion,onSelect,onUpdate,asset}){
     }else fly(selected.lon,selected.lat,2.65,km);
   }
   function pan(dx,dy){
+    // Keyboard and drag input can arrive before the first animation frame.
+    // Measure the newly opened dialog before applying screen-space deltas.
+    if(!base)size();
+    if(!base)return;
+    const radius=base*cam.zoom;
     stop();
     if(range){
       offX=clamp(offX+dx*range/base,-range*.78,range*.78);
       offY=clamp(offY+dy*range/base,-range*.78,range*.78);
     }else{
-      cam.lon=wrap(cam.lon-dx*75/cam.radius);
-      cam.lat=clamp(cam.lat+dy*75/cam.radius,-89.99,89.99);
+      cam.lon=wrap(cam.lon-dx*75/radius);
+      cam.lat=clamp(cam.lat+dy*75/radius,-89.99,89.99);
     }
     invalidate();
   }

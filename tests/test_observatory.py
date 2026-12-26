@@ -516,6 +516,24 @@ def test_private_import(page):
 
 
 
+def test_atlas_immediate_pan(page):
+    # Give input in the same task as opening, before resize and first paint.
+    page.evaluate("""() => {
+        document.querySelector('.atlas-launch').click();
+        const map=document.querySelector('.at-canvas');
+        map.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+        document.querySelector('[aria-label="Rotate globe"]').click();
+    }""")
+    modal=page.get_by_role("dialog", name="Earth Atlas")
+    pause=modal.get_by_role("button",name="Pause rotation",exact=True)
+    expect(pause).to_be_visible()
+    coords=modal.locator(".at-readout")
+    expect(coords).not_to_contain_text("NaN")
+    expect(coords).not_to_have_text(coords.inner_text())
+    pause.click()
+    expect(modal.get_by_role("button",name="Rotate globe",exact=True)).to_be_visible()
+
+
 def test_atlas_terrain_and_source(page):
     page.get_by_role("button", name="Atlas", exact=True).click()
     modal = page.get_by_role("dialog", name="Earth Atlas")
@@ -820,7 +838,7 @@ def test_mobile_metrics_and_standalone_lab(page):
 if __name__ == "__main__":
     for check in (test_geo_identity_and_regions, test_lab_retains_investigation, test_lab_retains_local_archive,
                   test_worker_and_fallback, test_mobile_metrics_and_standalone_lab, test_atlas_pending_retry_and_live_totals, test_city_identity_navigation_and_focus,
-                  test_location_sanity_and_archive, test_atlas_motion_and_fallback, test_atlas_terrain_and_source,
+                  test_location_sanity_and_archive, test_atlas_motion_and_fallback, test_atlas_immediate_pan, test_atlas_terrain_and_source,
                   test_atlas_coverage_and_cities, test_atlas_local_mobile,
                   test_findings, test_compact_overview, test_public_rollups, test_private_import):
         with dashboard(sample=False) as page:
