@@ -5,47 +5,6 @@ const CivilianExplorer = (()=>{
   const unplaced = 'Unspecified';
   const day = 'All hours', evening='20:00–23:59', other='Other hours';
 
-  function parseCSV(text){
-    const parsed=d3.csvParse(text.replace(/^\uFEFF/,''));
-    const keys=parsed.columns.map(k=>k.trim().toLowerCase());
-    const required=['datetime','country','shape','city','state','duration (seconds)'];
-    if(!required.every(k=>keys.includes(k))||new Set(keys).size!==keys.length)
-      throw Error('Use a scrubbed CSV with datetime, country, shape, city, state and duration (seconds).');
-    const fields=Object.fromEntries(parsed.columns.map((key,i)=>[keys[i],key]));
-    const rows=[];
-    let invalid=0,midnight=0,otherCodes=0;
-    for(const [i,item] of parsed.entries()){
-      const get=k=>(item[fields[k]]||'').trim();
-      const match=get('datetime').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})$/);
-      if(!match){invalid++;continue}
-      const [,m,d,y,h,min]=match.map(Number);
-      const date=[y,String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
-      if(y<1800||y>new Date().getFullYear()||m<1||m>12||d<1||d>31||
-        new Date(Date.UTC(y,m-1,d)).toISOString().slice(0,10)!==date||
-        h>24||min>59||(h===24&&min!==0)){invalid++;continue}
-      if(h===24)midnight++;
-      const code=get('country').toLowerCase();
-      if(code&&!codeNames.has(code))otherCodes++;
-      const raw=get('duration (seconds)');
-      const duration=/^(?:\d+\.?\d*|\.\d+)$/.test(raw)&&Number.isFinite(+raw)&&+raw>0?+raw:null;
-      const shape=get('shape').toLowerCase();
-      // These optional fields are only for grouping locations on this device.
-      const coord=(key,limit)=>{
-        const raw=get(key);
-        if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)||Math.abs(+raw)>limit)return null;
-        return +raw;
-      };
-      const lat=coord('latitude',90),lon=coord('longitude',180);
-      rows.push({lat,lon,id:i+1,year:y,date,time:match[4].padStart(2,'0')+':'+match[5],
-        location:codeNames.get(code)||unplaced,code,city:get('city'),state:get('state'),
-        shape:shape?shape[0].toUpperCase()+shape.slice(1):unplaced,duration,
-        count:1,late:+(h>=20&&h<24)});
-    }
-    if(!rows.length)throw Error('No valid reports. Expected M/D/YYYY HH:MM in the datetime column.');
-    rows.sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time)||a.id-b.id);
-    return {rows,invalid,midnight,otherCodes};
-  }
-
   function publicData(summary){
     const rows=[];
     for(const [year,pairs] of Object.entries(summary.annual)){
@@ -132,9 +91,12 @@ const CivilianExplorer = (()=>{
       try{
         if(f.size>40*1024*1024)throw Error('Choose a file under 40 MiB.');
         status.textContent='Reading a local file on this device…';
-        const text=await f.text();
+        const parsed=await CsvEngine.read(f,{local:true,codes:[...codeNames],unplaced},message=>{
+          if(request===version)status.textContent=message;
+        });
         if(request!==version)return;
-        const next=source(parseCSV(text),true);
+        const next=source(parsed,true);
+        status.textContent='Checking locations on this device…';
         await EarthAtlas.screenLocations(next.rows);
         if(request!==version)return;
         local=next;
@@ -149,11 +111,11 @@ const CivilianExplorer = (()=>{
         if(active.local){
           note(fmt(active.rows.length)+' valid rows from the selected file. '+fmt(active.invalid)+' excluded for invalid dates or times. Each row is counted independently.');
           note(fmt(active.otherCodes)+' unsupported country codes grouped with blanks. '+fmt(active.midnight)+' entries marked 24:00 stay on their recorded date and count outside the evening window.');
-          note('Median duration uses only positive numeric seconds. Row numbers follow the original file, starting at 1. City and state are recorded labels. Optional latitude and longitude columns enable grouped city views in Atlas. Coordinates stay on this device. City mapping omits missing or invalid locations, zero pairs and coordinates over 100 km from every matching city in the same country. Unmatched names remain unverified. The archive lists each result.');
+          note('Median duration uses only positive numeric seconds. Row numbers follow the original file, starting at 1. City and state are recorded labels. Optional latitude and longitude columns enable grouped city views in Atlas. Coordinates stay on this device. The city layer checks state and distance where possible. It holds conflicts, ambiguous places and zero pairs for review. Unmatched names remain unverified. The archive lists each result.');
         }else{
           note('The National UFO Reporting Center collects civilian reports. A report does not establish the identity of an object. Reporting patterns can reflect population, awareness and access.');
           note('These statistical summaries cover 62,566 reports dated 2000–2013 from the same 80,332-row historical snapshot used by Signal Lab. This window excludes earlier sparse years and partial 2014. Signal Lab’s holiday comparison uses only the US subset.');
-          note('We group by recorded year and country code. The globe shows five coded countries. The 7,156 reports without a country remain in totals and can be inspected separately. Evening means 20:00–23:59 as recorded. No time-zone conversion is applied. A 24:00 entry stays on its original date outside that window.');
+          note('We group by recorded year and country code. The globe shows five coded countries. The 7,156 reports without a country remain in totals and can be inspected separately. Evening means 20:00–23:59 as recorded. No time-zone conversion is applied. A 24:00 entry stays on its original date outside that window. The Overview counts 50,849 US reports. Signal Lab uses 50,530 with valid clock times and excludes 319 rows.');
           note('The Archive shows annual summaries here. Open an authorised CSV to browse individual rows. Kaggle, PURSUE and the Greer catalogue are separate collections.');
         }
         note('Open CSV accepts an authorised scrubbed-format file with datetime (M/D/YYYY HH:MM), country, city, state, shape and duration (seconds). Local country markers support US, CA, GB, AU, DE, IN, BR and CN. City markers use separate location checks. Data stays in this page until forgotten or reloaded. No report text is published.');

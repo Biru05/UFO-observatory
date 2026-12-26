@@ -110,8 +110,69 @@ function openAtlas(){
  }});
 }
 const labLink=el('a','signal-link','Signal Lab',nav);
-labLink.href='./Signal-Lab.html';
+labLink.href='#signal-lab';
 icon(labLink,'Lab');
+let lab=null,labY=0,labRequest=0;
+function leaveLab(event){
+ event.preventDefault();
+ if(history.state?.labVisit)history.back();
+ else{history.replaceState(null,'',location.pathname+location.search);routeLab()}
+}
+async function routeLab(){
+ const token=++labRequest;
+ const visible=location.hash==='#signal-lab';
+ if(!visible){
+   if(!root.hidden)return;
+   if(lab)lab.hidden=true;
+   root.hidden=false;
+   scene.setVisible(!folded&&S.page==='Overview');
+   S.globes.forEach(g=>g.suspend?.(false));
+   document.title='UFO Observatory';
+   labLink.focus({preventScroll:true});
+   window.scrollTo(0,labY);
+   return;
+ }
+ if(!root.hidden)labY=scrollY;
+ root.hidden=true;
+ scene.setVisible(false);
+ S.globes.forEach(g=>g.suspend?.(true));
+ document.title='Signal Lab · UFO Observatory';
+ window.scrollTo(0,0);
+ if(!lab){
+   lab=el('main','lab',undefined,document.body);
+   const back=el('a','','Back to Observatory',lab);
+   back.href='#';back.onclick=leaveLab;
+   el('p','status','Opening Signal Lab…',lab);
+   back.focus();
+   try{
+     const response=await fetch('./Signal-Lab.html');
+     if(!response.ok)throw Error();
+     const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+     const content=doc.querySelector('main.lab');
+     if(!content)throw Error();
+     lab.replaceChildren(...content.childNodes);
+     lab.querySelector('#home').onclick=leaveLab;
+     for(const link of lab.querySelectorAll('a:not(#home)')){
+       link.target='_blank';link.rel='noopener noreferrer';
+     }
+     mountSignalLab(lab);
+   }catch{
+     lab.querySelector('.status').textContent='Signal Lab could not be loaded.';
+     btn('Retry',()=>{lab.remove();lab=null;routeLab()},lab);
+   }
+ }
+ if(token===labRequest){
+   lab.hidden=false;
+   lab.querySelector('a')?.focus({preventScroll:true});
+ }
+}
+labLink.addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ history.pushState({labVisit:true},'','#signal-lab');
+ routeLab();
+});
+window.addEventListener('hashchange',routeLab);
 const overviewUI=ObservatoryOverview.create({el,btn,svg,fmt,pct});
 const hero=el('section','hero',undefined,shell);
 const intro=el('div','intro',undefined,hero);
@@ -216,9 +277,6 @@ const controls={};controls.country=select('Country','country',['All',...countrie
 ['from','to'].forEach((k,i)=>{let l=el('label','',i?'To':'From',filters),n=el('input','',undefined,l);n.type='number';n.min='1900';n.max='2024';n.value=S[k];n.setAttribute('aria-label',i?'End year':'Start year');controls[k]=n;n.onchange=()=>{let v=Number(n.value);if(!Number.isInteger(v)||v<1900||v>2024||(k==='from'&&v>S.to)||(k==='to'&&v<S.from)){n.value=S[k];status.textContent='Choose years between 1900 and 2024, with start before end.';return}S[k]=v;refresh()}});
 icon(btn('Reset filters',()=>{S.archivePosition=null;Object.assign(S,{country:'All',shape:'All',evidence:'All',from:1900,to:2024});Object.keys(controls).forEach(k=>controls[k].value=S[k]);refresh()},filters,'reset'),'Reset');
 let status=el('div','status','',shell);status.setAttribute('role','status');status.setAttribute('aria-live','polite');let view=el('div','',undefined,shell);let foot=el('footer','',undefined,shell);const attribution=el('span','','Kaggle sample · Unverified origin',foot);let stamp=el('span','','',foot);
-function field(k,fn,alias){return {fieldCaption:k,...(fn?{function:fn}:{}),...(alias?{fieldAlias:alias}:{})}}
-const count=()=>field('sighting_id','COUNT','Reports');
-function queryFilters(shape=S.shape){let a=[];[['shape',shape],['location',S.country],['evidence',S.evidence]].forEach(([k,v])=>{if(v!=='All')a.push({field:{fieldCaption:k},filterType:'SET',values:[v],context:true})});a.push({field:{fieldCaption:'date',function:'YEAR'},filterType:'QUANTITATIVE_NUMERICAL',quantitativeFilterType:'RANGE',min:S.from,max:S.to,context:true});return a}
 let readerPromise=null;
 function rowYear(v){if(v instanceof Date)return v.getUTCFullYear();if(typeof v==='number'){if(v>=1900&&v<=2024)return v;return new Date(v).getUTCFullYear()}return Number(String(v).slice(0,4))}
 async function readWorkbookRows(){
@@ -228,73 +286,46 @@ async function readWorkbookRows(){
   status.textContent='Loading the sightings dataset…';
   const response=await fetch(new URL('./data/ufo_sightings_1900_2024.csv',document.baseURI));
   if(!response.ok)throw Error('Dataset request failed (HTTP '+response.status+'). Check that the data folder was uploaded beside index.html.');
-  const rows=d3.csvParse(await response.text());
-  const required=['description','sighting_id','date','location','shape','evidence','duration_seconds','credibility_score'];
-  const missing=required.filter(k=>!rows.columns.includes(k));
-  if(missing.length)throw Error('Dataset is missing columns: '+missing.join(', '));
-  if(!rows.length)throw Error('The sightings CSV is empty.');
-   const ids=new Set(),descriptions=new Set(),places=new Map();
-   let first=null,last=null,lateDays=0;
-   for(const [index,row] of rows.entries()){
-    const score=Number(row.credibility_score),duration=Number(row.duration_seconds);
-    const date=row.date?.trim()||"";
-    if(!row.sighting_id?.trim()||ids.has(row.sighting_id.trim())||!row.description?.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(date)||
-      !Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||
-      rowYear(date)<1900||rowYear(date)>2024||!countries.includes(row.location)||
-      !shapes.includes(row.shape)||!['Yes','No'].includes(row.evidence)||
-      !row.credibility_score?.trim()||!Number.isFinite(score)||score<1||score>10||
-      !row.duration_seconds?.trim()||!Number.isFinite(duration)||duration<0){
-     throw Error('Invalid record at CSV row '+(index+2)+'. Check its ID, date, categories and numeric fields.');
-    }
-    row.sighting_id=row.sighting_id.trim();
-    ids.add(row.sighting_id);
-    descriptions.add(row.description.trim());
-    places.set(row.location,(places.get(row.location)||0)+1);
-    if(Number(date.slice(-2))>28)lateDays++;
-    if(!first||date<first)first=date;
-    if(!last||date>last)last=date;
-    row.date=date;
-   }
-  S.fileShapes=Array.from(d3.rollup(rows,v=>v.length,r=>r.shape),([Shape,Reports])=>({Shape,Reports})).sort((a,b)=>b.Reports-a.Reports);
-  showProfile(rows,ids,descriptions,lateDays,places,first,last);
+  const file=await response.blob();
+  const {rows,fileShapes,profile}=await CsvEngine.read(file,{countries,shapes},message=>{
+    if(S.source==='sample')status.textContent=message;
+  });
+  S.fileShapes=fileShapes;
+  showProfile(rows,...profile);
   S.loadedAt=new Date().toLocaleString();
   if(S.source==='sample')attribution.textContent='Kaggle sample · '+fmt(rows.length)+' rows · Unverified origin';
   S.rows=rows;S.dataMode='CSV snapshot';return rows;
  })().catch(e=>{readerPromise=null;throw e});
  return readerPromise;
 }
-function localQuery(rows,q){
- const filtered=rows.filter(r=>q.filters.every(f=>{
-  if(f.filterType==='TOP')return true;
-  let v=r[f.field.fieldCaption];if(f.field.function==='YEAR')v=rowYear(v);
-  if(f.filterType==='SET')return f.values.includes(v);
-  if(f.filterType==='QUANTITATIVE_NUMERICAL')return v!==null&&Number(v)>=f.min&&Number(v)<=f.max;
-  throw Error('Unsupported workbook filter: '+f.filterType);
- }));
- const dimensions=q.fields.filter(f=>!['SUM','COUNT','AVG','MIN','MAX'].includes(f.function));
- const measures=q.fields.filter(f=>!dimensions.includes(f));
- function dimValue(r,f){if(f.fieldAlias==='Band')return Math.min(9,Math.floor(Number(r.credibility_score)));if(f.function==='MONTH')return Number(String(r.date).slice(5,7));if(f.function==='YEAR')return rowYear(r[f.fieldCaption]);return r[f.fieldCaption]}
- const groups=new Map();
- for(const r of filtered){let vals=dimensions.map(f=>dimValue(r,f)),key=JSON.stringify(vals),g=groups.get(key);
-  if(!g){g={row:{},states:measures.map(()=>({n:0,sum:0,min:null,max:null})),source:r};dimensions.forEach((f,i)=>g.row[f.fieldAlias||f.fieldCaption]=vals[i]);groups.set(key,g)}
-  measures.forEach((f,i)=>{let v=r[f.fieldCaption],a=g.states[i];if(v===null||v===undefined||v==='%null%')return;a.n++;if(f.function==='SUM'||f.function==='AVG')a.sum+=Number(v);if(a.min===null||v<a.min)a.min=v;if(a.max===null||v>a.max)a.max=v})
+// Count the evidence baseline before the evidence filter. All other measures
+// share one pass over the same selection, with a yield on slower devices.
+async function aggregate({country,shape,evidence,from,to}){
+ const byShape=new Map(),years=new Map(),locations=new Map(),scores=new Map(),evid=new Map();
+ const totals={Reports:0,Duration:0,Score:0};
+ const count=(map,key)=>map.set(key,(map.get(key)||0)+1);
+ const series=(map,key)=>Array.from(map,([value,Reports])=>({[key]:value,Reports}));
+ let start=performance.now();
+ for(let i=0;i<S.rows.length;i++){
+   if(!(i%4096)&&performance.now()-start>12){
+     await new Promise(r=>setTimeout(r,0));start=performance.now();
+   }
+   const r=S.rows[i];
+   if(r.year<from||r.year>to||(country!=='All'&&country!==r.location)||(shape!=='All'&&shape!==r.shape))continue;
+   count(evid,r.evidence);
+   if(evidence!=='All'&&evidence!==r.evidence)continue;
+   totals.Reports++;totals.Duration+=+r.duration_seconds;totals.Score+=+r.credibility_score;
+   count(byShape,r.shape);count(locations,r.location);
+   count(years,from===to?Number(r.date.slice(5,7)):r.year);
+   count(scores,Math.min(9,Math.floor(+r.credibility_score)));
  }
- let result=Array.from(groups.values()).map(g=>{measures.forEach((f,i)=>{let a=g.states[i];g.row[f.fieldAlias||f.fieldCaption]=f.function==='COUNT'?a.n:f.function==='SUM'?a.sum:f.function==='AVG'?(a.n?a.sum/a.n:null):f.function==='MIN'?a.min:a.max});return g.row});
- const top=q.filters.find(f=>f.filterType==='TOP');if(top){const k=top.fieldToMeasure.fieldCaption;result.sort((a,b)=>String(b[k]).localeCompare(String(a[k])));result=result.slice(0,top.howMany)}
- return result;
+ return {totals,byShape:series(byShape,'Shape'),locations:series(locations,'Location'),
+   years:series(years,'Period'),scores:series(scores,'Band'),evid:series(evid,'Evidence')};
 }
-async function query(fields,shape,includeEvidence=true){
- const filters=queryFilters(shape).filter(f=>includeEvidence||f.field.fieldCaption!=='evidence');
- return localQuery(await readWorkbookRows(),{fields,filters});
-}
-function timelineField(){return field('date',S.from===S.to?'MONTH':'YEAR','Period')}
 async function refresh(){if(!S.ds)return;sampleState('loading');let v=++S.version;status.textContent='Reading the archive…';view.classList.add('loading');try{
-let [totals,byShape,years,locations,scores]=await Promise.all([
-query([count(),field('duration_seconds','SUM','Duration'),field('credibility_score','SUM','Score')]),
-query([field('shape',null,'Shape'),count()]),query([timelineField(),count()]),query([field('location',null,'Location'),count()]),
-query([{fieldCaption:'credibility_score',fieldAlias:'Band'},count()])]);
+const result=await aggregate(S);
 if(v!==S.version)return;
-let evid=await query([field('evidence',null,'Evidence'),count()],S.shape,false);if(v!==S.version)return;S.cache={totals:totals[0]||{},byShape,years,locations,scores,evid};stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;status.textContent='';draw();sampleState('ready');
+S.cache=result;stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;status.textContent='';draw();sampleState('ready');
 }catch(e){if(v===S.version){sampleState('failed');status.textContent='Unable to query the archive: '+(e.message||e);view.textContent='';btn('Retry',refresh,view)}}finally{if(v===S.version)view.classList.remove('loading')}}
 function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
@@ -462,14 +493,8 @@ let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandabl
 el('p','notice','The sample covers country-level records only. Compare the independent sources in Signal Lab to explore reporting patterns.',view)}
 function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);el('h2','',title,body);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
 function closeModal(){if(S.modal){disposeGlobesWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
-async function focusShape(s){let body=modal(s+' / signature focus',p=>{signature(s,p);el('p','notice','Loading the selected shape within your country, evidence and year filters…',p)});try{let [t,y,loc]=await Promise.all([query([count(),field('credibility_score','AVG','Mean score'),field('duration_seconds','AVG','Mean duration')],s),query([timelineField(),count()],s),query([field('location',null,'Location'),count()],s)]);if(!body.isConnected)return;body.querySelector('.notice').remove();let r=t[0]||{},ks=el('div','kpis',undefined,body);kpi(ks,'REPORTS',fmt(num(r,'Reports')),s+' · '+S.from+'–'+S.to);kpi(ks,'MEAN SCORE',num(r,'Reports')?num(r,'Mean score').toFixed(2):'—','Supplied score / 10');kpi(ks,'MEAN DURATION',num(r,'Reports')?(num(r,'Mean duration')/60).toFixed(1)+' min':'—','Reported duration');btn('Filter dashboard to '+s,()=>{S.shape=s;controls.shape.value=s;S.page='Overview';closeModal();refresh()},body);el('h3','',S.from===S.to?'Monthly reports':'Annual reports',body);line(body,y);el('h3','','Sample records by country',body);globe(body,loc,v=>{S.shape=s;controls.shape.value=s;S.page='Overview';selectCountry(v)},s);}catch(e){el('p','error',e.message||String(e),body)}}
+async function focusShape(s){let body=modal(s+' / signature focus',p=>{signature(s,p);el('p','notice','Loading the selected shape within your country, evidence and year filters…',p)});try{const {totals:r,years:y,locations:loc}=await aggregate({...S,shape:s});if(!body.isConnected)return;body.querySelector('.notice').remove();let ks=el('div','kpis',undefined,body);kpi(ks,'REPORTS',fmt(num(r,'Reports')),s+' · '+S.from+'–'+S.to);kpi(ks,'MEAN SCORE',num(r,'Reports')?(r.Score/r.Reports).toFixed(2):'—','Supplied score / 10');kpi(ks,'MEAN DURATION',num(r,'Reports')?((r.Duration/r.Reports)/60).toFixed(1)+' min':'—','Reported duration');btn('Filter dashboard to '+s,()=>{S.shape=s;controls.shape.value=s;S.page='Overview';closeModal();refresh()},body);el('h3','',S.from===S.to?'Monthly reports':'Annual reports',body);line(body,y);el('h3','','Sample records by country',body);globe(body,loc,v=>{S.shape=s;controls.shape.value=s;S.page='Overview';selectCountry(v)},s);}catch(e){el('p','error',e.message||String(e),body)}}
 function drawLibrary(){let library=el('div','library',undefined,view);refs.forEach(([name,cl,description,id])=>{let b=btn('',()=>modal(name+' / '+cl,p=>{signature(name,p);el('p','sub',description,p);el('p','notice','Illustrative video reference. The source classifications are independent of the Observatory filters.',p);let a=el('a','','Open Skywatcher reference ↗',p);a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener noreferrer'}),library,'glass shape-card');el('div','ref',cl,b);signature(name,b);el('h3','',name,b);el('p','',description,b);el('span','tiny','View classification',b)})}
-function archiveDate(v){
- if(v instanceof Date)return Number.isNaN(v.getTime())?'':v.toISOString().slice(0,10);
- if(typeof v==='number'){let date=new Date(v);return Number.isNaN(date.getTime())?'':date.toISOString().slice(0,10)}
- let raw=String(v??'');let iso=raw.match(/^\d{4}-\d{2}-\d{2}/);if(iso)return iso[0];
- let date=new Date(raw);return Number.isNaN(date.getTime())?raw:date.toISOString().slice(0,10);
-}
 async function drawArchive(){
  const key=(S.archiveVersion||0)+1;S.archiveVersion=key;
  const scope={country:S.country,shape:S.shape,evidence:S.evidence,from:S.from,to:S.to};
@@ -487,9 +512,9 @@ async function drawArchive(){
   const rows=all.filter(r=>{
    const year=rowYear(r.date);
    return (scope.country==='All'||r.location===scope.country)&&(scope.shape==='All'||r.shape===scope.shape)&&(scope.evidence==='All'||r.evidence===scope.evidence)&&year>=scope.from&&year<=scope.to;
-  }).map(r=>({record:r,date:archiveDate(r.date)})).sort((a,b)=>b.date.localeCompare(a.date)||Number(b.record.sighting_id)-Number(a.record.sighting_id));
+  });
   status.textContent='';stamp.textContent='CSV snapshot · Opened '+S.loadedAt+' · '+scope.from+'–'+scope.to;
-  const counts=new Map();rows.forEach(({record:r})=>counts.set(r.location,(counts.get(r.location)||0)+1));
+  const counts=new Map();rows.forEach(r=>counts.set(r.location,(counts.get(r.location)||0)+1));
   try{globe(mapPanel.p,Array.from(counts,([Location,Reports])=>({Location,Reports})))}catch(e){el('p','notice','Country globe unavailable: '+(e.message||e),mapPanel.p)}
   const scopeKey=JSON.stringify(scope);
   let page=S.archivePosition?.scopeKey===scopeKey?S.archivePosition.page:0;
@@ -508,8 +533,8 @@ async function drawArchive(){
    const head=el('thead','',undefined,table),tr=el('tr','',undefined,head);
    ['ID','Date','Location','Shape','Evidence flag','Supplied score / 10','Minutes'].forEach(k=>{let th=el('th','',k,tr);th.setAttribute('scope','col')});
    const tbody=el('tbody','',undefined,table);
-   rows.slice(begin,end).forEach(({record:r,date})=>{const line=el('tr','',undefined,tbody);
-    const cells=[r.sighting_id,date,r.location,r.shape,r.evidence,Number(r.credibility_score).toFixed(2),(Number(r.duration_seconds)/60).toFixed(1)];
+   rows.slice(begin,end).forEach(r=>{const line=el('tr','',undefined,tbody);
+    const cells=[r.sighting_id,r.date,r.location,r.shape,r.evidence,Number(r.credibility_score).toFixed(2),(Number(r.duration_seconds)/60).toFixed(1)];
     cells.forEach((v,i)=>{
      const cell=el('td','',String(v??'—'),line);
      cell.dataset.label=tr.cells[i].textContent;
@@ -533,4 +558,5 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
 });
 async function boot(){sampleState('loading');try{await readWorkbookRows();if(S.source!=='sample')return;S.ds={name:'UFO Sightings CSV'};await refresh()}catch(e){if(S.source!=='sample')return;sampleState('failed');status.textContent='Cannot load the dataset: '+(e.message||e);btn('Retry loading',boot,view)}}
 draw();
+if(location.hash==='#signal-lab')routeLab();
 })();

@@ -1,0 +1,17 @@
+name: Observatory source links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '14 7 3 * *'
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tests/test_sources.py
+      - run: python3 scripts/check_sources.py

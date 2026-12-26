@@ -808,8 +808,8 @@ body:has(.overlook){overflow-x:clip}
 .source-check summary::-webkit-details-marker{display:none}
 .source-check strong{color:#ffda94}
 .source-more{margin-left:auto;color:#acf6dc;font-weight:600}
-.source-more::after{content:' ＋'}
-.source-check[open] .source-more::after{content:' −'}
+.source-more::after{content:' +'}
+.source-check[open] .source-more::after{content:' -'}
 .source-profile{padding:4px 16px 18px;line-height:1.55}
 .source-profile h2{font-size:1rem}
 .source-profile dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -840,7 +840,7 @@ body:has(.overlook){overflow-x:clip}
 }
 .origin-actions button{color:#bceadf;padding-inline:10px}
 .origin-actions .origin-open{border:1px solid #b7f4e347;background:#96fcdc0b;padding-inline:18px}
-.origin-info:before{content:'ⓘ';margin-right:7px;color:var(--sand)}
+.origin-info:before{content:'i';display:inline-grid;place-items:center;width:1em;height:1em;font:bold 12px/1 Georgia,serif;border:1px solid;border-radius:50%;margin-right:7px;color:var(--sand)}
 .origin-copy{font-size:1rem;line-height:1.6;margin:12px 0;color:#d6e9e3}
 .civil-link{display:inline-block;color:var(--a);margin:5px 16px 0 0;padding:8px 0}
 .civil-filters{padding:14px 20px;flex-wrap:wrap;gap:12px 20px;border-radius:17px}
@@ -1030,8 +1030,8 @@ body:has(.overlook){overflow-x:clip}
 @media(max-width:700px){
  .overlook .filter-summary:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;font-size:.79rem;background:#0d292fcc;color:#d7e8e5;padding:12px;border-radius:14px}
  .filter-summary b{white-space:nowrap;font-weight:500;color:var(--a)}
- .filter-summary b:after{content:' ＋'}
- .filter-summary[aria-expanded=true] b:after{content:' −'}
+ .filter-summary b:after{content:' +'}
+ .filter-summary[aria-expanded=true] b:after{content:' -'}
  .filter-summary[aria-expanded=true]{margin-bottom:8px}
  .overlook .filter-summary[aria-expanded=false]:not([hidden])+.civil-filters{display:none}
  .finding-body .finding-copy .civil-night{line-height:1.5}
@@ -1216,4 +1216,22 @@ body:has(.overlook){overflow-x:clip}
  .atlas .at-tools{gap:5px}
  .atlas .at-tools button{padding-inline:11px}
  .pr-header .pr-close{padding-inline:8px;white-space:normal;min-width:84px}
+}
+
+/* On small screens surface the current selection before the first experiment. */
+.lab .lab-scope{border-left:2px solid var(--sand);padding:3px 12px;color:#c1ded6;font-size:.85rem;line-height:1.5}
+@media(max-width:700px){
+ .investigation{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .investigation .kpis{display:contents}
+ .investigation .kpi{min-height:90px;padding:10px 12px;border-radius:16px}
+ .investigation .kpi strong{font-size:1.42rem;margin:4px 0}
+ .investigation .kpi .tiny{font-size:.68rem}
+ .investigation .kpi:nth-child(-n+2){order:-1}
+ .investigation .finding{grid-column:1/-1;padding:12px}
+ .investigation .finding-body{margin-block:7px;gap:7px}
+ .overlook .hero{min-height:148px;padding-block:9px 44px}
+ .overlook .origin-bar{margin-bottom:6px}
+ .overlook .filter-summary:not([hidden]){padding:9px 11px}
+ .overlook h1{margin-block:6px}
+ .finding-run{min-height:40px}
 }

@@ -726,8 +726,100 @@ def test_location_sanity_and_archive(page):
     expect(page.locator(".table-wrap")).to_have_attribute("tabindex","0")
 
 
+def test_geo_identity_and_regions(page):
+    data = ("datetime,city,state,country,shape,duration (seconds),latitude,longitude\n"
+            "1/1/2004 10:00,Sakai,,jp,light,10,34.5822,135.4665\n"
+            "1/2/2004 19:00,Sakai,,jp,light,5,35.7057,139.5438\n"
+            "1/3/2004 21:00,Springfield,IL,us,light,60,42.1015,-72.5898\n"
+            "1/4/2004 18:00,Springfield,Illinois,us,light,60,39.8017,-89.6437\n"
+            "1/4/2004 13:00,Testville,,us,light,5,29,-90\n"
+            "1/4/2004 09:00,Testville,,us,light,5,40,-90\n")
+    page.locator("input[type=file]").set_input_files(
+        {"name":"geography.csv","mimeType":"text/csv","buffer":data.encode()})
+    expect(page.locator(".kpi strong").first).to_have_text("6")
+    page.get_by_role("button", name="Archive", exact=True).click()
+    expect(page.locator("tbody tr")).to_have_count(6)
+    expect(page.locator("tbody")).to_contain_text("State or region conflict")
+    expect(page.locator("tbody")).to_contain_text("#4250542")
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    page.get_by_role("button", name="My cities").click()
+    expect(page.locator(".at-sub")).to_contain_text("5 of 6 rows plotted · 2 unverified · 1 omitted")
+    expect(page.locator(".at-entry")).to_have_count(5)
+    page.locator(".at-search").fill("Sakai")
+    expect(page.locator(".at-entry")).to_have_count(2)
+    for area, coord in [("Osaka","135.47°"),("Tokyo","139.54°")]:
+        page.locator(".at-entry").filter(has_text=area).click()
+        expect(page.locator(".at-precision")).to_contain_text(coord)
+
+
+def test_lab_retains_investigation(page):
+    page.locator(".civil-filters select").first.select_option("Canada")
+    page.locator(".civil-filters select").nth(1).select_option("Other hours")
+    page.locator(".civil-filters select").last.select_option("2007–2013")
+    before = page.locator(".kpi strong").all_text_contents()
+    page.locator(".signal-link").click()
+    expect(page.locator("#ratio")).to_have_text("6.87×")
+    expect(page.locator(".lab-scope")).to_contain_text("319")
+    page.locator("#home").click()
+    expect(page.locator("#app")).to_be_visible()
+    expect(page.locator(".kpi strong")).to_have_text(before)
+    expect(page.locator(".civil-filters select").first).to_have_value("Canada")
+    expect(page.locator(".signal-link")).to_be_focused()
+    page.go_forward()
+    expect(page.locator("#ratio")).to_be_visible()
+    page.go_back()
+    expect(page.locator("#app")).to_be_visible()
+    expect(page.locator(".kpi strong")).to_have_text(before)
+
+
+def test_lab_retains_local_archive(page):
+    rows = "datetime,city,state,country,shape,duration (seconds)\n" + "".join(
+        f"1/1/2007 10:00,Field{i},tx,us,disc,5\n" for i in range(44))
+    page.locator("input[type=file]").set_input_files(
+        {"name":"local.csv","mimeType":"text/csv","buffer":rows.encode()})
+    expect(page.locator(".kpi strong").first).to_have_text("44")
+    page.get_by_role("button",name="Archive",exact=True).click()
+    page.get_by_role("button",name="Next →").click()
+    expect(page.locator("tbody tr")).to_have_count(4)
+    page.locator(".signal-link").click()
+    expect(page.locator("#ratio")).to_have_text("6.87×")
+    expect(page.locator(".lab")).not_to_contain_text("Field40")
+    page.locator("#home").click()
+    expect(page.locator("#app")).to_be_visible()
+    expect(page.locator("tbody tr")).to_have_count(4)
+    expect(page.locator("tbody")).to_contain_text("Field40")
+    page.get_by_role("button",name="Forget CSV").click()
+    expect(page.locator(".kpi strong").first).to_have_text("62,566")
+    expect(page.locator("body")).not_to_contain_text("Field40")
+
+
+def test_worker_and_fallback(page):
+    launched = []
+    page.on("worker",lambda worker: launched.append(worker.url))
+    page.get_by_role("button",name="Kaggle sample").click()
+    expect(page.locator(".kpi strong").first).to_have_text("100,000", timeout=18000)
+    assert launched
+    page.add_init_script("window.Worker = undefined")
+    page.reload()
+    page.get_by_role("button",name="Kaggle sample").click()
+    expect(page.locator(".kpi strong").first).to_have_text("100,000", timeout=18000)
+
+
+def test_mobile_metrics_and_standalone_lab(page):
+    for width,height in [(320,740),(360,780),(390,844)]:
+        page.set_viewport_size({"width":width,"height":height})
+        for i in range(2):
+            expect(page.locator(".kpi strong").nth(i)).to_be_in_viewport(ratio=1)
+        assert page.evaluate("document.body.scrollWidth<=innerWidth")
+    page.goto(page.url + "Signal-Lab.html")
+    expect(page.locator("#ratio")).to_have_text("6.87×")
+    page.locator("#home").click()
+    expect(page.locator(".kpi strong").first).to_have_text("62,566")
+
+
 if __name__ == "__main__":
-    for check in (test_atlas_pending_retry_and_live_totals, test_city_identity_navigation_and_focus,
+    for check in (test_geo_identity_and_regions, test_lab_retains_investigation, test_lab_retains_local_archive,
+                  test_worker_and_fallback, test_mobile_metrics_and_standalone_lab, test_atlas_pending_retry_and_live_totals, test_city_identity_navigation_and_focus,
                   test_location_sanity_and_archive, test_atlas_motion_and_fallback, test_atlas_terrain_and_source,
                   test_atlas_coverage_and_cities, test_atlas_local_mobile,
                   test_findings, test_compact_overview, test_public_rollups, test_private_import):

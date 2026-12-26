@@ -2,13 +2,26 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 8.6 · Keep an investigation open
+
+- **Signal Lab** opens in the same tab. Use the return link or browser Back to resume public filters, an open local file and the current Archive page. The Lab uses its own public snapshot. Reloading the page or selecting **Forget CSV** clears the local investigation.
+- **Why the US totals differ**. Overview includes 50,849 US rows. Night Shift uses 50,530 with usable clock times. It excludes 319, including entries marked 24:00. Overview retains those entries on the recorded date outside the evening interval.
+- **CSV loading**. A temporary Web Worker parses and checks the sample or local file, then sends batches of up to 2,000 rows to the dashboard. Progress appears during loading. If workers are unavailable the browser runs the same parser on the main thread. Large files can take longer and temporarily reduce responsiveness.
+- **Small screens**. Reports and Mapped appear above Field Notes at widths up to 700 px.
+
+### Source checks
+
+Run `python3 scripts/check_sources.py --list` for the offline inventory, `python3 tests/test_sources.py` for offline tests or `python3 scripts/check_sources.py` to check all public links using curl. Add `--limit 16` to sample across hosts. No imported data or visitor coordinates enter these requests. The GitHub Actions workflow runs monthly on the default branch when Actions is enabled. It also supports manual dispatch. Inspect the run summary for links needing review.
+
+Only a 404 or 410 confirmed by a second request counts as missing and fails the link check. Timeouts, rate limits and blocked automated requests need manual review. An HTTP success cannot verify document contents or video playback.
+
 ## Phase 8.5 · Location checks and navigation
 
 - **Reports** follows the Kaggle sample through loading, failure, retry and completion. A pending download no longer displays zero reports.
 - **World cities** accepts region names and numeric GeoNames IDs. Try **Sakai** and compare Osaka, Fukui, Ibaraki and Tokyo. Names shared within a country have identifiers in the results. The selected entry shows coordinates. Administrative names are available for 34,202 of the 34,313 entries. The remainder use available codes or country names.
 - **View source** opens above the Atlas. Use **Back to Atlas** or Escape to return to the selected case, search and map. Another Escape closes the Atlas. Keyboard pagination moves focus into the updated list or table.
 - **Local CSV** coverage has two measures. Reports uses the recorded country code. My cities uses a city name and coordinates. A row can qualify for either, both or neither. The Archive shows a **City check** for every valid local row.
-- The coordinate screen excludes invalid values, a zero pair and locations more than 100 km from every GeoNames reference sharing the normalized city name and country code. This distance is a review threshold, chosen to catch large discrepancies. Same-name cities, spelling variants and incomplete reference data can cause mistakes. Names without a reference match keep usable coordinates as unverified. If the index is unavailable the app labels those rows accordingly. None of these checks establishes an incident location.
+- **City matching**. The screen rejects invalid coordinates and the zero pair. When the city and country match GeoNames, the nearest candidate must be within 100 km. Known regions restrict the match. If the closest candidate in that region is over 5 km farther away than the nearest candidate overall, the row gets flagged. A distance gap under 2 km between eligible candidates also requires review. Conflicting and ambiguous rows stay in Archive and off the local map. Missing reference data, unknown names and unrecognized region labels leave otherwise usable coordinates unverified. These thresholds help spot discrepancies and cannot establish an incident location.
 - The web app loads a static public index when checking a file with coordinates. The imported fields stay in memory. The standalone preview embeds the index.
 
 To recreate the index with the matching GeoNames files, run `python scripts/atlas_index.py cities15000.zip admin1CodesASCII.txt assets/atlas/cities.bin`. The source links are in `src/vendor/NOTICE.txt`. Newer snapshots may change the counts.
@@ -20,7 +33,7 @@ Choose **Atlas** next to Overview. Drag the globe, pinch or scroll to zoom, or f
 - **Case places** opens on Tehran. Eight named places in the PURSUE Release 01 selection have shaded relief and nearby place labels. A marker can refer to a town, station or observer. It cannot establish a precise flight path or incident location. **View source** opens the corresponding release entry. The maps show modern terrain and generalized geographic features.
 - **Reports** carries the current source and filters into a country view. Of the 62,566 public reports, 55,410 have a mapped country. The other 7,156 remain in the denominator. **Browse cities** opens the reference index limited to that country. No national totals are allocated to cities. **Filter dashboard** explicitly applies a country selection.
 - **World cities** searches 34,313 reference places and shows neighbouring names by distance. Try Noida, then select **City**. City markers provide context only. The list covers all matches even when the globe limits overlapping markers. **Streets** and the street map link request a public location from OpenStreetMap only after selection. Street maps require internet access.
-- **My cities** appears only for a local file. Add optional decimal latitude and longitude columns to the scrubbed format. Valid latitudes are −90 to 90 and longitudes are −180 to 180. The app groups filtered rows by country code, state and city, computes a median on each axis and rounds the centre to 0.01°. Empty city names and missing or invalid coordinates are excluded from this layer. They remain in the local archive if their timestamps are valid. Coordinates stay in memory on the device. No street requests are available in this layer.
+- **My cities** appears only for a local file. Add optional decimal latitude and longitude columns to the scrubbed format. Valid latitudes are −90 to 90 and longitudes are −180 to 180. The app groups matched rows by GeoNames ID and unverified rows by country code, state and city. It starts another group when a point is over 20 km from every existing group anchor for that identity. The first filtered point anchors each group, so order and filters can affect grouping. Centres use the median on each axis rounded to 0.01°. Empty city names and missing or invalid coordinates are excluded from this layer. They remain in the local archive if their timestamps are valid. Coordinates stay in memory on the device. No street requests are available in this layer.
 
 The Atlas reads its own static assets on demand. Serve the project over HTTP and preserve the assets/atlas directory. The compressed city index uses the browser's DecompressionStream API. The index and terrain are independent of the reporting pipeline. If a terrain image is unavailable, distance rings and place labels still work.
 

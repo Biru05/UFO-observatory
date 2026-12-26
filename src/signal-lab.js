@@ -1,5 +1,6 @@
+function mountSignalLab(host){
 
-const $=id=>document.getElementById(id)
+const $=id=>host.querySelector('#'+id)
 const total=values=>values.reduce((sum,value)=>sum+value,0)
 
 async function loadSnapshot(){
@@ -19,11 +20,11 @@ async function loadSnapshot(){
 }
 
 function start(data){
-const nav=document.querySelector('nav')
+const nav=host.querySelector('nav')
 const sourceNames={nuforc:'NUFORC snapshot',pursue:'PURSUE Release 01 CSV mirror',disclosure:'Disclosure Archives'}
 Object.entries(sourceNames).forEach(([key,name])=>{
  const source=data.sources[key],item=document.createElement('li'),link=document.createElement('a')
- link.href=source.url
+ link.href=source.url;link.target='_blank';link.rel='noopener noreferrer'
  link.textContent=name
  item.append(link,' · '+source.inputRows.toLocaleString()+' source rows · retrieved '+source.retrieved)
  $('source-list').append(item)
@@ -33,10 +34,10 @@ civilian.textContent=data.civilian.usableRows.toLocaleString()+' US reports had 
 $('source-list').append(civilian)
 nav.hidden=false
 $('source-panel').hidden=false
-const tabs=[...document.querySelectorAll('nav button')]
+const tabs=[...host.querySelectorAll('nav button')]
 function openTab(i){
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
+ host.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
 }
 tabs.forEach((b,i)=>b.onclick=()=>openTab(i))
 openTab(0)
@@ -113,6 +114,8 @@ $('reveal').onclick=()=>{
 }
 $('again').onclick=()=>{$('answer').hidden=true;$('guessbox').hidden=false;$('guess').focus()}
 }
+function load(){
+$('load-status').textContent='Loading Signal Lab…'
 loadSnapshot().then(data=>{
  start(data)
  $('load-status').hidden=true
@@ -122,6 +125,11 @@ loadSnapshot().then(data=>{
  const retry=document.createElement('button')
  retry.type='button'
  retry.textContent='Reload Signal Lab'
- retry.onclick=()=>location.reload()
+ retry.onclick=load
  status.append(' ',retry)
 })
+
+}
+load()
+}
+if(document.querySelector('main.lab'))mountSignalLab(document.querySelector('main.lab'));

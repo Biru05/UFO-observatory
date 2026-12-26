@@ -11,6 +11,7 @@
 <p id="load-status" role="status">Loading the Signal Lab snapshot…</p>
 <nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button></nav>
 <section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2>Do reports spike on holidays?</h2>
+<p class="lab-scope">50,530 US reports have usable clock times. The Overview includes another 319 US rows. Signal Lab excludes invalid times including 24:00. Dashboard filters and local files stay separate.</p>
 <p>Compare a date with the same weekday one week before and after. Remove the evening hours. Does the spike survive?</p>
 <div class="flex"><select aria-label="Test date" id="day"><option value="7/4">July 4</option><option value="10/31">October 31</option><option value="6/6">June 6</option><option value="8/8">August 8</option></select><label><input id="evening" type="checkbox"> Exclude 20:00–23:59</label><label><input id="round" type="checkbox"> Exclude times ending in :00</label></div>
 <div class="experiment-grid"><div aria-live="polite"><big id="ratio"></big><strong id="totals"></strong><p id="breakdown"></p></div><div>
