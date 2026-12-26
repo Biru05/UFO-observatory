@@ -2,6 +2,17 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 8.5 · Location checks and navigation
+
+- **Reports** follows the Kaggle sample through loading, failure, retry and completion. A pending download no longer displays zero reports.
+- **World cities** accepts region names and numeric GeoNames IDs. Try **Sakai** and compare Osaka, Fukui, Ibaraki and Tokyo. Names shared within a country have identifiers in the results. The selected entry shows coordinates. Administrative names are available for 34,202 of the 34,313 entries. The remainder use available codes or country names.
+- **View source** opens above the Atlas. Use **Back to Atlas** or Escape to return to the selected case, search and map. Another Escape closes the Atlas. Keyboard pagination moves focus into the updated list or table.
+- **Local CSV** coverage has two measures. Reports uses the recorded country code. My cities uses a city name and coordinates. A row can qualify for either, both or neither. The Archive shows a **City check** for every valid local row.
+- The coordinate screen excludes invalid values, a zero pair and locations more than 100 km from every GeoNames reference sharing the normalized city name and country code. This distance is a review threshold, chosen to catch large discrepancies. Same-name cities, spelling variants and incomplete reference data can cause mistakes. Names without a reference match keep usable coordinates as unverified. If the index is unavailable the app labels those rows accordingly. None of these checks establishes an incident location.
+- The web app loads a static public index when checking a file with coordinates. The imported fields stay in memory. The standalone preview embeds the index.
+
+To recreate the index with the matching GeoNames files, run `python scripts/atlas_index.py cities15000.zip admin1CodesASCII.txt assets/atlas/cities.bin`. The source links are in `src/vendor/NOTICE.txt`. Newer snapshots may change the counts.
+
 ## Phase 8 · Earth Atlas
 
 Choose **Atlas** next to Overview. Drag the globe, pinch or scroll to zoom, or focus the map and use the arrow keys, +, −, Home and Space. **Region** and **City** centre on a place with 50 km and 15 km outer rings. The north-up plot pans and zooms down to a 5 km outer ring. **Globe** returns to orbit. Escape closes the Atlas. Camera flights respect reduced motion.
@@ -15,7 +26,7 @@ The Atlas reads its own static assets on demand. Serve the project over HTTP and
 
 ### Map data
 
-The city index is a gzip-compressed JSON array derived from GeoNames cities15000. Each row contains the place name, country code, first administrative code, latitude and longitude. The source rows were sorted by population and coordinates rounded to four decimal places. The eight WebP images follow the order of release01.places. Each covers a 180 km square centred on its town, with a local equirectangular scale of 111.195 km per degree of latitude and a cosine adjustment for longitude. The images combine Mapzen Terrarium elevation tiles at zoom 9 with Natural Earth 1:10m layers. Geographic labels and surfaces are approximate. See src/vendor/NOTICE.txt and **Map sources & precision** for credits.
+The city index is a gzip-compressed JSON array derived from GeoNames cities15000. Each row contains the place name, country code, first administrative code, latitude, longitude, GeoNames ID and administrative name. The source rows were sorted by population and coordinates rounded to four decimal places. The eight WebP images follow the order of release01.places. Each covers a 180 km square centred on its town, with a local equirectangular scale of 111.195 km per degree of latitude and a cosine adjustment for longitude. The images combine Mapzen Terrarium elevation tiles at zoom 9 with Natural Earth 1:10m layers. Geographic labels and surfaces are approximate. See src/vendor/NOTICE.txt and **Map sources & precision** for credits.
 
 ## Phase 7 · Explore the Overview
 
@@ -37,7 +48,7 @@ The default scene can be collapsed with **Compact view**. **Show scene** restore
 - **Recorded time** splits 20:00–23:59 from all other times. No time-zone conversion is applied. A recorded 24:00 stays on its stated date outside that window. The evening indicator and Archive percentage use all hours under the active geography and date filters. The annual table reconciles the selection with mapped and unmapped counts.
 - **Period** compares two equal seven-year windows or the entire range. The five illustrated shape cards are a fixed full-window reference. Select one to compare its share of all reports across the two windows. Unknown is a source label.
 - **Kaggle sample** loads the separate demonstration CSV on demand. Its evidence and credibility fields do not apply to NUFORC. Source filters are kept separately for the page session. Refreshing starts on NUFORC.
-- **Open CSV** reads a local scrubbed-format file you are authorised to use, up to 40 MiB. UTF-8 headers must include datetime, city, state, country, shape and duration (seconds). Dates use M/D/YYYY HH:MM. Invalid timestamps are skipped and counted. No event deduplication is attempted. Supported country codes are us, ca, gb, au and de. Missing or unrecognised codes remain in totals and are omitted from Earth. Local rows use 1-based file ordinals, not official IDs. City names alone do not produce map markers. The duration median excludes blanks, malformed values and nonpositive seconds. Select **Forget CSV** to discard the file from the app. It is never sent to a server or stored by the app.
+- **Open CSV** reads a local scrubbed-format file you are authorised to use, up to 40 MiB. UTF-8 headers must include datetime, city, state, country, shape and duration (seconds). Dates use M/D/YYYY HH:MM. Invalid timestamps are skipped and counted. No event deduplication is attempted. Supported country codes are us, ca, gb, au, de, br, cn and in. Missing or unrecognised codes remain in totals and are omitted from country markers. Local rows use 1-based file ordinals, not official IDs. City names alone do not produce map markers. The duration median excludes blanks, malformed values and nonpositive seconds. Select **Forget CSV** to discard the file from the app. It is never sent to a server or stored by the app.
 - **Signal Lab**, **PURSUE** and **Greer library** retain their own scopes. Neither document counts nor experiment results add to reporting totals.
 
 ### Reproducing the public statistics

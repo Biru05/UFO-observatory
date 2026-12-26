@@ -9,26 +9,66 @@ const EarthAtlas=(()=>{
   let directory;
   async function loadDirectory(){
     if(!directory)directory=(async()=>{
-      const r=await fetch(asset('cities.bin'));
+      const path=asset('cities.bin');
+      const r=await fetch(path.startsWith('data:')?path:path+'?v=8.5');
       if(!r.ok)throw Error('City directory unavailable');
       const stream=new Response(new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip')));
       const rows=await stream.json();
+      if(!Array.isArray(rows)||!rows.length||rows.some(row=>!Number.isInteger(row[5])))throw Error('Invalid city directory');
       const names=new Map();
-      return rows.map(([name,code,state,lat,lon])=>{
+      const repeats=new Map();
+      const cities=rows.map(([name,code,state,lat,lon,id,admin])=>{
         if(!names.has(code))names.set(code,regionNames?.of(code)||code);
         const country=names.get(code);
-        return {name,country,code,state,lat,lon,key:fold([name,country,state,code].join(' '))};
+        const label=admin||state||'';
+        const title=fold(name);
+        const group=title+'|'+code;
+        repeats.set(group,(repeats.get(group)||0)+1);
+        return {name,country,code,state,lat,lon,id,admin:label,title,group,
+          key:fold([name,country,state,code,label,id].join(' '))};
       });
+      for(const p of cities)p.ambiguous=repeats.get(p.group)>1;
+      return cities;
     })().catch(e=>{directory=null;throw e});
     return directory;
+  }
+  // A geographic sanity check only. No imported fields are sent to a geocoder.
+  async function screenLocations(rows){
+    const candidates=[];
+    for(const r of rows){
+      if(!r.city)r.cityCheck='Missing city';
+      else if(r.lat==null||r.lon==null)r.cityCheck='Missing or invalid coordinates';
+      else if(!r.lat&&!r.lon)r.cityCheck='Zero pair held for review';
+      else candidates.push(r);
+    }
+    if(!candidates.length)return;
+    const library=new Map();
+    try{
+      for(const p of await loadDirectory()){
+        if(!library.has(p.group))library.set(p.group,[]);
+        library.get(p.group).push(p);
+      }
+    }catch{
+      // Keep the private map available even if the optional reference asset fails.
+    }
+    for(const r of candidates){
+      const places=library.get(fold(r.city)+'|'+r.code.toUpperCase());
+      if(places&&!places.some(p=>6371*d3.geoDistance([r.lon,r.lat],[p.lon,p.lat])<=100)){
+        r.cityCheck='Location conflict · over 100 km';
+        continue;
+      }
+      r.cityEligible=true;
+      r.cityCheck=places?'Near named city':library.size?'Unverified city':'Index unavailable';
+      r.checked=!!places;
+    }
   }
   function citiesFromFile(rows){
     const groups=new Map();
     for(const r of rows){
-      if(!r.city||r.lat==null||r.lon==null)continue;
+      if(!r.cityEligible)continue;
       const key=JSON.stringify([r.code,r.state.toLowerCase(),r.city.toLowerCase()]);
-      const city=groups.get(key)||{name:r.city,state:r.state.toUpperCase(),country:r.code.toUpperCase()||'No country',x:[],y:[],count:0};
-      city.x.push(r.lon);city.y.push(r.lat);city.count++;
+      const city=groups.get(key)||{name:r.city,state:r.state.toUpperCase(),country:r.code.toUpperCase()||'No country',x:[],y:[],count:0,checked:0};
+      city.x.push(r.lon);city.y.push(r.lat);city.count++;if(r.checked)city.checked++;
       groups.set(key,city);
     }
     return Array.from(groups.values(),({x,y,...city})=>{
@@ -112,7 +152,7 @@ const EarthAtlas=(()=>{
     list.setAttribute('aria-label','Atlas results');
     const credits=btn('Map sources & precision',showCredits,aside,'at-credits');
     const cases=release01.places.map((p,tile)=>({...p,tile}));
-    const countryRows=report.counts.map(({name,count})=>{
+    const countryPoints=()=>report.counts.map(({name,count})=>{
       const [lon,lat]=ObservatoryEarth.anchors[name];
       return {name,count,lon,lat,code:countryCodes[name]};
     }).sort((a,b)=>b.count-a.count);
@@ -121,9 +161,20 @@ const EarthAtlas=(()=>{
     let page=0,loaded=false,loadError=false,coords='';
     const pageSize=40;
     const camera=createAtlasCamera({canvas,motion,asset,onSelect:select,onUpdate:update});
-    const scope=report.source+' · '+report.scope;
-    const mapped=d3.sum(countryRows,p=>p.count);
+    let countryRows=countryPoints();
+    let scope=report.source+' · '+report.scope;
+    let mapped=d3.sum(countryRows,p=>p.count);
     const mappedLocal=d3.sum(local,p=>p.count);
+    const unchecked=mappedLocal-d3.sum(local,p=>p.checked);
+    const waiting=()=>mode==='reports'&&report.state&&report.state!=='ready';
+    function sync(nextReport){
+      if(dead)return;
+      report=nextReport;
+      scope=report.source+' · '+report.scope;
+      countryRows=countryPoints();
+      mapped=d3.sum(countryRows,p=>p.count);
+      if(mode==='reports')switchTo('reports');
+    }
     function clearStreet(){
       if(!street)return;
       street.remove();street=null;stage.classList.remove('at-online');
@@ -166,7 +217,8 @@ const EarthAtlas=(()=>{
       const warning=range?'':failed?'Base map unavailable · markers still work':ready?'':'Loading Earth…';
       if(missing.textContent!==warning)missing.textContent=warning;
       let text;
-      if(street)text='© OpenStreetMap contributors · Online only. If unavailable, choose City.';
+      if(waiting())text=loadError?'Check the sample file and retry.':'Waiting for the sample file…';
+      else if(street)text='© OpenStreetMap contributors · Online only. If unavailable, choose City.';
       else if(!selected)text='Choose a layer or change your search to see places.';
       else if(range){
         const key=mode==='cases'&&terrain?'Terrain · Natural Earth + Mapzen. ':'Distance diagram · ';
@@ -196,11 +248,18 @@ const EarthAtlas=(()=>{
         points=cases;
       }else if(mode==='reports'){
         title.textContent=scope;
-        meta.textContent=fmt(mapped)+' mapped · '+fmt(report.n-mapped)+' without a country marker';
-        points=countryRows;
+        if(waiting()){
+          loaded=false;loadError=report.state==='failed';
+          meta.textContent=loadError?'Sample unavailable':'Loading sample reports…';
+          points=[];search.disabled=true;
+        }else{
+          meta.textContent=fmt(mapped)+' mapped · '+fmt(report.n-mapped)+' without a country marker';
+          if(report.local)meta.textContent+=' · Based on country codes only';
+          points=countryRows;
+        }
       }else if(mode==='local'){
         title.textContent=scope;
-        meta.textContent=fmt(mappedLocal)+' of '+fmt(report.n)+' rows with a city and usable coordinates';
+        meta.textContent=fmt(mappedLocal)+' of '+fmt(report.n)+' rows plotted · '+fmt(unchecked)+' unverified · '+fmt(report.n-mappedLocal)+' omitted';
         points=local;
       }else{
         title.textContent='GeoNames   /   City index';
@@ -226,15 +285,21 @@ const EarthAtlas=(()=>{
     }
     function find(initial=false){
       const text=fold(search.value),words=text.split(/\s+/);
-      matches=points.filter(p=>{
-        if(mode==='cities'&&nation.value&&nation.value!==p.code)return false;
-        if(!text)return true;
-        const key=p.key||fold([p.name,p.country,p.date,p.state,p.code,p.summary].join(' '));
-        return words.every(w=>key.includes(w));
-      });
-      if(text){
-        const rank=p=>fold(p.name)===text?0:fold(p.name).startsWith(text)?1:2;
-        matches.sort((a,b)=>rank(a)-rank(b));
+      // Stable relevance buckets preserve the original population order inside
+      // each tier. The city strings are normalized once when the index loads.
+      const country=mode==='cities'?nation.value:'';
+      if(!country&&!text)matches=points;
+      else{
+        const exact=[],prefix=[],other=[];
+        for(const p of points){
+          if(country&&country!==p.code)continue;
+          if(!text){other.push(p);continue}
+          const key=p.key||fold([p.name,p.country,p.date,p.state,p.code,p.summary].join(' '));
+          if(!words.every(w=>key.includes(w)))continue;
+          const name=p.title||fold(p.name);
+          (name===text?exact:name.startsWith(text)?prefix:other).push(p);
+        }
+        matches=exact.concat(prefix,other);
       }
       page=0;
       select(matches[0]||null,initial&&mode==='cases');
@@ -251,12 +316,18 @@ const EarthAtlas=(()=>{
     function describe(p){
       if(mode==='cases')return p.country;
       if(mode==='reports')return fmt(p.count);
-      const area=p.state&&/^[A-Z]{2,3}$/.test(p.state)?p.state+' · ':'';
+      if(mode==='cities')return [p.admin,p.country].filter(Boolean).join(' · ');
+      const area=p.state?p.state+' · ':'';
       return area+p.country+(p.count?' · '+fmt(p.count):'');
+    }
+    function turnPage(delta){
+      page+=delta;listRows();list.scrollTop=0;
+      list.querySelector('.at-entry')?.focus({preventScroll:true});
+      counter.textContent+=' · Page '+(page+1)+' of '+Math.ceil(matches.length/pageSize);
     }
     function listRows(){
       list.replaceChildren();
-      counter.textContent=!loaded?'Loading…':fmt(matches.length)+(mode==='reports'?' countries':mode==='local'?' city groups':' places');
+      counter.textContent=loadError?'Unavailable':!loaded?'Loading…':fmt(matches.length)+(mode==='reports'?' countries':mode==='local'?' city groups':' places');
       clear.hidden=!search.value&&(mode!=='cities'||!nation.value);
       if(!matches.length)return;
       const first=page*pageSize;
@@ -265,13 +336,15 @@ const EarthAtlas=(()=>{
         const item=btn('',()=>{select(p);revealMap()},fragment,'at-entry');
         item.setAttribute('aria-pressed',String(p===selected));
         el('i','',undefined,item);
-        el('span','',p.name,item);el('small','',describe(p),item);
+        const label=el('span','',p.name,item);
+        if(p.ambiguous)el('span','at-id','#'+p.id,label);
+        el('small','',describe(p),item);
       }
       if(matches.length>pageSize){
         const pager=el('div','at-pager',undefined,fragment);
-        btn('Previous',()=>{page--;listRows();list.scrollTop=0},pager).disabled=!page;
+        btn('Previous',()=>turnPage(-1),pager).disabled=!page;
         el('span','',(page+1)+' / '+Math.ceil(matches.length/pageSize),pager);
-        btn('Next',()=>{page++;listRows();list.scrollTop=0},pager).disabled=first+pageSize>=matches.length;
+        btn('Next',()=>turnPage(1),pager).disabled=first+pageSize>=matches.length;
       }
       list.append(fragment);
     }
@@ -295,10 +368,16 @@ const EarthAtlas=(()=>{
       for(const b of [region,city,streets])b.disabled=!p;
       prev.disabled=next.disabled=matches.length<2;
       badge.textContent=p?(matches.indexOf(p)+1)+' / '+fmt(matches.length):'Atlas';
+      if(waiting()){
+        el('h3','',loadError?'Could not load reports':'Loading reports…',location);
+        if(loadError)btn('Retry sample',report.retry,tools,'at-primary');
+        else el('p','at-copy','The map will update when the sample is ready.',location);
+        return;
+      }
       el('h3','',p?.name||(!loaded?'Loading…':loadError?'Index unavailable':'No matches'),location);
       if(!p){
         const reason=loadError?'Try reloading World cities or use Case places.':
-          mode==='local'&&!points.length?'A city, latitude and longitude are required. Check your local file or change the dashboard filters.':
+          mode==='local'&&!points.length?'No usable city locations. Open Archive and review the City check column for each row.':
           mode==='reports'&&!points.length?'No mapped countries in this selection. Change the dashboard filters to include known countries.':'Try another name or clear your filters.';
         if(loaded)el('p','at-copy',reason,location);
         return;
@@ -309,17 +388,25 @@ const EarthAtlas=(()=>{
       el('p','at-subtitle',tag,location);
       const text=places?p.summary:mode==='reports'?
         (report.n?(100*p.count/report.n).toFixed(1)+'% of the filtered reports. ':'')+
-        'The source supports country totals here. Nearby city names provide context only.':
-        local?'Approximate centre from the median of usable coordinates, rounded to 0.01°. Rows with missing locations are omitted.':
+        (report.local?'This layer counts country codes. My cities checks each row’s coordinates separately.':'This layer shows country totals. Nearby city names provide context only.'):
+        local?'Median centre rounded to 0.01°. City checks use coordinates independently of country markers. Review omitted rows in Archive.':
         'GeoNames reference point. This layer contains no sighting data.';
       el('p','at-copy',text,location);
+      if(local)el('div','at-precision',fmt(p.checked)+' near named city · '+fmt(p.count-p.checked)+' unverified',location);
+      if(mode==='cities'){
+        const coord=(n,pos,neg)=>Math.abs(n).toFixed(4)+'°'+(n<0?neg:pos);
+        el('div','at-precision',coord(p.lat,'N','S')+'   '+coord(p.lon,'E','W')+' · GeoNames #'+p.id,location);
+      }
       if(places)el('div','at-precision','Town centre · Location approximate',location);
       if(mode==='reports'){
         btn('Browse cities',()=>switchTo('cities',p.code),tools,'at-primary');
         btn('Filter dashboard',()=>{action={filter:p.name};dialog.close()},tools);
       }else{
         btn('Zoom to city',()=>focusLevel(15),tools,'at-primary');
-        if(places)btn('View source',()=>{action={place:p.tile};dialog.close()},tools);
+        if(places)btn('View source',event=>{
+          camera.stop();
+          ReleaseAtlas.open(event.currentTarget,motion,undefined,p.tile);
+        },tools);
         if(!local){
           const link=el('a','','Street map ↗',tools);
           link.href='https://www.openstreetmap.org/#map=12/'+p.lat+'/'+p.lon;
@@ -335,6 +422,7 @@ const EarthAtlas=(()=>{
       el('h3','','Map sources & precision',sheet);
       const para=t=>el('p','',t,sheet);
       para('Reference points can describe a town, an observer or a tracking station. Incident positions may differ from the town centres. Country markers use fixed anchors. Road lines and settlement areas show approximate modern geography.');
+      if(report.local)para('My cities excludes empty city names, missing or invalid coordinates, zero pairs and locations over 100 km from every matching GeoNames city in the recorded country. Names without a match keep their supplied coordinates as unverified. A nearby match cannot establish an incident location. The Reports layer counts supported country codes separately.');
       para('PURSUE centres and nearby offsets use GeoNames. The world index uses GeoNames cities15000, sorted by population and rounded to four decimals. The globe thins crowded markers. The full index is searchable. North-up plots use approximate distances, with rings measured from the selected centre.');
       para('Globe relief © NOAA ETOPO1. Natural Earth land, lakes, rivers, urban areas, boundaries and roads. Terrain shading derived from Mapzen Terrain Tiles. US 3DEP and global GMTED2010 and SRTM courtesy of the US Geological Survey. Europe terrain produced using Copernicus data and information funded by the European Union, EU-DEM layers. UK terrain © Environment Agency copyright and/or database right 2015. All rights reserved. Canada terrain data contains information licensed under the Open Government Licence – Canada.');
       para('Street maps © OpenStreetMap contributors. Choosing Streets loads the public area from OpenStreetMap. Street requests are disabled for local files.');
@@ -352,6 +440,7 @@ const EarthAtlas=(()=>{
     };
     document.body.classList.add('atlas-open');dialog.showModal();
     switchTo('cases');close.focus({preventScroll:true});
+    return {sync};
   }
-  return {open};
+  return {open,screenLocations};
 })();

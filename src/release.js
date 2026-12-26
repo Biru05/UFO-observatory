@@ -37,7 +37,7 @@ const ReleaseAtlas=(()=>{
     const title=node('div','','',header);
     node('div','eyebrow','PURSUE   /   RELEASE 01    ·    8 MAY 2026',title);
     node('h2','','Places in the files',title);
-    const close=button(header,'Close ×',()=>dlg.close(),'pr-close');
+    const close=button(header,trigger.closest('.atlas')?'← Back to Atlas':'Close ×',()=>dlg.close(),'pr-close');
     const nav=node('div','pr-tabs','',dlg);
     const caseBtn=button(nav,'8 places',()=>tab(false));
     const fileBtn=button(nav,'162 files',()=>tab(true));

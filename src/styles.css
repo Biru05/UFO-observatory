@@ -1191,3 +1191,29 @@ body:has(.overlook){overflow-x:clip}
 @media(min-width:1360px){
  .at-tools a{width:auto;margin:0 0 0 auto}
 }
+
+/* Phase 8.5 — city identity, keyboard navigation and touch sizing */
+.at-id{display:block;margin-top:2px;letter-spacing:.05em;font-size:.73rem;color:#b2cecc;font-variant-numeric:tabular-nums}
+.at-precision{line-height:1.55;font-variant-numeric:tabular-nums}
+.atlas[data-layer=cities] .at-entry small{max-width:56%;line-height:1.35}
+.atlas .at-results button{min-height:32px;min-width:48px}
+.table-wrap:focus-visible,.atlas .at-entry:focus-visible{outline:2px solid var(--sand);outline-offset:-3px}
+.atlas .at-pager button{min-width:72px}
+@media(max-width:850px),(pointer:coarse){
+ .atlas .at-results button,.atlas .at-credits,.atlas .at-entry,.atlas .at-pager button,
+ .atlas .at-tools button,.atlas .at-exit,.atlas .at-levels button,.atlas .at-tabs button,
+ .atlas .at-sequence button,.atlas .at-floating button,.at-sheet .at-exit,
+ .archive-navigation button,.pr-close{min-height:44px}
+ .atlas .at-floating button,.atlas .at-sequence button{width:44px;height:44px}
+ .at-tools a,.at-sheet a{display:inline-flex;align-items:center;min-height:44px}
+ .atlas .at-results{min-height:44px}
+ .atlas .at-head{padding-inline:8px}
+ .at-entry span{min-width:0}
+}
+@media(max-width:365px){
+ .atlas .at-tabs button{padding-inline:2px;font-size:.69rem}
+ .atlas .at-tabs{gap:0}
+ .atlas .at-tools{gap:5px}
+ .atlas .at-tools button{padding-inline:11px}
+ .pr-header .pr-close{padding-inline:8px;white-space:normal;min-width:84px}
+}

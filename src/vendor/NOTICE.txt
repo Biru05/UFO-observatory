@@ -42,10 +42,12 @@ Release index metadata via https://github.com/DenisSergeevitch/UFO-USA/blob/main
 Earth Atlas · geographic context
 assets/atlas/cities.bin
 GeoNames cities15000, https://download.geonames.org/export/dump/cities15000.zip
+First-order administrative names, https://download.geonames.org/export/dump/admin1CodesASCII.txt
 © GeoNames, https://www.geonames.org/ under CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/
-Accessed 26 December 2026. Selected names, country and first administrative
-codes and coordinates, rounded to four decimal places, sorted by population.
+Accessed 26 December 2026. Joined administrative names by country and region
+code. Retained city names, GeoNames identifiers, codes and coordinates rounded
+to four decimal places. Sorted by population.
 
 assets/atlas/0.webp through 7.webp
 Made with Natural Earth. Free vector and raster map data at naturalearthdata.com.

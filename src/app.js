@@ -76,20 +76,32 @@ const atlasLaunch=btn('Atlas',openAtlas,nav,'atlas-launch');
 atlasLaunch.setAttribute('aria-haspopup','dialog');
 icon(atlasLaunch,'Map');
 nav.children[0].after(atlasLaunch);
-function openAtlas(){
- const report=S.source==='sample'?{
+function sampleScope(){
+ return {
+   state:S.sampleState||'loading',retry:boot,
    source:'Kaggle sample',scope:[S.from+'–'+S.to,S.country==='All'?'All countries':S.country,S.shape==='All'?'All shapes':S.shape,S.evidence==='All'?'All flags':'Evidence '+S.evidence].join(' · '),
    counts:(S.cache.locations||[]).map(r=>({name:r.Location,count:r.Reports})),
    n:S.cache.totals?.Reports||0,filter:selectCountry
- }:civil.atlasScope();
+ };
+}
+function sampleState(state){
+ S.sampleState=state;
+ if(S.atlas&&S.source==='sample'){
+   S.atlas.sync(sampleScope());
+   scene.setVisible(false);
+   S.globes.forEach(g=>g.suspend?.(true));
+ }
+}
+function openAtlas(){
+ const report=S.source==='sample'?sampleScope():civil.atlasScope();
  scene.setVisible(false);
  S.globes.forEach(g=>g.suspend?.(true));
  const resume=()=>{
    scene.setVisible(!folded&&S.page==='Overview');
    S.globes.forEach(g=>g.suspend?.(false));
  };
- EarthAtlas.open({trigger:atlasLaunch,motion:S.motion,report,el,btn,done(action){
-   if(action?.place!=null){ReleaseAtlas.open(atlasLaunch,S.motion,resume,action.place);return}
+ S.atlas=EarthAtlas.open({trigger:atlasLaunch,motion:S.motion,report,el,btn,done(action){
+   S.atlas=null;
    resume();
    if(action?.filter){
      if(S.page==='Classifications')S.page='Overview';
@@ -276,14 +288,14 @@ async function query(fields,shape,includeEvidence=true){
  return localQuery(await readWorkbookRows(),{fields,filters});
 }
 function timelineField(){return field('date',S.from===S.to?'MONTH':'YEAR','Period')}
-async function refresh(){if(!S.ds)return;let v=++S.version;status.textContent='Reading the archive…';view.classList.add('loading');try{
+async function refresh(){if(!S.ds)return;sampleState('loading');let v=++S.version;status.textContent='Reading the archive…';view.classList.add('loading');try{
 let [totals,byShape,years,locations,scores]=await Promise.all([
 query([count(),field('duration_seconds','SUM','Duration'),field('credibility_score','SUM','Score')]),
 query([field('shape',null,'Shape'),count()]),query([timelineField(),count()]),query([field('location',null,'Location'),count()]),
 query([{fieldCaption:'credibility_score',fieldAlias:'Band'},count()])]);
 if(v!==S.version)return;
-let evid=await query([field('evidence',null,'Evidence'),count()],S.shape,false);if(v!==S.version)return;S.cache={totals:totals[0]||{},byShape,years,locations,scores,evid};stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;status.textContent='';draw();
-}catch(e){if(v===S.version){status.textContent='Unable to query the archive: '+(e.message||e);view.textContent='';btn('Retry',refresh,view)}}finally{if(v===S.version)view.classList.remove('loading')}}
+let evid=await query([field('evidence',null,'Evidence'),count()],S.shape,false);if(v!==S.version)return;S.cache={totals:totals[0]||{},byShape,years,locations,scores,evid};stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;status.textContent='';draw();sampleState('ready');
+}catch(e){if(v===S.version){sampleState('failed');status.textContent='Unable to query the archive: '+(e.message||e);view.textContent='';btn('Retry',refresh,view)}}finally{if(v===S.version)view.classList.remove('loading')}}
 function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}
@@ -466,7 +478,7 @@ async function drawArchive(){
  p.classList.add('archive-records');
  const msg=el('p','status','Loading sighting records…',p);msg.setAttribute('role','status');
  const navigation=el('div','archive-navigation',undefined,p);
- const host=el('div','table-wrap',undefined,p);host.setAttribute('aria-label','Sighting records');
+ const host=el('div','table-wrap',undefined,p);host.setAttribute('aria-label','Sighting records');host.tabIndex=0;host.setAttribute('role','region');
  const mapPanel=panel('Archive around the world','DRAG TO ROTATE · SELECT A COUNTRY',layout);
  const current=()=>host.isConnected&&S.archiveVersion===key&&S.page==='Archive';
  if(!S.ds){msg.textContent='The sightings dataset is still loading.';btn('Retry records',()=>{if(S.ds)draw();else boot()},p);return}
@@ -488,9 +500,9 @@ async function drawArchive(){
    S.archivePosition={scopeKey,page};
    const begin=page*pageSize,end=Math.min(begin+pageSize,rows.length);
    msg.textContent=rows.length?'Showing '+fmt(begin+1)+'–'+fmt(end)+' of '+fmt(rows.length)+' matching records.':'No records match these filters. Try Reset filters.';
-   let previous=btn('← Previous',()=>{page--;renderRecords()},navigation,'archive-page');previous.disabled=page===0;
+   let previous=btn('← Previous',()=>{page--;renderRecords();host.focus()},navigation,'archive-page');previous.disabled=page===0;
    el('span','tiny','PAGE '+fmt(page+1)+' / '+fmt(pages),navigation);
-   let next=btn('Next →',()=>{page++;renderRecords()},navigation,'archive-page');next.disabled=end>=rows.length;
+   let next=btn('Next →',()=>{page++;renderRecords();host.focus()},navigation,'archive-page');next.disabled=end>=rows.length;
    if(!rows.length){el('p','empty','No matching sightings.',host);return}
    const table=el('table','',undefined,host);table.setAttribute('aria-label','Sighting archive');
    const head=el('thead','',undefined,table),tr=el('tr','',undefined,head);
@@ -519,6 +531,6 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
   draw();
  }
 });
-async function boot(){try{await readWorkbookRows();if(S.source!=='sample')return;S.ds={name:'UFO Sightings CSV'};await refresh()}catch(e){if(S.source!=='sample')return;status.textContent='Cannot load the dataset: '+(e.message||e);btn('Retry loading',boot,view)}}
+async function boot(){sampleState('loading');try{await readWorkbookRows();if(S.source!=='sample')return;S.ds={name:'UFO Sightings CSV'};await refresh()}catch(e){if(S.source!=='sample')return;sampleState('failed');status.textContent='Cannot load the dataset: '+(e.message||e);btn('Retry loading',boot,view)}}
 draw();
 })();

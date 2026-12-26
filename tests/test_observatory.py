@@ -545,6 +545,9 @@ def test_atlas_terrain_and_source(page):
     button("View source").click()
     expect(page.locator(".pr-detail h3")).to_have_text("Nancy")
     page.keyboard.press("Escape")
+    expect(modal.get_by_role("button", name="View source")).to_be_focused()
+    expect(modal.locator(".at-location h3")).to_have_text("Nancy")
+    page.keyboard.press("Escape")
     expect(page.locator(".atlas-launch")).to_be_focused()
 
 
@@ -650,8 +653,82 @@ def test_atlas_motion_and_fallback(page):
     expect(page.locator(".kpi strong").first).to_have_text("62,566")
 
 
+
+def test_atlas_pending_retry_and_live_totals(page):
+    pending = []
+    page.route("**/data/ufo_sightings_1900_2024.csv", lambda route: pending.append(route))
+    with page.expect_request("**/data/ufo_sightings_1900_2024.csv"):
+        page.get_by_role("button", name="Kaggle sample").click()
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    atlas = page.locator(".atlas")
+    atlas.get_by_role("button", name="Reports", exact=True).click()
+    expect(atlas.locator(".at-location")).to_contain_text("Loading reports")
+    expect(atlas.locator(".at-search")).to_be_disabled()
+    pending.pop().abort()
+    with page.expect_request("**/data/ufo_sightings_1900_2024.csv"):
+        atlas.get_by_role("button", name="Retry sample").click()
+    pending.pop().continue_()
+    expect(atlas.locator(".at-sub")).to_contain_text("100,000 mapped", timeout=20000)
+    expect(atlas.locator(".at-entry")).to_have_count(8)
+    expect(atlas.locator(".at-search")).to_be_enabled()
+
+
+def test_city_identity_navigation_and_focus(page):
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    atlas = page.locator(".atlas")
+    button = lambda name: atlas.get_by_role("button", name=name, exact=True)
+    button("World cities").click()
+    expect(atlas.locator(".at-results")).to_contain_text("34,313")
+    atlas.locator(".at-pager button").last.click()
+    expect(atlas.locator(".at-entry").first).to_be_focused()
+    search = atlas.locator(".at-search")
+    search.fill("Sakai")
+    ids = atlas.locator(".at-id").all_text_contents()[:4]
+    assert len(set(ids)) == 4
+    search.fill("Sakai Fukui")
+    expect(atlas.locator(".at-subtitle")).to_contain_text("Fukui")
+    expect(atlas.locator(".at-precision")).to_contain_text("#11611626")
+    button("Case places").click()
+    search.fill("Detroit")
+    button("City").click()
+    button("Zoom in").click()
+    expect(atlas.locator(".at-readout")).to_contain_text("10.7 km")
+    button("View source").click()
+    expect(page.locator(".pr-detail h3")).to_have_text("Detroit")
+    page.get_by_role("button", name="Back to Atlas", exact=False).click()
+    expect(search).to_have_value("Detroit")
+    expect(atlas.locator(".at-readout")).to_contain_text("10.7 km")
+    expect(button("View source")).to_be_focused()
+
+
+def test_location_sanity_and_archive(page):
+    rows = ("datetime,city,state,country,shape,duration (seconds),latitude,longitude\n"
+            "1/1/2004 10:00,Noida,UP,in,light,10,28.58,77.32\n"
+            "1/1/2004 21:00,Seattle,WA,us,triangle,70,0,0\n"
+            "1/1/2004 14:00,Seattle,WA,us,light,25,48.86,2.35\n"
+            "1/1/2004 15:00,Testville,,fr,light,10,0,11\n")
+    page.locator('input[type=file]').set_input_files(
+        {"name":"coords.csv","mimeType":"text/csv","buffer":rows.encode()})
+    expect(page.locator(".kpi strong").first).to_have_text("4")
+    page.get_by_role("button",name="Atlas",exact=True).click()
+    atlas = page.locator(".atlas")
+    atlas.get_by_role("button", name="Reports", exact=True).click()
+    expect(atlas.locator(".at-sub")).to_contain_text("3 mapped · 1")
+    atlas.get_by_role("button", name="My cities").click()
+    expect(atlas.locator(".at-sub")).to_contain_text("2 of 4 rows plotted · 1 unverified · 2 omitted")
+    expect(atlas.locator(".at-list")).not_to_contain_text("Seattle")
+    expect(atlas.locator(".at-list")).to_contain_text("Noida")
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Archive",exact=True).click()
+    expect(page.locator("tbody tr")).to_have_count(4)
+    expect(page.locator("tbody")).to_contain_text("Zero pair")
+    expect(page.locator("tbody")).to_contain_text("Location conflict")
+    expect(page.locator(".table-wrap")).to_have_attribute("tabindex","0")
+
+
 if __name__ == "__main__":
-    for check in (test_atlas_motion_and_fallback, test_atlas_terrain_and_source,
+    for check in (test_atlas_pending_retry_and_live_totals, test_city_identity_navigation_and_focus,
+                  test_location_sanity_and_archive, test_atlas_motion_and_fallback, test_atlas_terrain_and_source,
                   test_atlas_coverage_and_cities, test_atlas_local_mobile,
                   test_findings, test_compact_overview, test_public_rollups, test_private_import):
         with dashboard(sample=False) as page:
