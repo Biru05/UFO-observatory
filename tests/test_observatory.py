@@ -515,12 +515,150 @@ def test_private_import(page):
     expect(page.get_by_text("Alpha",exact=False)).to_have_count(0)
 
 
+
+def test_atlas_terrain_and_source(page):
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    modal = page.get_by_role("dialog", name="Earth Atlas")
+    button = lambda name: modal.get_by_role("button", name=name, exact=True)
+    expect(modal.locator(".at-entry")).to_have_count(8)
+    expect(modal.locator(".at-location h3")).to_have_text("Tehran")
+    canvas = modal.locator("canvas")
+    canvas.press("ArrowRight")
+    expect(modal.locator(".at-readout")).not_to_contain_text("19.0°E")
+    button("Rotate globe").click()
+    button("Pause rotation").click()
+    button("Region").click()
+    expect(modal.locator(".at-key")).to_contain_text("Terrain")
+    button("City").click()
+    expect(modal.locator(".at-readout")).to_contain_text("15 km")
+    button("Zoom in").click()
+    expect(modal.locator(".at-readout")).to_contain_text("10.7 km")
+    button("Previous place").click()
+    expect(modal.locator(".at-location h3")).to_have_text("Nancy")
+    expect(modal.locator("iframe")).to_have_count(0)
+    page.route("https://www.openstreetmap.org/**", lambda route: route.fulfill(status=200, body="map"))
+    button("Streets").click()
+    assert "bbox=6." in modal.locator("iframe").get_attribute("src")
+    expect(modal.locator(".at-key")).to_contain_text("OpenStreetMap")
+    button("Globe").click()
+    expect(modal.locator("iframe")).to_have_count(0)
+    button("View source").click()
+    expect(page.locator(".pr-detail h3")).to_have_text("Nancy")
+    page.keyboard.press("Escape")
+    expect(page.locator(".atlas-launch")).to_be_focused()
+
+
+def test_atlas_coverage_and_cities(page):
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    modal = page.locator(".atlas")
+    button = lambda name: modal.get_by_role("button", name=name, exact=True)
+    button("Reports").click()
+    expect(modal.locator(".at-sub")).to_contain_text("55,410 mapped · 7,156")
+    expect(modal.locator(".at-entry")).to_have_count(5)
+    expect(button("City")).to_have_count(0)
+    modal.locator(".at-entry").filter(has_text="Canada").click()
+    button("Browse cities").click()
+    expect(modal.locator("select")).to_have_value("CA")
+    search = modal.get_by_label("Search atlas")
+    search.fill("montreal")
+    expect(modal.locator(".at-location h3")).to_have_text("Montréal")
+    expect(modal.locator(".at-copy")).to_contain_text("no sighting data")
+    button("Clear").click()
+    expect(modal.locator(".at-results")).to_contain_text("34,313")
+    search.fill("noida")
+    expect(modal.locator(".at-location h3")).to_have_text("Noida")
+    button("City").click()
+    expect(modal.locator(".at-key")).to_contain_text("Distance diagram")
+    search.fill("xyz_nonexistent")
+    expect(modal.locator(".at-location h3")).to_have_text("No matches")
+    expect(button("City")).to_be_disabled()
+    button("Reports").click()
+    modal.locator(".at-entry").filter(has_text="Canada").click()
+    button("Filter dashboard").click()
+    expect(page.locator(".civil-filters select").first).to_have_value("Canada")
+
+
+def test_atlas_local_mobile(page):
+    rows = ("datetime,city,state,country,shape,duration (seconds),latitude,longitude \n"
+            "1/1/2004 22:12,Alpha,tx,us,light,4,31,-97\n"
+            "1/2/2004 20:30,ALPHA,TX,US,light,5,31.04,-97.04\n"
+            "1/3/2004 18:00,Beta,ca,us,light,6,91,-122\n"
+            "1/4/2004 18:00,Gamma,bc,ca,light,7,,\n")
+    page.locator('input[type=file]').set_input_files(
+        {"name": "local.csv", "mimeType": "text/csv", "buffer": rows.encode()})
+    expect(page.locator(".kpi strong").first).to_have_text("4")
+    page.set_viewport_size({"width": 320, "height": 740})
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    modal = page.locator(".atlas")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url) if req.url.startswith("https:") else None)
+    modal.get_by_role("button", name="My cities").click()
+    expect(modal.locator(".at-sub")).to_contain_text("2 of 4")
+    expect(modal.locator(".at-entry")).to_have_count(1)
+    expect(modal.locator(".at-readout")).to_contain_text("31.0°N")
+    modal.get_by_role("button", name="Zoom to city").click()
+    expect(modal.locator(".at-key")).to_contain_text("nearby city groups")
+    expect(modal.locator("iframe,.at-tools a")).to_have_count(0)
+    expect(modal.get_by_role("button", name="Streets")).to_have_count(0)
+    assert modal.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert not requests
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Forget CSV").click()
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    expect(modal.get_by_role("button", name="My cities")).to_have_count(0)
+
+
+def test_atlas_sample(page):
+    page.locator(".filters select").first.select_option("India")
+    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    modal = page.locator(".atlas")
+    modal.get_by_role("button", name="Reports", exact=True).click()
+    expect(modal.locator(".at-location h3")).to_have_text("India")
+    expect(modal.locator(".at-sub")).to_contain_text("12,543 mapped · 0")
+    expect(modal.locator(".at-entry")).to_have_count(1)
+    page.keyboard.press("Escape")
+    expect(page.locator(".filters select").first).to_have_value("India")
+
+
+
+def test_atlas_motion_and_fallback(page):
+    page.route("**/assets/atlas/*", lambda route: route.abort())
+    page.get_by_role("button", name="Motion: Off").click()
+    page.get_by_role("button", name="Atlas", exact=True).click()
+    modal = page.locator(".atlas")
+    button = lambda name: modal.get_by_role("button", name=name, exact=True)
+    canvas = modal.locator(".at-canvas")
+    expect(modal.locator(".at-readout")).to_contain_text("19.0°E")
+    box = canvas.bounding_box()
+    x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 80, y, steps=4)
+    page.mouse.up()
+    expect(modal.locator(".at-readout")).not_to_contain_text("19.0°E")
+    page.mouse.wheel(0, -200)
+    expect(modal.locator(".at-readout")).to_contain_text("1.5×")
+    button("City").click()
+    expect(modal.locator(".at-readout")).to_contain_text("15 km")
+    expect(modal.locator(".at-key")).to_contain_text("Distance diagram")
+    button("World cities").click()
+    expect(modal.locator(".at-location h3")).to_have_text("Index unavailable")
+    button("Reports").click()
+    expect(modal.locator(".at-entry")).to_have_count(5)
+    page.keyboard.press("Escape")
+    expect(page.locator(".kpi strong").first).to_have_text("62,566")
+
+
 if __name__ == "__main__":
-    for check in (test_findings, test_compact_overview, test_public_rollups, test_private_import):
+    for check in (test_atlas_motion_and_fallback, test_atlas_terrain_and_source,
+                  test_atlas_coverage_and_cities, test_atlas_local_mobile,
+                  test_findings, test_compact_overview, test_public_rollups, test_private_import):
         with dashboard(sample=False) as page:
             check(page)
         print(f"PASS {check.__name__}")
     for check in (
+        test_atlas_sample,
         test_source_context,
         test_csv_validation,
         test_reading_room,

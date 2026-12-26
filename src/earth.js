@@ -641,8 +641,9 @@ const ObservatoryEarth = (() => {
       resync();
       observer.observe(stage);
     }
+    let suspended=false;
     function schedule(){
-      if(!raf&&!dead&&(visible||expanded)&&!document.hidden)raf=requestAnimationFrame(frame);
+      if(!suspended&&!raf&&!dead&&(visible||expanded)&&!document.hidden)raf=requestAnimationFrame(frame);
     }
     function invalidate(){dirty=true;schedule()}
     function frame(now){
@@ -699,6 +700,7 @@ const ObservatoryEarth = (() => {
     });
     return {
       host,
+      suspend(value){suspended=value;resync()},
       setMotion(value){
         enabled=value;running=value;destination=null;inertia=0;
         if(!value&&playing){playing=false;updatePlayback()}
@@ -713,5 +715,5 @@ const ObservatoryEarth = (() => {
       }
     };
   }
-  return {create,surface,maps};
+  return {create,surface,maps,project,names,anchors};
 })();

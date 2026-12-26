@@ -2,6 +2,21 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 8 · Earth Atlas
+
+Choose **Atlas** next to Overview. Drag the globe, pinch or scroll to zoom, or focus the map and use the arrow keys, +, −, Home and Space. **Region** and **City** centre on a place with 50 km and 15 km outer rings. The north-up plot pans and zooms down to a 5 km outer ring. **Globe** returns to orbit. Escape closes the Atlas. Camera flights respect reduced motion.
+
+- **Case places** opens on Tehran. Eight named places in the PURSUE Release 01 selection have shaded relief and nearby place labels. A marker can refer to a town, station or observer. It cannot establish a precise flight path or incident location. **View source** opens the corresponding release entry. The maps show modern terrain and generalized geographic features.
+- **Reports** carries the current source and filters into a country view. Of the 62,566 public reports, 55,410 have a mapped country. The other 7,156 remain in the denominator. **Browse cities** opens the reference index limited to that country. No national totals are allocated to cities. **Filter dashboard** explicitly applies a country selection.
+- **World cities** searches 34,313 reference places and shows neighbouring names by distance. Try Noida, then select **City**. City markers provide context only. The list covers all matches even when the globe limits overlapping markers. **Streets** and the street map link request a public location from OpenStreetMap only after selection. Street maps require internet access.
+- **My cities** appears only for a local file. Add optional decimal latitude and longitude columns to the scrubbed format. Valid latitudes are −90 to 90 and longitudes are −180 to 180. The app groups filtered rows by country code, state and city, computes a median on each axis and rounds the centre to 0.01°. Empty city names and missing or invalid coordinates are excluded from this layer. They remain in the local archive if their timestamps are valid. Coordinates stay in memory on the device. No street requests are available in this layer.
+
+The Atlas reads its own static assets on demand. Serve the project over HTTP and preserve the assets/atlas directory. The compressed city index uses the browser's DecompressionStream API. The index and terrain are independent of the reporting pipeline. If a terrain image is unavailable, distance rings and place labels still work.
+
+### Map data
+
+The city index is a gzip-compressed JSON array derived from GeoNames cities15000. Each row contains the place name, country code, first administrative code, latitude and longitude. The source rows were sorted by population and coordinates rounded to four decimal places. The eight WebP images follow the order of release01.places. Each covers a 180 km square centred on its town, with a local equirectangular scale of 111.195 km per degree of latitude and a cosine adjustment for longitude. The images combine Mapzen Terrarium elevation tiles at zoom 9 with Natural Earth 1:10m layers. Geographic labels and surfaces are approximate. See src/vendor/NOTICE.txt and **Map sources & precision** for credits.
+
 ## Phase 7 · Explore the Overview
 
 The default scene can be collapsed with **Compact view**. **Show scene** restores the illustration without changing the selected source or filters. At narrow widths, the public Overview shows a summary of its filters. Expand **Filters** to edit them.
@@ -22,7 +37,7 @@ The default scene can be collapsed with **Compact view**. **Show scene** restore
 - **Recorded time** splits 20:00–23:59 from all other times. No time-zone conversion is applied. A recorded 24:00 stays on its stated date outside that window. The evening indicator and Archive percentage use all hours under the active geography and date filters. The annual table reconciles the selection with mapped and unmapped counts.
 - **Period** compares two equal seven-year windows or the entire range. The five illustrated shape cards are a fixed full-window reference. Select one to compare its share of all reports across the two windows. Unknown is a source label.
 - **Kaggle sample** loads the separate demonstration CSV on demand. Its evidence and credibility fields do not apply to NUFORC. Source filters are kept separately for the page session. Refreshing starts on NUFORC.
-- **Open CSV** reads a local scrubbed-format file you are authorised to use, up to 40 MiB. UTF-8 headers must include datetime, city, state, country, shape and duration (seconds). Dates use M/D/YYYY HH:MM. Invalid timestamps are skipped and counted. No event deduplication is attempted. Supported country codes are us, ca, gb, au and de. Missing or unrecognised codes remain in totals and are omitted from Earth. Local rows use 1-based file ordinals, not official IDs. City names are labels only. The duration median excludes blanks, malformed values and nonpositive seconds. Select **Forget CSV** to discard the file from the app. It is never sent to a server or stored by the app.
+- **Open CSV** reads a local scrubbed-format file you are authorised to use, up to 40 MiB. UTF-8 headers must include datetime, city, state, country, shape and duration (seconds). Dates use M/D/YYYY HH:MM. Invalid timestamps are skipped and counted. No event deduplication is attempted. Supported country codes are us, ca, gb, au and de. Missing or unrecognised codes remain in totals and are omitted from Earth. Local rows use 1-based file ordinals, not official IDs. City names alone do not produce map markers. The duration median excludes blanks, malformed values and nonpositive seconds. Select **Forget CSV** to discard the file from the app. It is never sent to a server or stored by the app.
 - **Signal Lab**, **PURSUE** and **Greer library** retain their own scopes. Neither document counts nor experiment results add to reporting totals.
 
 ### Reproducing the public statistics

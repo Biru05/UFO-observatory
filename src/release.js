@@ -30,7 +30,7 @@ const ReleaseAtlas=(()=>{
     return s;
   }
 
-  function open(trigger,motion,onClose){
+  function open(trigger,motion,onClose,startIndex=0){
     const dlg=node('dialog','pursue','',document.body);
     dlg.setAttribute('aria-label','PURSUE Release 01');
     const header=node('header','pr-header','',dlg);
@@ -50,7 +50,7 @@ const ReleaseAtlas=(()=>{
     const ctx=canvas.getContext('2d');
     const ball=document.createElement('canvas');
     const paint=ObservatoryEarth.surface(ball);
-    let map=null,index=0,level=0,frame=0,rotation=null,closed=false;
+    let map=null,index=startIndex,level=0,frame=0,rotation=null,closed=false;
     const viewbar=node('div','pr-zoom','',panel);
     const zooms=['Globe','50 km','15 km','Streets'].map((l,i)=>button(viewbar,l,()=>{level=i;show()}));
     zooms[3].title='Load OpenStreetMap online';

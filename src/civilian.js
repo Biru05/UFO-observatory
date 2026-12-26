@@ -29,7 +29,14 @@ const CivilianExplorer = (()=>{
       const raw=get('duration (seconds)');
       const duration=/^(?:\d+\.?\d*|\.\d+)$/.test(raw)&&Number.isFinite(+raw)&&+raw>0?+raw:null;
       const shape=get('shape').toLowerCase();
-      rows.push({id:i+1,year:y,date,time:match[4].padStart(2,'0')+':'+match[5],
+      // These optional fields are only for grouping locations on this device.
+      const coord=(key,limit)=>{
+        const raw=get(key);
+        if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)||Math.abs(+raw)>limit)return null;
+        return +raw;
+      };
+      const lat=coord('latitude',90),lon=coord('longitude',180);
+      rows.push({lat,lon,id:i+1,year:y,date,time:match[4].padStart(2,'0')+':'+match[5],
         location:codeNames.get(code)||unplaced,code,city:get('city'),state:get('state'),
         shape:shape?shape[0].toUpperCase()+shape.slice(1):unplaced,duration,
         count:1,late:+(h>=20&&h<24)});
@@ -140,7 +147,7 @@ const CivilianExplorer = (()=>{
         if(active.local){
           note(fmt(active.rows.length)+' valid rows from the selected file. '+fmt(active.invalid)+' excluded for invalid dates or times. Each row is counted independently.');
           note(fmt(active.otherCodes)+' unsupported country codes grouped with blanks. '+fmt(active.midnight)+' entries marked 24:00 stay on their recorded date and count outside the evening window.');
-          note('Median duration uses only positive numeric seconds. Row numbers follow the original file, starting at 1. City and state are recorded labels, not exact positions.');
+          note('Median duration uses only positive numeric seconds. Row numbers follow the original file, starting at 1. City and state are recorded labels. Optional latitude and longitude columns enable grouped city views in Atlas. Coordinates stay on this device.');
         }else{
           note('The National UFO Reporting Center collects civilian reports. A report does not establish the identity of an object. Reporting patterns can reflect population, awareness and access.');
           note('These statistical summaries cover 62,566 reports dated 2000–2013 from the same 80,332-row historical snapshot used by Signal Lab. This window excludes earlier sparse years and partial 2014. Signal Lab’s holiday comparison uses only the US subset.');
@@ -360,7 +367,15 @@ const CivilianExplorer = (()=>{
         b.style.setProperty('--share',100*n/d.n+'%');
       }
     }
-    return {sync,render};
+    function atlasScope(){
+      const {country,shape,band,from,to}=active;
+      const data=calculate(active);
+      return {...data,local:active.local,source:active.local?'Local CSV':'NUFORC',
+        scope:[from===to?from:from+'–'+to,country==='All'?'All countries':country,band,active.local&&shape!=='All'?shape:null].filter(Boolean).join(' · '),
+        filter(name){active.country=name;active.page=0;build();draw()}
+      };
+    }
+    return {sync,render,atlasScope};
   }
   return {create};
 })();

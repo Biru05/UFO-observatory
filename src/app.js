@@ -72,6 +72,31 @@ let nav=el('nav','nav',undefined,head);nav.setAttribute('aria-label','Main secti
  const tab=btn(page,()=>{S.page=page;draw()},nav);
  icon(tab,page);
 });
+const atlasLaunch=btn('Atlas',openAtlas,nav,'atlas-launch');
+atlasLaunch.setAttribute('aria-haspopup','dialog');
+icon(atlasLaunch,'Map');
+nav.children[0].after(atlasLaunch);
+function openAtlas(){
+ const report=S.source==='sample'?{
+   source:'Kaggle sample',scope:[S.from+'–'+S.to,S.country==='All'?'All countries':S.country,S.shape==='All'?'All shapes':S.shape,S.evidence==='All'?'All flags':'Evidence '+S.evidence].join(' · '),
+   counts:(S.cache.locations||[]).map(r=>({name:r.Location,count:r.Reports})),
+   n:S.cache.totals?.Reports||0,filter:selectCountry
+ }:civil.atlasScope();
+ scene.setVisible(false);
+ S.globes.forEach(g=>g.suspend?.(true));
+ const resume=()=>{
+   scene.setVisible(!folded&&S.page==='Overview');
+   S.globes.forEach(g=>g.suspend?.(false));
+ };
+ EarthAtlas.open({trigger:atlasLaunch,motion:S.motion,report,el,btn,done(action){
+   if(action?.place!=null){ReleaseAtlas.open(atlasLaunch,S.motion,resume,action.place);return}
+   resume();
+   if(action?.filter){
+     if(S.page==='Classifications')S.page='Overview';
+     report.filter(action.filter);
+   }
+ }});
+}
 const labLink=el('a','signal-link','Signal Lab',nav);
 labLink.href='./Signal-Lab.html';
 icon(labLink,'Lab');
