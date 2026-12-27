@@ -160,7 +160,10 @@ def layout(page):
         if width == 320:
             page.locator('.ec-guide').select_option('file-87')
             page.locator('.ec-compare').click()
-            assert page.locator('.ec-pop').evaluate('e=>e.clientWidth>=e.scrollWidth')
+            for font in ('', '18px', '24px', ''):
+                page.evaluate('s=>document.documentElement.style.fontSize=s',font)
+                assert page.locator('.ec-pop').evaluate('e=>e.clientWidth>=e.scrollWidth'), font
+            assert page.locator('.ec-matrix caption').evaluate("e=>getComputedStyle(e).whiteSpace!=='nowrap'")
             page.keyboard.press('Escape')
             page.locator('.ec-reset').click()
         if width == 390:
