@@ -213,13 +213,14 @@ const mountPatterns = (() => {
    const params=new URLSearchParams({state:s,month:m+1,model:k===2?'peers':'calendar',time:h,july4:omit?'omit':'keep'})
    if(compare)params.set('compare','peak')
    panel.viewHash='#pattern-radar?'+params
+   panel.requestedHash=panel.viewHash
    if(location.hash.split('?')[0]==='#pattern-radar'&&location.hash!==panel.viewHash)
     history.replaceState(history.state,'',panel.viewHash)
    write('share-note','')
    el('url').hidden=true
   }
   panel.restoreView=()=>{
-   const params=new URLSearchParams(location.hash.split('?')[1]||'')
+   const params=new URLSearchParams((panel.requestedHash||location.hash).split('?')[1]||'')
    const state=params.get('state'),m=Number(params.get('month'))
    place.value=states.includes(state)?state:'US'
    month.value=Number.isInteger(m)&&m>=1&&m<=12?m-1:6

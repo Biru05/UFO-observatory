@@ -19,9 +19,9 @@ const mountTimeMachine=(()=>{
  const pad=n=>String(n).padStart(2,'0')
  const dateLabel=iso=>new Date(iso).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})
  const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
- const limits={observed:168,posted:173,sameMonth:168,sameYear:14,observedRecent:168,observedLong:168,postedRecent:173,postedLong:173}
+ const limits={observed:168,posted:173,sameMonth:168,sameYear:14,observedRecent:168,observedLong:168,postedRecent:173,postedLong:173,shortFollowup:168,within60:168,within90:168,within120:168}
  function prepare(file,source){
-  if(file.version!==1||file.source!==source||file.lastPosting!=='2014-05-08'||Object.keys(file.states).length!==50)throw Error()
+  if(file.version!==2||file.source!==source||file.lastPosting!=='2014-05-08'||Object.keys(file.states).length!==50)throw Error()
   const data=file.states
   const national={}
   for(const [key,size] of Object.entries(limits)){
@@ -38,13 +38,26 @@ const mountTimeMachine=(()=>{
   if(sum(national.observed)!==50835||sum(national.sameMonth)!==19325||sum(national.sameYear)!==43297||sum(national.postedLong)!==3176)throw Error()
   data.US=national
   const yearly=v=>Array.from({length:Math.ceil(v.length/12)},(_,i)=>sum(v.slice(i*12,i*12+12)))
-  for(const row of Object.values(data)){
+  for(const [code,row] of Object.entries(data)){
+   const density=file.density[code]
+   if(density.length!==173||density.some(([days,peak],i)=>{
+    const n=row.posted[i]
+    return !Number.isInteger(days)||!Number.isInteger(peak)||days<0||days>31||peak<0||
+     (n===0?days!==0||peak!==0:days*peak<n||days+peak-1>n)
+   }))throw Error()
+   if(row.observed.some((n,i)=>row.observedRecent[i]>row.within60[i]||row.within60[i]>row.within90[i]||
+      row.within90[i]>row.within120[i]||row.within120[i]>n||row.shortFollowup[i]>n))throw Error()
    if(sum(row.observed)!==sum(row.posted))throw Error()
    for(const key of ['observed','posted']){
     if(row[key].some((v,i)=>row[key+'Long'][i]+row[key+'Recent'][i]>v))throw Error()
    }
    row.year={observed:yearly(row.observed),posted:yearly(row.posted),same:row.sameYear}
    row.month={observed:row.observed,posted:row.posted,same:row.sameMonth}
+   row.month.density=density
+   row.year.density=row.year.posted.map((_,i)=>{
+    const part=density.slice(i*12,i*12+12)
+    return [sum(part.map(v=>v[0])),Math.max(...part.map(v=>v[1]))]
+   })
    for(const g of [row.year,row.month]){
     if(g.same.some((n,i)=>n>g.observed[i]||n>g.posted[i]))throw Error()
    }
@@ -59,16 +72,25 @@ const mountTimeMachine=(()=>{
   const note=box.querySelector('#tm-map-note')
   let frame,texture,failed=false,points=[],selection='US',values={},scale=1,clock,drag
   let camera={lon:-99,lat:39,zoom:1}
-  let last=''
+  let last='',pointer=null
+  const hover=box.querySelector('#tm-hover')
+  function describe(){
+   const p=pointer&&!drag&&hit(pointer)
+   hover.hidden=!p
+   if(!p)return
+   hover.textContent=radarNames[p.code]+' · '+fmt(p.n)+(p.n===1?' report':' reports')
+   hover.style.left=clamp(p.x-hover.offsetWidth/2,4,box.clientWidth-hover.offsetWidth-4)+'px'
+   hover.style.top=(p.y<52?p.y+18:p.y-48)+'px'
+  }
   function draw(){
    if(!box.clientWidth||!texture)return
    const w=box.clientWidth,h=box.clientHeight
    const d=Math.min(devicePixelRatio||1,2)
-   const key=[w,h,camera.lon,camera.lat,camera.zoom,!!drag,d].join('/')
+   const key=[w,h,camera.lon,camera.lat,camera.zoom,!!camera.fit,!!drag,d].join('/')
    if(key!==last){
     last=key
     canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
-    camera.radius=camera.zoom*Math.min(w*1.02,h*1.56)
+    camera.radius=camera.fit?Math.min(w*.65,h*.63):camera.zoom*Math.min(w*1.02,h*1.56)
     paint(texture,camera,w,h,-1,-1,!!drag,drag?520:1150)
    }
    ctx.clearRect(0,0,w,h)
@@ -101,6 +123,7 @@ const mountTimeMachine=(()=>{
      ctx.fillStyle='#fff';ctx.fillText(label,tx,ty+17)
     }
    }
+   describe()
   }
   function request(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
   const orbit=box.querySelector('#tm-orbit')
@@ -112,7 +135,7 @@ const mountTimeMachine=(()=>{
   }
   orbit.onclick=()=>{
    if(spin){halt();return}
-   camera.zoom=.3
+   camera.fit=false;camera.zoom=.3
    camera.lat=27
    orbit.setAttribute('aria-pressed','true');orbit.textContent='Stop'
    request()
@@ -130,12 +153,17 @@ const mountTimeMachine=(()=>{
    request()
   }
   box.querySelector('#tm-home').onclick=center
+  box.querySelector('#tm-fit').onclick=()=>{
+   halt();camera={lon:-113,lat:46,zoom:.5,fit:true};last='';request()
+  }
   for(const [id,factor] of [['in',1.4],['out',1/1.4]]){
-   box.querySelector('#tm-'+id).onclick=()=>{halt();camera.zoom=clamp(camera.zoom*factor,.28,4);request()}
+   box.querySelector('#tm-'+id).onclick=()=>{halt()
+   if(camera.fit)camera.zoom=camera.radius/Math.min(box.clientWidth*1.02,box.clientHeight*1.56)
+   camera.fit=false;camera.zoom=clamp(camera.zoom*factor,.28,4);request()}
   }
   canvas.onpointerdown=e=>{
    if(!e.isPrimary||e.button!==0||!texture)return
-   halt();canvas.setPointerCapture(e.pointerId)
+   pointer=null;describe();halt();canvas.setPointerCapture(e.pointerId)
    drag={x:e.clientX,y:e.clientY,lon:camera.lon,lat:camera.lat,moved:false}
   }
   function hit(e){
@@ -149,8 +177,8 @@ const mountTimeMachine=(()=>{
   }
   canvas.onpointermove=e=>{
    if(!drag){
-    const p=hit(e)
-    canvas.title=p?radarNames[p.code]+' · '+fmt(p.n)+' reports':'Drag to rotate'
+    pointer=e.pointerType==='touch'?null:{clientX:e.clientX,clientY:e.clientY}
+    describe()
     return
    }
    if(!e.isPrimary)return
@@ -161,6 +189,7 @@ const mountTimeMachine=(()=>{
    camera.lat=clamp(drag.lat+dy*57/camera.radius,-87,87)
    request()
   }
+  canvas.onpointerleave=()=>{pointer=null;describe()}
   canvas.onpointerup=e=>{
    if(!drag||!e.isPrimary)return
    const point=!drag.moved&&hit(e)
@@ -177,13 +206,14 @@ const mountTimeMachine=(()=>{
   })
   return (place,counts,mode,maximum,recenter)=>{
    selection=place;values=counts;scale=maximum;clock=mode
-   if(!failed)note.textContent='Drag to rotate · State totals by circle area · Approximate positions'
+   if(!failed)note.textContent='Drag to rotate · Circle area shows reports · Fit 50 includes AK and HI'
    if(recenter)center()
    else request()
   }
  }
 
- function install(panel,data, releases){
+ function install(panel,data,getReleases){
+  let releases=getReleases(),pendingRelease=null
   const $=id=>panel.querySelector('#tm-'+id)
   const text=(id,value)=>$(id).textContent=value
   const clocks=[...panel.querySelectorAll('[data-clock]')]
@@ -243,23 +273,54 @@ const mountTimeMachine=(()=>{
     if(monthly())q.set('month',month%12+1)
    }
    panel.viewHash='#time-machine?'+q
+   panel.requestedHash=panel.viewHash
    if(location.hash.split('?')[0]==='#time-machine'&&location.hash!==panel.viewHash)
     history.replaceState(history.state,'',panel.viewHash)
    $('link').hidden=true;text('notice','')
   }
   function load(){
    panel.pause()
-   const q=new URLSearchParams(location.hash.split('?')[1]||'')
-   mode=Object.hasOwn(formats,q.get('clock'))?q.get('clock'):'observed'
-   place=states.includes(q.get('state'))?q.get('state'):'US'
-   const y=+q.get('year'),m=+q.get('month'),r=+q.get('release')
-   step=Number.isInteger(m)&&m>=1&&m<=12?'month':'year'
-   const year=Number.isInteger(y)&&y>=2000&&y<=(mode==='posted'?2014:2013)?y:2009
-   month=(year-2000)*12+(monthly()?m-1:0)
-   month=Math.min(month,mode==='posted'?172:167)
-   release=Number.isInteger(r)&&r>=1&&r<=releases.length?r-1:0
+   const q=new URLSearchParams((panel.requestedHash||location.hash).split('?')[1]||'')
+   const requested=q.get('clock')
+   mode=Object.hasOwn(formats,requested)?requested:'observed'
+   let message=''
+   if(isRelease()&&releases){
+    const r=Number(q.get('release'))
+    const ok=Number.isInteger(r)&&r>=1&&r<=releases.length
+    release=ok?r-1:0
+    if(!ok&&q.has('release'))message='Release outside the catalogue. Showing Release 01.'
+   }else{
+    if(isRelease()){
+     pendingRelease=panel.requestedHash
+     mode='observed'
+    }
+    place=states.includes(q.get('state'))?q.get('state'):'US'
+    const y=Number(q.get('year')),m=Number(q.get('month'))
+    const validMonth=Number.isInteger(m)&&m>=1&&m<=12
+    step=validMonth?'month':'year'
+    const max=mode==='posted'?2014:2013
+    const validYear=Number.isInteger(y)&&y>=2000&&y<=max
+    const year=validYear?y:(y===2014&&mode==='observed'?2013:2009)
+    const raw=(year-2000)*12+(validMonth?m-1:0)
+    month=Math.min(raw,mode==='posted'?172:167)
+    if((q.has('year')&&!validYear)||(q.has('month')&&!validMonth)||raw!==month){
+     const wanted=(validMonth?months[m-1]+' ':'')+(Number.isInteger(y)&&y>0?y:'date')
+     message=(q.has('month')&&!validMonth?'Invalid month. ':wanted+' is outside coverage. ')+
+      formats[mode]+(mode==='posted'?' ends 8 May 2014. ':' ends in 2013. ')+'Showing '+label(index())+'.'
+    }
+   }
    draw(true)
+   if(message)text('notice',message)
   }
+  panel.recoverReleases=()=>{
+   releases=getReleases()
+   if(!pendingRelease||panel.hidden)return
+   panel.requestedHash=pendingRelease;pendingRelease=null
+   load()
+  }
+  // Any subsequent civilian interaction takes precedence over a failed release link.
+  panel.addEventListener('click',e=>{if(!e.target.closest('#tm-retry'))pendingRelease=null})
+  panel.addEventListener('input',()=>{pendingRelease=null})
 
   // A shared scale across all months prevents a change in chart height at New Year.
   let chartKey='',bars=[]
@@ -331,6 +392,33 @@ const mountTimeMachine=(()=>{
    const source=data[place]
    const bucket=suffix=>monthly()?source[mode+suffix][i]:sum(source[mode+suffix].slice(i*12,i*12+12))
    const recent=bucket('Recent'),long=bucket('Long')
+   $('density').hidden=!incoming
+   $('follow').hidden=incoming
+   if(incoming){
+    const [days,peak]=row.density[i]
+    text('days',fmt(days)+(days===1?' posting day':' posting days'))
+    const share=current?100*peak/current:0
+    text('share-day',current?(peak===current?'100':share.toFixed(1))+'% on top day':'Share unavailable')
+    $('density').querySelector('i').style.width=share+'%'
+    text('peak',!current?'No postings for this period.':days===1?
+     (current===1?'One report posted.':'All '+fmt(current)+' postings share one date.') :
+     fmt(peak)+' on the busiest date · '+fmt(current-peak)+' on other dates.')
+   }
+   const totalFor=(key,j)=>monthly()?source[key][j]:sum(source[key].slice(12*j,12*j+12))
+   const short=incoming?0:totalFor('shortFollowup',i)
+   $('warning').hidden=!short
+   if(short)text('warning','Partial follow-up · '+fmt(short)+' of '+fmt(current)+
+    ' had less than a year before 8 May 2014. The 365+ day count is incomplete.')
+   if(!incoming){
+    const compare=()=>{
+     const days=+$('window').value,key=days===30?'observedRecent':'within'+days
+     const prev=i-(monthly()?12:1)
+     text('comparison',label(i)+' · '+fmt(totalFor(key,i))+' reports'+
+      (prev>=0?'  /  '+label(prev)+' · '+fmt(totalFor(key,prev)):'  /  No earlier year in the study'))
+    }
+    $('window').onchange=compare
+    compare()
+   }
    $('delays').innerHTML=[['0–30 days',recent],['31–364 days',current-recent-long],['365+ days',long]].map(([name,n])=>
     '<div><span>'+name+'</span><i><b style="width:'+(current?100*n/current:0)+'%"></b></i><strong>'+fmt(n)+'</strong></div>').join('')
    entries.forEach(({b,code,count})=>{
@@ -368,7 +456,7 @@ const mountTimeMachine=(()=>{
    const period=disclosed?label(i)+' · '+dateLabel(releases[i][1]):label(i)+(month>=168?' · partial coverage':'')
    $('slider').setAttribute('aria-valuetext',period)
    text('period',period)
-   if(disclosed){panel.stopOrbit();disclosure()}
+   if(disclosed){$('density').hidden=$('warning').hidden=true;panel.stopOrbit();disclosure()}
    else reports(recenter)
    updateHash()
   }
@@ -382,7 +470,10 @@ const mountTimeMachine=(()=>{
   $('place').onchange=e=>selectState(e.target.value)
   $('step').onchange=e=>{stop();step=e.target.value;month-=month%12;draw()}
   $('year').onchange=e=>{
-   stop();month=Math.min((+e.target.value-2000)*12+month%12,172);draw()
+   stop()
+   const requested=(+e.target.value-2000)*12+month%12
+   month=Math.min(requested,172);draw()
+   if(requested!==month)text('notice',months[requested%12]+' 2014 is outside coverage. Postings end 8 May 2014. Showing May 2014.')
   }
   $('month').onchange=e=>{stop();month+=+e.target.value-month%12;draw()}
   $('prev').onclick=()=>{stop();seek(index()-1)}
@@ -407,7 +498,7 @@ const mountTimeMachine=(()=>{
    const url=(offline?'https://biru05.github.io/UFO-observatory/':location.origin+location.pathname)+panel.viewHash
    try{
     await navigator.clipboard.writeText(url)
-    text('notice',offline?'Link copied for use after Phase 11 is published.':'View link copied.')
+    text('notice',offline?'Link copied for the published dashboard.':'View link copied.')
    }catch{
     $('link').hidden=false;$('link').value=url;$('link').select()
     text('notice',offline?'Copy this link for use after publication.':'Copy this view link.')
@@ -423,26 +514,22 @@ const mountTimeMachine=(()=>{
   panel.restoreView=load
   load()
  }
- return async(panel,snapshot)=>{
+ return async(panel,snapshot,getReleases)=>{
   if(panel.dataset.started)return
   panel.dataset.started='yes'
   const status=panel.querySelector('#tm-status')
   status.textContent='Preparing historical counts…'
   try{
-   const response=await fetch('./data/time-machine.json',{integrity:'sha256-NiB1dT5cGz+DCwlehmvY1GjGajHIJ5eacMQLOdatvTE='})
+   const response=await fetch('./data/time-machine.json',{integrity:'sha256-0nmFt85jlhiurWliqdKkGDQZzyNBPOOT/Md8BVIL5Fg='})
    if(!response.ok)throw Error()
    const data=prepare(await response.json(),snapshot.sources.nuforc.sha256)
-   const releases=snapshot.disclosure.releases
-   if(releases.length!==9||releases.some(([id,date,count,url],i)=>id!==i+1||
-      !Number.isFinite(Date.parse(date))||!Number.isSafeInteger(count)||count<=0||
-      !url.startsWith('https://disclosurearchives.com/events/')))throw Error()
-   install(panel,data,releases)
+   install(panel,data,getReleases)
    panel.querySelector('#tm-ready').hidden=false;status.hidden=true
   }catch{
    delete panel.dataset.started
    status.textContent='The historical snapshot could not be verified. '
    const b=document.createElement('button');b.textContent='Retry timeline'
-   b.onclick=()=>mountTimeMachine(panel,snapshot);status.append(b)
+   b.onclick=()=>mountTimeMachine(panel,snapshot,getReleases);status.append(b)
   }
  }
 })()
