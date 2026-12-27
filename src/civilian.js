@@ -303,7 +303,7 @@ const CivilianExplorer = (()=>{
       wrap.setAttribute('aria-label',s.local?'Local records and city checks':'Annual totals by year');
       const table=el('table','',undefined,wrap);
       table.setAttribute('aria-label',s.local?'Local report archive':'Annual report totals');
-      const cols=s.local?['Row','Date and time','City / region','Country','Shape','Seconds','City check']:
+      const cols=s.local?['Row','Date and time','City / region','Country','Shape','Seconds','City check','Compare']:
         ['Year','Selected','Mapped','Unmapped','All hours','Evening %'];
       const tr=el('tr','',undefined,el('thead','',undefined,table));
       cols.forEach(k=>el('th','',k,tr).scope='col');
@@ -319,6 +319,12 @@ const CivilianExplorer = (()=>{
             fmt(r.missing),fmt(r.all),pct(r.late,r.all)];
           const tr=el('tr','',undefined,tbody);
           cells.forEach((v,i)=>el('td','',String(v),tr).dataset.label=cols[i]);
+          if(s.local){
+            const cell=el('td','',undefined,tr);
+            cell.dataset.label='Compare';
+            const open=btn('Connect',()=>EvidenceSky.local(records,r,open),cell,'ec-connect');
+            open.setAttribute('aria-label','Connect row '+r.id);
+          }
         }
       }
       fill();

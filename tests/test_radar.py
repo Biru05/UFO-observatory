@@ -164,3 +164,6 @@ if __name__ == '__main__':
     # The Signal Lab suite also covers transitions between Radar and Time Machine.
     from test_time_machine import run_history_checks
     run_history_checks()
+
+    from test_constellation import run_constellation_checks
+    run_constellation_checks()
