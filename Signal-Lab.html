@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Lab · UFO Observatory</title>
-<link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/patterns.css"><link rel="stylesheet" href="src/time-machine.css">
+<link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/patterns.css"><link rel="stylesheet" href="src/time-machine.css"><link rel="stylesheet" href="src/constellation.css">
 <body>
 <main class="lab">
 <header><span class="brand">UFO Observatory</span><a id="home" href="./index.html">Back to Observatory</a></header>
@@ -9,7 +9,7 @@
 <p>Explore reporting patterns, trace document releases or predict what investigators found.</p>
 </div>
 <p id="load-status" role="status">Loading the Signal Lab snapshot…</p>
-<nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button><button id="tm-tab">Time Machine</button></nav>
+<nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button><button id="tm-tab">Time Machine</button><button id="ec-tab">Constellation</button></nav>
 <section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2>Do reports spike on holidays?</h2>
 <p class="lab-scope">50,530 US reports have usable clock times. The Overview includes another 319 US rows. Night Shift excludes 24:00. Pattern Radar and Time Machine use 50,835 reports across the 50 states, including 24:00. Dashboard filters and local files stay separate.</p>
 <p>Compare a date with the same weekday one week before and after. Remove the evening hours. Does the spike survive?</p>
@@ -195,9 +195,10 @@
   </details>
  </div>
 </section>
+<section id="constellation" class="panel" aria-label="Evidence Constellation" hidden></section>
 <details id="source-panel" hidden><summary>Sources and snapshot quality</summary>
 <p>Each experiment uses its own population. Pattern radar covers the 50 states, including 24:00 outside the evening band. Night shift uses US reports from the same historical snapshot as the NUFORC overview. The separate Kaggle sample is likely synthetic. Local CSV files do not enter these experiments.</p>
 <ul id="source-list"></ul></details>
 </main>
-<script defer src="src/patterns.js"></script><script defer src="src/earth.js"></script><script defer src="src/time-machine.js"></script><script defer src="src/signal-lab.js"></script>
+<script defer src="src/patterns.js"></script><script defer src="src/earth.js"></script><script defer src="src/time-machine.js"></script><script defer src="src/release-data.js"></script><script defer src="src/reading-room.js"></script><script defer src="src/report-groups.js"></script><script defer src="src/evidence-index.js"></script><script defer src="src/constellation.js"></script><script defer src="src/signal-lab.js"></script>
 </body></html>

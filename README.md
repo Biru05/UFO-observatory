@@ -2,6 +2,18 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 12 · Evidence Constellation
+
+Open **Signal Lab → Constellation**, choose the link on the public Overview or Archive, or open `#constellation`. Start with **Five files, one flight**. Select an account to see the reason for its connection, expand the details or centre the graph on that item. **Trace path** finds a shortest path by number of links under the current filter. Try Tehran, then repeat with **Sources only**. The shared flight-crew topic disappears. **List view** offers the same records, reasons and actions. The diagram has no geographic or confidence scale.
+
+- **Solid lines** represent explicit catalogue relationships, references to a case, identical PDF paths, agency membership or a report group within a month. An agency can connect unrelated records. Several documents can describe one incident.
+- **Dashed lines** represent editorial topic comparisons, matching indexed areas and agencies, or similar NUFORC groups. The evidence card explains each rule. Paths do not demonstrate independent corroboration.
+- **Coverage** includes the 162 PURSUE Release 01 entries, the selected cases, documents and finding aids in the Reading Room and the civilian groups described below. The initial graph contains 389 entries, 327 source links and 716 similarities. A node can represent a case, document, medium, collection or aggregate. No incident total can be inferred from that count.
+- **Civilian groups** use 50,835 NUFORC reports in the 50 US states from 2000 through 2013. The display threshold of four or more reports per recorded date, state and shape retains 106 groups covering 594 reports. Groups connect to the full monthly state total in Time Machine. Two groups are compared when they share a date, or when a specific shape matches and they share a state or fall within seven days. Other, Unknown and Unspecified are excluded from shape matching. These are exploratory rules. The threshold is independent of the statistical tests in Pattern radar.
+- **Private files** stay separate. Import a CSV and select **Archive → Connect** on a row. Only filtered rows within 30 calendar days that share a specific shape or fall within 50 km using two atlas-checked coordinate pairs qualify. A comparison scans the current selection. No private rows enter the public graph, history or links. The Kaggle demonstration sample is excluded.
+
+To reproduce the public counts, run `python scripts/constellation.py /path/to/scrubbed.csv` using the same historical NUFORC file as Time Machine and compare stdout with `src/report-groups.js`. The generator checks the input digest and takes monthly denominators from the existing timeline. Run `python tests/test_constellation.py` with Playwright Chromium, or run the Signal Lab suite in `tests/test_radar.py`.
+
 ## Phase 11.5 · Reading the timeline
 
 - **Posted** shows the number of posting dates and the share of reports on the busiest one. The national result pools reports by date before finding the maximum. December 2009 has 1,169 postings on one date. A period with no postings has no busiest-day share.

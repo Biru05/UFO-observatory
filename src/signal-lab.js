@@ -74,18 +74,22 @@ $('source-list').append(civilian)
 nav.hidden=false
 $('source-panel').hidden=false
 const tabs=[...host.querySelectorAll('nav button')]
-const routes=['#signal-lab','#signal-lab?tab=time-vault','#signal-lab?tab=closed-cases','#pattern-radar','#time-machine']
+const routes=['#signal-lab','#signal-lab?tab=time-vault','#signal-lab?tab=closed-cases','#pattern-radar','#time-machine','#constellation']
 function openTab(i,restore=false){
- const radar=$('radar'),machine=$('machine')
+ const radar=$('radar'),machine=$('machine'),sky=$('constellation')
  machine.pause?.()
  if(!restore){
-  const route=(i===3&&radar.requestedHash)||(i===4&&machine.requestedHash)||routes[i]
+  const route=(i===3&&radar.requestedHash)||(i===4&&machine.requestedHash)||(i===5&&sky.viewHash)||routes[i]
   history.replaceState(history.state,'',route)
  }
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  host.querySelectorAll(':scope > section.panel').forEach((s,j)=>s.hidden=i!==j)
  const isRadar=tabs[i].id==='radar-tab'
- host.classList.toggle('rad-open',isRadar||i===4)
+ host.classList.toggle('rad-open',isRadar||i===4||i===5)
+ if(i===5){
+  if(!sky.restoreView)EvidenceSky.mount(sky,hash=>{machine.requestedHash=hash;openTab(4);$('tm-tab').focus()})
+  sky.restoreView(location.hash)
+ }
  if(i===4){
   machine.requestedHash=location.hash
   if(machine.restoreView)machine.restoreView()
@@ -100,7 +104,7 @@ function openTab(i,restore=false){
 tabs.forEach((b,i)=>b.onclick=()=>openTab(i))
 host.restoreTab=()=>{
  const hash=location.hash.split('?')[0]
- const i=hash==='#pattern-radar'?3:hash==='#time-machine'?4:routes.indexOf(location.hash)
+ const i=hash==='#pattern-radar'?3:hash==='#time-machine'?4:hash==='#constellation'?5:routes.indexOf(location.hash)
  openTab(Math.max(i,0),true)
 }
 if(!document.getElementById('app'))window.addEventListener('hashchange',host.restoreTab)
