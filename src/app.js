@@ -113,7 +113,7 @@ function openAtlas(){
 const labLink=el('a','signal-link','Signal Lab',nav);
 labLink.href='#signal-lab';
 icon(labLink,'Lab');
-let lab=null,labY=0,labRequest=0;
+let lab=null,labY=0,labRequest=0,labOrigin=labLink;
 function leaveLab(event){
  event.preventDefault();
  if(history.state?.labVisit)history.back();
@@ -121,7 +121,7 @@ function leaveLab(event){
 }
 async function routeLab(){
  const token=++labRequest;
- const visible=['#signal-lab','#pattern-radar'].includes(location.hash);
+ const visible=['#signal-lab','#pattern-radar'].includes(location.hash.split('?')[0]);
  if(!visible){
    if(!root.hidden)return;
    if(lab)lab.hidden=true;
@@ -129,7 +129,7 @@ async function routeLab(){
    scene.setVisible(!folded&&S.page==='Overview');
    S.globes.forEach(g=>g.suspend?.(false));
    document.title='UFO Observatory';
-   labLink.focus({preventScroll:true});
+   (labOrigin.isConnected?labOrigin:labLink).focus({preventScroll:true});
    window.scrollTo(0,labY);
    return;
  }
@@ -164,13 +164,14 @@ async function routeLab(){
  }
  if(token===labRequest){
    lab.hidden=false;
-   if(location.hash==='#pattern-radar')lab.querySelector('#radar-tab')?.click();
+   lab.restoreTab?.();
    lab.querySelector('a')?.focus({preventScroll:true});
  }
 }
 labLink.addEventListener('click',event=>{
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
+ labOrigin=labLink;
  history.pushState({labVisit:true},'','#signal-lab');
  routeLab();
 });
@@ -178,6 +179,7 @@ root.addEventListener('click',event=>{
  const link=event.target.closest('a[href="#pattern-radar"]');
  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
+ labOrigin=link;
  history.pushState({labVisit:true},'','#pattern-radar');
  routeLab();
 });
@@ -567,5 +569,5 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
 });
 async function boot(){sampleState('loading');try{await readWorkbookRows();if(S.source!=='sample')return;S.ds={name:'UFO Sightings CSV'};await refresh()}catch(e){if(S.source!=='sample')return;sampleState('failed');status.textContent='Cannot load the dataset: '+(e.message||e);btn('Retry loading',boot,view)}}
 draw();
-if(['#signal-lab','#pattern-radar'].includes(location.hash))routeLab();
+if(['#signal-lab','#pattern-radar'].includes(location.hash.split('?')[0]))routeLab();
 })();

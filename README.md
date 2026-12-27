@@ -2,6 +2,17 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 10.5 · How often does a pattern repeat?
+
+In **Signal Lab → Pattern radar**, select **Illinois in October** and choose **Compare without this date**. The 249 October reports include 67 on 31 October 2004. Six of 14 years were above the equal daily benchmark. Excluding those reports and one calendar day changes the ratio from 1.44× to 1.09×. This is a descriptive sensitivity check selected after seeing the data. The original test and multiple-testing correction remain visible and unchanged.
+
+- The annual chart recomputes the selected benchmark for each year. The two seven-year ratios pool the reports within each period. A year without an eligible total is omitted from the count of years above expectation. Open the monthly and yearly tables for exact counts. On very narrow devices, the state tiles reflow into a list and the months into two rows.
+- The busiest date is the earliest of any tied dates, with the number of ties shown. A peak requires at least two reports on the same date. No single-report date is shown. For the peer benchmark, the selected day is removed from both the state and the other 49 states. With July 4 omitted, all of these calculations exclude that day before the comparison.
+- Select a state to enable the other-states comparison. The national view uses the calendar model. **Copy view link** encodes only the public state, month, benchmark, recorded time, July 4 setting and peak comparison in the URL fragment. A reload restores that selection. Dashboard imports and filenames stay out of the link.
+- Archive trails groups four-digit matches by catalogue identifier and date coverage. Try **1948** for the Rendlesham catalogue number and four collection spans, or **0706** for the Rice collection.
+
+The extra aggregate is loaded only with Radar. Each time band in `data/persistence.json` stores 12 monthly entries and a thirteenth for July excluding July 4. Entries contain 14 counts and either a null peak or the peak date, local count, tie count and nationwide count on that date. The nationwide count permits removal of the same date from peer reports. No complete daily series, narratives or coordinates are included.
+
 ## Phase 10 · Pattern radar
 
 Open **Signal Lab → Pattern radar**, use the invitation below the NUFORC Overview charts, or open `#pattern-radar` directly. The fixed study covers 50,835 reports in the 50 states in 2000–2013. It excludes seven DC and seven Puerto Rico rows from the 50,849 US-coded reports. No Kaggle sample, local import, witness text or individual report coordinates enter this panel.
@@ -16,7 +27,7 @@ Open **Signal Lab → Pattern radar**, use the invitation below the NUFORC Overv
 
 **Rebuild and verify**
 
-Use the authorised historical NUFORC input specified below. The generator checks its SHA-256 against the existing snapshot. With Python 3.12 and SciPy 1.17.0, run `python scripts/patterns.py /path/to/scrubbed.csv > /tmp/patterns.json`, then compare with `data/patterns.json`. Only summary counts and test results are shipped. The static site requires no Python service. Run `python tests/test_patterns.py` for independent probability enumeration and `python tests/test_radar.py` for Chromium interaction, navigation, data failure and recovery tests.
+Use the authorised historical NUFORC input specified below. The generator checks its SHA-256 against the existing snapshot. With Python 3.12 and SciPy 1.17.0, run `python scripts/patterns.py /path/to/scrubbed.csv /tmp/persistence.json > /tmp/patterns.json`. Compare both outputs with the corresponding files in `data/`. Browser fetch integrity checks and the offline suite verify both approved files. For an intentional snapshot change, review the regenerated files and update their base64 SHA-256 digests in `src/patterns.js` together. The static site requires no Python service. Run `python tests/test_patterns.py` for independent probability enumeration and `python tests/test_radar.py` for Chromium interaction, navigation, data failure and recovery tests.
 
 ## Archive trails · Source library
 

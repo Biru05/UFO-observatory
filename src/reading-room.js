@@ -150,7 +150,7 @@ function archiveTrails(parent,{node,button,link,select}){
   const detail=node('div','trail-detail','',grid);
   detail.setAttribute('aria-live','polite');
   function show(record){
-    for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.ref===record.ref));
+    for(const b of list.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.ref===record.ref));
     detail.replaceChildren();
     node('span','pr-kind',record.topic?'UK National Archives':'Via Bemidji State University',detail);
     node('h3','',record.name,detail);
@@ -173,21 +173,28 @@ function archiveTrails(parent,{node,button,link,select}){
   }
   function refresh(){
     const term=query.value.trim().toLowerCase();
+    const numeric=/^\d{4}$/.test(term);
+    const idMatch=r=>numeric&&r.ref.includes(term);
     const items=records.filter(r=>{
       if(source.value!=='all'&&source.value!==(r.topic?'uk':'guide'))return false;
-      if(/^\d{4}$/.test(term))return r.years[0]<=+term&&+term<=r.years[1];
+      if(numeric)return idMatch(r)||r.years[0]<=+term&&+term<=r.years[1];
       return [r.name,r.theme,r.ref,r.note,r.topic,r.date].join(' ').toLowerCase().includes(term);
     });
-    count.textContent=items.length+' of '+records.length+' selected references · Year searches include date ranges. These entries never change report totals.';
+    if(numeric)items.sort((a,b)=>Number(idMatch(b))-Number(idMatch(a)));
+    const refs=items.filter(idMatch).length;
+    count.textContent=items.length+' of '+records.length+' selected references · '+(numeric?refs+' identifier matches · '+(items.length-refs)+' year matches. ':'Year searches include date ranges. ')+'These entries never change report totals.';
+    list.scrollTop=0;
     list.replaceChildren();detail.replaceChildren();grid.hidden=!items.length;
     if(!items.length){count.textContent='No matches. Try a year, Haines or a reference such as DEFE 31/172/1.';return}
     for(const item of items){
+      if(numeric && item===items[0] && refs)node('strong','pr-kind','Catalogue number',list);
+      if(numeric && item===items[refs])node('strong','pr-kind','Year or collection span',list);
       const b=button(list,'',()=>{
         show(item);
         if(matchMedia('(max-width:760px)').matches)detail.scrollIntoView({block:'start'});
       });
       b.dataset.ref=item.ref;
-      node('span','',item.name,b);
+      node('span','',item.name+(idMatch(item)?' · '+item.ref:''),b);
       const [lo,hi]=item.years;
       node('small','',(item.topic?'UK':'Guide')+' · '+(lo===hi?lo:item.years.join('–')),b);
       const track=node('i','','',b);

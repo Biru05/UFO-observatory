@@ -73,7 +73,53 @@ const mountPatterns = (() => {
   const expected=n*a/b
   return {x,n,a,b,expected,rate:x/expected,raw,adjusted,flag:adjusted<.05}
  }
- function install(panel,groups){
+ // Monthly totals stay immutable. The annual and omitted-date views are descriptive.
+ function diagnostics(band,s,m,k,omit,target){
+  const index=month=>omit&&month===6?12:month
+  const row=(state,month)=>band[state][index(month)]
+  const peak=row(s,m)[1]
+  const annual=Array.from({length:14},(_,y)=>{
+   const total=state=>sum(months.map((_,i)=>row(state,i)[0][y]))
+   const n=total(s),x=row(s,m)[0][y]
+   const days=new Date(Date.UTC(2000+y,m+1,0)).getUTCDate()
+   const a=k===1?days-Number(omit&&m===6):row('US',m)[0][y]-x
+   const b=k===1?365+Number(y%4===0)-omit:total('US')-n
+   return {x,n,a,b}
+  })
+  function pool(rows){
+   const total=key=>sum(rows.map(r=>r[key]))
+   const x=total('x'),n=total('n'),a=total('a'),b=total('b')
+   const expected=b?n*a/b:0
+   return {x,expected,rate:expected?x/expected:null,above:expected>0&&x*b>n*a}
+  }
+  let reduced=null
+  if(peak){
+   const [,local,,national]=peak
+   const removed=k===1?1:national-local
+   reduced=pool([{x:target.x-local,n:target.n-local,a:target.a-removed,b:target.b-removed}])
+  }
+  return {annual:annual.map(d=>pool([d])),early:pool(annual.slice(0,7)),late:pool(annual.slice(7)),peak,reduced}
+ }
+ function validateHistory(file,groups,hash){
+  if(file.version!==1||file.sha256!==hash)throw Error()
+  for(const [h,band] of Object.entries(file.bands)){
+   for(const s of Object.keys(names)){
+    if(band[s].length!==13)throw Error()
+    band[s].forEach(([years,peak],i)=>{
+     const total=groups[h+Number(i===12)].series[s][i===12?6:i][0]
+     if(years.length!==14||years.some(v=>!Number.isSafeInteger(v)||v<0)||sum(years)!==total)throw Error()
+     if(peak){
+      const [date,x,ties,us]=peak,year=+date.slice(0,4)-2000
+      if(!/^200[0-9]-|^201[0-3]-/.test(date)||date.slice(5,7)!==String(i===12?7:i+1).padStart(2,'0')||
+         (i===12&&date.endsWith('-04'))||x<2||x>years[year]||ties<1||x*ties>total||us<x)throw Error()
+     }
+    })
+   }
+  }
+  for(const h of Object.keys(times))if(!file.bands[h])throw Error()
+  return file.bands
+ }
+ function install(panel,groups,historyBands){
   const el=id=>panel.querySelector('#rad-'+id)
   const write=(id,text)=>el(id).textContent=text
   const place=el('place'),month=el('month'),model=el('model'),time=el('time'),skip=el('skip')
@@ -114,6 +160,87 @@ const mountPatterns = (() => {
   navigate('bars',bars)
   navigate('map',Object.values(tiles))
   const variants=Object.keys(times).map(t=>button('compare','',()=>{time.value=t;draw()}))
+  const viewRate=v=>v.rate===null?'—':ratio(v.rate)
+  const annualBars=Array.from({length:14},(_,y)=>{
+   const bar=document.createElement('span')
+   bar.innerHTML='<i></i><b>'+String(y).padStart(2,'0')+'</b>'
+   el('annual').append(bar)
+   return bar
+  })
+  let compare=false
+  function historyPanel(target,s,m,k,h,omit){
+   const {annual,early,late,peak,reduced}=diagnostics(historyBands[h],s,m,k,omit,target)
+   const above=annual.filter(v=>v.above).length,usable=annual.filter(v=>v.rate!==null).length
+   const high=Math.max(1.5,Math.ceil(2*Math.max(...annual.map(v=>v.rate||0)))/2)
+   const repeat=above+' of '+usable+' years above expected'
+   write('repeat',repeat)
+   write('scale','0 – '+high+'×')
+   el('annual').style.setProperty('--base',100/high+'%')
+   annualBars.forEach((bar,i)=>{
+    const v=annual[i]
+    bar.title=(2000+i)+' · '+fmt(v.x)+' reports · '+viewRate(v)
+    bar.firstChild.style.height=100*(v.rate||0)/high+'%'
+    bar.classList.toggle('above',v.above)
+    bar.classList.toggle('missing',v.rate===null)
+   })
+   el('year-data').innerHTML=annual.map((v,i)=>'<tr><th scope="row">'+(2000+i)+'</th><td>'+fmt(v.x)+'</td><td>'+v.expected.toFixed(2)+'</td><td>'+viewRate(v)+'</td></tr>').join('')
+   el('halves').innerHTML='<span>2000–06 <strong>'+viewRate(early)+'</strong></span><span>2007–13 <strong>'+viewRate(late)+'</strong></span>'
+   el('omit').hidden=!peak
+   el('fill').parentElement.hidden=!peak
+   if(!peak){
+    compare=false
+    write('summary',repeat)
+    write('peak-date',target.x?'No date has multiple reports':'No reports')
+    write('peak-share','Single-report dates are withheld.')
+   }else{
+    const [iso,x,ties]=peak
+    const date=new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+    const share=(100*x/target.x).toFixed(1)+'%'
+    write('summary',repeat+' · '+fmt(x)+' of '+fmt(target.x)+' on '+date+(ties>1?' (tie)':''))
+    write('peak-date',date)
+    write('peak-share',fmt(x)+' of '+fmt(target.x)+' reports · '+share+(ties>1?' · Earliest of '+fmt(ties)+' tied dates':''))
+    el('fill').style.width=share
+    write('omit',compare?'Hide comparison':'Compare without this date')
+    if(compare){
+     el('sensitivity').innerHTML='<div>Original <strong>'+ratio(target.rate)+'</strong></div><div>Without '+date+' <strong>'+viewRate(reduced)+'</strong></div><span>'+fmt(reduced.x)+' reports / '+fmt(reduced.expected)+' expected · '+(k===1?'One calendar day removed':'Date removed from both groups')+'</span>'
+    }
+   }
+   el('omit').setAttribute('aria-expanded',String(compare))
+   el('sensitivity').hidden=!compare
+  }
+  function saveView(s,m,k,h,omit){
+   const params=new URLSearchParams({state:s,month:m+1,model:k===2?'peers':'calendar',time:h,july4:omit?'omit':'keep'})
+   if(compare)params.set('compare','peak')
+   panel.viewHash='#pattern-radar?'+params
+   if(location.hash.split('?')[0]==='#pattern-radar'&&location.hash!==panel.viewHash)
+    history.replaceState(history.state,'',panel.viewHash)
+   write('share-note','')
+   el('url').hidden=true
+  }
+  panel.restoreView=()=>{
+   const params=new URLSearchParams(location.hash.split('?')[1]||'')
+   const state=params.get('state'),m=Number(params.get('month'))
+   place.value=states.includes(state)?state:'US'
+   month.value=Number.isInteger(m)&&m>=1&&m<=12?m-1:6
+   model.value=place.value!=='US'&&params.get('model')==='peers'?2:1
+   time.value=Object.keys(times).includes(params.get('time'))?params.get('time'):'all'
+   skip.checked=params.get('july4')==='omit'
+   compare=params.get('compare')==='peak'
+   draw()
+  }
+  el('share').disabled=false
+  el('share').onclick=async()=>{
+   const url=(location.protocol==='file:'?'https://biru05.github.io/UFO-observatory/':location.origin+location.pathname)+panel.viewHash
+   const offline=location.protocol==='file:'
+   try{
+    await navigator.clipboard.writeText(url)
+    write('share-note',offline?'Public link copied. This view requires the Phase 10.5 deployment.':'View link copied.')
+   }catch{
+    el('url').value=url;el('url').hidden=false;el('url').select()
+    write('share-note',offline?'Copy the link for use after deployment.':'Select and copy this link.')
+   }
+  }
+  el('omit').onclick=()=>{compare=!compare;draw()}
   function draw(){
    const s=place.value,m=+month.value,k=+model.value,h=time.value,omit=+skip.checked
    const group=groups[h+omit]
@@ -121,6 +248,13 @@ const mountPatterns = (() => {
    const {x,n,a,b,rate,expected,raw,adjusted,flag}=target
    const monthName=months[m],name=names[s]
    const baseline=k===1?'calendar days':'reports in the other 49 states'
+   model.options[1].disabled=s==='US'
+   write('guide',s==='US'?'Choose a state to compare it with the other 49.':'Choose All 50 states to return to the calendar benchmark.')
+   const context=name+' · '+monthName+' · '+(k===1?'Equal daily rate':'Other 49 states')+' · '+times[h]+' · '+(omit?'July 4 omitted':'All dates')
+   panel.querySelectorAll('.rad-context').forEach(node=>node.textContent=context)
+   write('announce',context)
+   historyPanel(target,s,m,k,h,omit)
+   saveView(s,m,k,h,omit)
    const ci=interval(x,n)
    write('area',name+' · '+monthName)
    write('flag',flag?'◆ Flagged':'No flag')
@@ -128,6 +262,7 @@ const mountPatterns = (() => {
    write('ratio',ratio(rate))
    write('counts',fmt(x)+' reports  /  '+fmt(expected)+' expected')
    const profile=months.map((_,i)=>measure(group,s,i,k))
+   el('months').innerHTML=profile.map((v,i)=>'<tr><th scope="row">'+months[i]+'</th><td>'+fmt(v.x)+'</td><td>'+fmt(v.expected)+'</td></tr>').join('')
    const high=Math.max(...profile.flatMap(t=>[t.x,t.expected]))
    bars.forEach((bar,i)=>{
     const value=profile[i]
@@ -190,21 +325,18 @@ const mountPatterns = (() => {
    write('test-name',name+' · '+monthName)
    el('proof').replaceChildren()
    const proof=text=>{const p=document.createElement('p');p.textContent=text;el('proof').append(p)}
-   proof(times[h]+' · '+(omit?'July 4 omitted':'All dates')+' · 2000–2013')
+   proof((k===1?'Equal daily rate':'Other 49 states')+' · '+times[h]+' · '+(omit?'July 4 omitted':'All dates')+' · 2000–2013')
    proof('Observed share = '+fmt(x)+' ÷ '+fmt(n)+' = '+pct(x/n)+'. The 95% Wilson interval is '+ci+' for this single share.')
    proof('Expected count = '+fmt(n)+' × '+fmt(a)+' ÷ '+fmt(b)+' = '+fmt(expected)+' reports. The fraction uses '+baseline+'.')
    proof(k===1?'The exact binomial test assumes a constant daily reporting rate.':'Fisher’s exact test compares month and remaining counts. '+name+' has '+fmt(x)+' and '+fmt(n-x)+'. Other states have '+fmt(a)+' and '+fmt(b-a)+'.')
    proof('Two-sided p = '+prob(raw)+'. Holm-adjusted p = '+prob(adjusted)+' across 7,272 comparisons. A small p-value describes evidence against the selected model. It cannot identify an object.')
   }
   function preset(s){
-   place.value=s;month.value=s==='FL'?11:6;model.value=s==='US'?1:2
+   compare=false;place.value=s;month.value=s==='FL'?11:s==='IL'?9:6;model.value=s==='US'||s==='IL'?1:2
    time.value='all';skip.checked=false;draw()
   }
   for(const input of [place,month,model,time,skip])input.onchange=()=>{
-   if(place.value==='US'&&model.value==='2'){
-    if(input===model)place.value='WA'
-    else model.value=1
-   }
+   if(place.value==='US')model.value=1
    draw()
   }
   el('details').onclick=()=>modal.showModal()
@@ -215,7 +347,7 @@ const mountPatterns = (() => {
    place.focus({preventScroll:true})
    place.scrollIntoView({block:'center'})
   })
-  preset('US')
+  panel.restoreView()
  }
  return async(panel,hash)=>{
   if(panel.dataset.started)return
@@ -223,10 +355,18 @@ const mountPatterns = (() => {
   const status=panel.querySelector('#rad-load')
   status.textContent='Preparing monthly counts…'
   try{
-   const response=await fetch('./data/patterns.json')
-   if(!response.ok)throw Error()
-   const data=validate(await response.json(),hash)
-   install(panel,data)
+   // Fetch checks the published bytes before any values reach the charts.
+   async function read(name,digest){
+    const response=await fetch('./data/'+name+'.json',{integrity:'sha256-'+digest})
+    if(!response.ok)throw Error()
+    return response.json()
+   }
+   const [snapshot,historyFile]=await Promise.all([
+    read('patterns','9Gc2c1vFWdoKoopoO5JkQ/p7IL4c5t7Zx3xd2klcyj8='),
+    read('persistence','JUH6O221LIlxzvgFupjQnVIl2yIfxSxeSSJ4JosBftA=')
+   ])
+   const data=validate(snapshot,hash)
+   install(panel,data,validateHistory(historyFile,data,hash))
    panel.querySelector('#rad-ready').hidden=false
    status.hidden=true
   }catch{
