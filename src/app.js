@@ -121,10 +121,10 @@ function leaveLab(event){
 }
 async function routeLab(){
  const token=++labRequest;
- const visible=['#signal-lab','#pattern-radar'].includes(location.hash.split('?')[0]);
+ const visible=['#signal-lab','#pattern-radar','#time-machine'].includes(location.hash.split('?')[0]);
  if(!visible){
    if(!root.hidden)return;
-   if(lab)lab.hidden=true;
+   if(lab){lab.querySelector('#machine')?.pause?.();lab.hidden=true;}
    root.hidden=false;
    scene.setVisible(!folded&&S.page==='Overview');
    S.globes.forEach(g=>g.suspend?.(false));
@@ -176,11 +176,11 @@ labLink.addEventListener('click',event=>{
  routeLab();
 });
 root.addEventListener('click',event=>{
- const link=event.target.closest('a[href="#pattern-radar"]');
+ const link=event.target.closest('a[href="#pattern-radar"],a[href="#time-machine"]');
  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  labOrigin=link;
- history.pushState({labVisit:true},'','#pattern-radar');
+ history.pushState({labVisit:true},'',link.hash);
  routeLab();
 });
 window.addEventListener('hashchange',routeLab);
@@ -569,5 +569,5 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
 });
 async function boot(){sampleState('loading');try{await readWorkbookRows();if(S.source!=='sample')return;S.ds={name:'UFO Sightings CSV'};await refresh()}catch(e){if(S.source!=='sample')return;sampleState('failed');status.textContent='Cannot load the dataset: '+(e.message||e);btn('Retry loading',boot,view)}}
 draw();
-if(['#signal-lab','#pattern-radar'].includes(location.hash.split('?')[0]))routeLab();
+if(['#signal-lab','#pattern-radar','#time-machine'].includes(location.hash.split('?')[0]))routeLab();
 })();

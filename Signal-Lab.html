@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Lab · UFO Observatory</title>
-<link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/patterns.css">
+<link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/patterns.css"><link rel="stylesheet" href="src/time-machine.css">
 <body>
 <main class="lab">
 <header><span class="brand">UFO Observatory</span><a id="home" href="./index.html">Back to Observatory</a></header>
@@ -9,7 +9,7 @@
 <p>Explore reporting patterns, trace document releases or predict what investigators found.</p>
 </div>
 <p id="load-status" role="status">Loading the Signal Lab snapshot…</p>
-<nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button></nav>
+<nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button><button id="tm-tab">Time Machine</button></nav>
 <section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2>Do reports spike on holidays?</h2>
 <p class="lab-scope">50,530 US reports have usable clock times. The Overview includes another 319 US rows. Signal Lab excludes invalid times including 24:00. Dashboard filters and local files stay separate.</p>
 <p>Compare a date with the same weekday one week before and after. Remove the evening hours. Does the spike survive?</p>
@@ -109,9 +109,75 @@
  </div>
  <dialog id="rad-inspector"><form method="dialog"><button autofocus>Close ×</button></form><h3 id="rad-test-name"></h3><div id="rad-proof"></div></dialog>
 </section>
+<section class="panel" id="machine" hidden aria-labelledby="tm-title">
+ <div class="tm-head">
+  <div><div class="eyebrow">Historical replay</div><h2 id="tm-title">Time <em>Machine</em></h2></div>
+  <div class="tm-clocks" role="group" aria-label="Timeline">
+   <button data-clock="observed">Observed</button><button data-clock="posted">Posted</button><button data-clock="released">Disclosed</button>
+  </div>
+ </div>
+ <div id="tm-status" role="status">Preparing historical counts…</div>
+ <div id="tm-ready" hidden>
+  <div class="tm-toolbar">
+   <div id="tm-filters">
+    <select id="tm-place" aria-label="State"></select>
+    <select id="tm-step" aria-label="Playback interval"><option value="year">By year</option><option value="month">By month</option></select>
+    <select id="tm-year" aria-label="Year"></select>
+    <select id="tm-month" aria-label="Month" hidden></select>
+   </div>
+   <span id="tm-release-source" hidden>PURSUE · Disclosure Archives · 2026</span>
+   <div class="tm-actions"><button id="tm-share">Copy view link</button><button id="tm-reset">Reset</button></div>
+  </div>
+  <div role="status" id="tm-notice"></div><input id="tm-link" aria-label="Copy view link" readonly hidden>
+  <div class="tm-deck">
+   <div class="tm-stage" id="tm-stage">
+    <canvas id="tm-earth" aria-label="Draggable globe with state totals. Use the state selector or table for an accessible alternative."></canvas>
+    <div id="tm-globe-label"><span id="tm-geo"></span><strong id="tm-date"></strong></div>
+    <div class="tm-camera"><button id="tm-orbit" aria-pressed="false">Orbit</button><button id="tm-out" aria-label="Zoom globe out">−</button><button id="tm-in" aria-label="Zoom globe in">+</button><button id="tm-home">Recenter</button></div>
+    <div id="tm-map-note"></div>
+   </div>
+   <div class="tm-stage tm-paper" id="tm-paper" hidden>
+    <div class="tm-document"><small>Public record &nbsp; / &nbsp; PURSUE</small><b id="tm-batch"></b><span id="tm-release-date"></span><i></i><strong id="tm-files"></strong><span>Files listed in this release</span></div>
+   </div>
+   <div class="tm-readout">
+    <div id="tm-scope"></div>
+    <h3 id="tm-headline"></h3>
+    <div id="tm-metrics"></div>
+    <div id="tm-meter"><i></i></div>
+    <div id="tm-finding"></div>
+    <div id="tm-context"></div>
+    <a id="tm-source" target="_blank" rel="noopener noreferrer" hidden>Open release record ↗</a>
+    <details id="tm-age">
+     <summary>How long until posting?</summary>
+     <div id="tm-delays"></div>
+     <p>Days between the reported observation and the archive posting. This can include time before submission and processing time.</p>
+    </details>
+    <button id="tm-archive">Explore archive trails</button>
+   </div>
+  </div>
+  <div class="tm-transport">
+   <div class="tm-player"><button id="tm-prev" aria-label="Previous period">‹</button><button id="tm-play">Play</button><button id="tm-next" aria-label="Next period">›</button>
+    <select id="tm-speed" aria-label="Playback speed"><option value="2800">0.5×</option><option value="1400" selected>1×</option><option value="700">2×</option></select>
+   </div>
+   <label for="tm-slider" id="tm-period"></label><input type="range" min="0" id="tm-slider">
+  </div>
+  <div class="tm-chart">
+   <div class="tm-chart-header"><span id="tm-chart-label"></span><div id="tm-key"><span>Observed</span><span>Posted</span></div></div>
+   <div id="tm-bars" role="group" aria-label="Choose a period with the arrow keys"></div>
+  </div>
+  <div class="tm-stories"><span>Explore</span><button data-jump="dec">December 2009 · Posting surge</button><button data-jump="il">Illinois · October 2004</button><button data-jump="tail">2014 · Final postings</button><button data-jump="first">First disclosure</button></div>
+  <details id="tm-table"><summary id="tm-table-title">State totals for this period</summary><div id="tm-rows"></div></details>
+  <details><summary>Dates, sources and limits</summary>
+   <p>Observed uses the date in the report. Posted uses the date the archive posted it. Both follow the same 50,835 NUFORC reports dated 2000–2013 across the 50 states. The last posting in this snapshot was 8 May 2014. Posting totals exclude observations outside the study, even when posted during the study. No observation totals are available for 2014.</p>
+   <p>The globe uses approximate state label positions. Circle area encodes counts on a fixed scale for each interval. The map always shows all states, with the selected state highlighted. Count differences can reflect reporting or publication habits. Multiple reports may describe one event.</p>
+   <p>Disclosed follows nine PURSUE release dates listed in Disclosure Archives. File counts are separate from civilian reports. The independent Release 01 index has 162 entries, while Disclosure Archives lists 158 files. The two indexes count differently. No release is linked to an individual report.</p>
+   <p>Source links and attribution appear under Sources and snapshot quality. The timeline is independent of Overview filters, local files and the Kaggle sample.</p>
+  </details>
+ </div>
+</section>
 <details id="source-panel" hidden><summary>Sources and snapshot quality</summary>
 <p>Each experiment uses its own population. Pattern radar covers the 50 states, including 24:00 outside the evening band. Night shift uses US reports from the same historical snapshot as the NUFORC overview. The separate Kaggle sample is likely synthetic. Local CSV files do not enter these experiments.</p>
 <ul id="source-list"></ul></details>
 </main>
-<script defer src="src/patterns.js"></script><script defer src="src/signal-lab.js"></script>
+<script defer src="src/patterns.js"></script><script defer src="src/earth.js"></script><script defer src="src/time-machine.js"></script><script defer src="src/signal-lab.js"></script>
 </body></html>

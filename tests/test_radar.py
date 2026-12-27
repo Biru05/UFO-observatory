@@ -160,3 +160,7 @@ if __name__ == '__main__':
             page.set_default_timeout(6000)
             check(page)
         print('PASS',check.__name__)
+
+    # The Signal Lab suite also covers transitions between Radar and Time Machine.
+    from test_time_machine import run_history_checks
+    run_history_checks()
