@@ -2,6 +2,24 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 11 · Historical Time Machine
+
+Open **Signal Lab → Time Machine**, follow the replay link in the NUFORC Overview timeline, or use `#time-machine`. The player starts paused. Choose a state, year or month, use the scrubber, or play at half, normal or double speed. Switch between three timelines.
+
+- **Observed** groups the same 50,835 reports as Pattern radar by reported observation date in 2000–2013.
+- **Posted** groups those reports by the archive’s posting date. The final 542 postings fall in 2014 through 8 May. That partial year has no observation coverage in this cohort. A posting count excludes reports whose observations fall outside the study.
+- **Disclosed** follows nine 2026 PURSUE releases in the bundled Disclosure Archives snapshot. Its 602 listed files are independent of NUFORC report totals. Release 01 has 158 files in that catalogue and 162 entries in the separate index used in the reading room. These are separate inventories. There is no incident-level join.
+
+Try **December 2009 · Posting surge**. Of 1,169 reports posted in December, 65 describe observations in December and 1,104 describe earlier observations. Switching to Observed shows the 206 reports dated to December, including 141 posted later. The same-period categories compare calendar periods. **How long until posting?** groups elapsed days separately, which can include time before submission as well as processing. No mechanism or cause is inferred.
+
+Circle area represents counts on one scale for all states and both clocks at a given time interval. Locations are schematic state label positions. Drag, zoom, orbit or recenter the globe. The state list includes all 50 states even when the camera hides some markers. Selecting a state filters the bar chart and readout and highlights that state on the comparison map. The chart scale stays fixed across playback for the chosen state and interval. Zero counts and dates outside coverage are distinguished in the bar labels.
+
+Copy view link saves the active public timeline, period and state or release in the URL fragment. Playback and orbit pause on exit. The main dashboard can open Archive trails and return to the same period. The standalone Signal Lab omits that embedded archive shortcut. No private file, filter or filename enters the replay.
+
+### Reproduce the timeline
+
+Run `python scripts/time_machine.py /path/to/scrubbed.csv > /tmp/time-machine.json` from the root with the same pinned source as Radar. Compare with `data/time-machine.json`. The generator checks each state’s monthly observations against the approved annual series in `data/persistence.json`. The result contains aggregate counts and coverage metadata only. Review intentional changes and update the matching fetch integrity digest in `src/time-machine.js`. Run `python tests/test_time_machine.py` with Playwright and Chromium. The existing Signal Lab test command also runs these checks.
+
 ## Phase 10.5 · How often does a pattern repeat?
 
 In **Signal Lab → Pattern radar**, select **Illinois in October** and choose **Compare without this date**. The 249 October reports include 67 on 31 October 2004. Six of 14 years were above the equal daily benchmark. Excluding those reports and one calendar day changes the ratio from 1.44× to 1.09×. This is a descriptive sensitivity check selected after seeing the data. The original test and multiple-testing correction remain visible and unchanged.

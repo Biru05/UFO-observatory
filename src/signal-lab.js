@@ -35,17 +35,22 @@ $('source-list').append(civilian)
 nav.hidden=false
 $('source-panel').hidden=false
 const tabs=[...host.querySelectorAll('nav button')]
-const routes=['#signal-lab','#signal-lab?tab=time-vault','#signal-lab?tab=closed-cases','#pattern-radar']
+const routes=['#signal-lab','#signal-lab?tab=time-vault','#signal-lab?tab=closed-cases','#pattern-radar','#time-machine']
 function openTab(i,restore=false){
- const radar=$('radar')
+ const radar=$('radar'),machine=$('machine')
+ machine.pause?.()
  if(!restore){
-  const route=i===3&&radar.viewHash?radar.viewHash:routes[i]
+  const route=(i===3&&radar.viewHash)||(i===4&&machine.viewHash)||routes[i]
   history.replaceState(history.state,'',route)
  }
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- host.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
+ host.querySelectorAll(':scope > section.panel').forEach((s,j)=>s.hidden=i!==j)
  const isRadar=tabs[i].id==='radar-tab'
- host.classList.toggle('rad-open',isRadar)
+ host.classList.toggle('rad-open',isRadar||i===4)
+ if(i===4){
+  if(machine.restoreView)machine.restoreView()
+  else mountTimeMachine(machine,data)
+ }
  if(isRadar){
   if(radar.restoreView)radar.restoreView()
   else mountPatterns(radar,data.sources.nuforc.sha256)
@@ -53,7 +58,8 @@ function openTab(i,restore=false){
 }
 tabs.forEach((b,i)=>b.onclick=()=>openTab(i))
 host.restoreTab=()=>{
- const i=location.hash.split('?')[0]==='#pattern-radar'?3:routes.indexOf(location.hash)
+ const hash=location.hash.split('?')[0]
+ const i=hash==='#pattern-radar'?3:hash==='#time-machine'?4:routes.indexOf(location.hash)
  openTab(Math.max(i,0),true)
 }
 if(!document.getElementById('app'))window.addEventListener('hashchange',host.restoreTab)

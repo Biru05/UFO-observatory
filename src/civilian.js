@@ -269,6 +269,10 @@ const CivilianExplorer = (()=>{
         const expand=btn('',()=>modal('Reporting timeline',renderLine),left.hdr,'expand');
         expand.setAttribute('aria-label','Expand reporting timeline');icon(expand,'Expand');
         renderLine(left.p);
+        if(!s.local){
+          const replay=el('a','tm-launch','Time Machine · Replay US reports →',left.p);
+          replay.href='#time-machine';
+        }
       }
       if(d.counts.length)expandable('Country coverage','Drag to rotate · Select a country',p=>geo(p,s,d),[],layout);
       else{

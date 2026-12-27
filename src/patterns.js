@@ -1,6 +1,4 @@
-/* The radar consumes only the aggregate snapshot built by scripts/patterns.py. */
-const mountPatterns = (() => {
- const names = {
+const radarNames = Object.freeze({
   AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',
   CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',
   IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',
@@ -10,7 +8,10 @@ const mountPatterns = (() => {
   ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',
   RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',
   UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'
- }
+})
+/* The radar consumes only the aggregate snapshot built by scripts/patterns.py. */
+const mountPatterns = (() => {
+ const names={...radarNames}
  const states=Object.keys(names)
  names.US='All 50 states'
  const rows=[
