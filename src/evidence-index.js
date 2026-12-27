@@ -4,7 +4,31 @@ const EvidenceIndex=(()=>{
  const day=d=>dates.format(new Date(d))
  const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-')
  const gap=(a,b)=>Math.abs(Date.parse(a)-Date.parse(b))/86400000
+ const labels=Object.freeze({
+  record:'Documented reference',membership:'Index membership',repeat:'Same PDF',
+  month:'Monthly total',topic:'Shared topic',pattern:'Report pattern',context:'Agency and area'
+ })
+ const rules=Object.freeze({
+  all:['All links','Includes broad matches on agency and indexed area.'],
+  focused:['Focused','Hides broad agency and area matches. Keeps shared topics and report patterns.'],
+  sources:['Sources only','Keeps references, shared files, totals and index membership. Hides all comparisons.']
+ })
  function catalogue(){
+  // Validate this edition before resolving its position-based references.
+  const {files,places}=release01
+  if(files.length!==162||places.length!==8||!files[18][1].includes('COMETA')||
+     !files[30][1].includes('Serial 844')||!files[87][1].includes('PR31')||
+     reportGroups.length!==106||reportGroups.reduce((n,r)=>n+r[3],0)!==594)
+   throw Error('Unexpected evidence snapshot')
+  const denominators=new Map()
+  for(const [state,date,shape,n,total] of reportGroups){
+   const period=state+date.slice(0,7)
+   if(!Object.hasOwn(radarNames,state)||!/^20(?:0\d|1[0-3])-\d\d-\d\d$/.test(date)||
+      new Date(date).toISOString().slice(0,10)!==date||!shape||!Number.isInteger(n)||n<4||
+      !Number.isInteger(total)||total<n||denominators.has(period)&&denominators.get(period)!==total)
+    throw Error('Invalid report group')
+   denominators.set(period,total)
+  }
   const nodes=new Map(),adj=new Map()
   function add(id,title,short,icon,kind,meta,body,links=[],question=''){
    if(nodes.has(id))throw Error('Duplicate catalogue key')
@@ -12,10 +36,12 @@ const EvidenceIndex=(()=>{
    nodes.set(id,n);adj.set(id,new Map())
    return n
   }
-  function join(a,b,why,compare=false){
+  function join(a,b,why,type='record'){
+   if(!nodes.has(a)||!nodes.has(b)||!Object.hasOwn(labels,type)||!why)throw Error('Invalid edge')
+   const compare=['topic','pattern','context'].includes(type)
    if(a===b||adj.get(a).has(b))return
-   adj.get(a).set(b,{node:nodes.get(b),compare,why})
-   adj.get(b).set(a,{node:nodes.get(a),compare,why})
+   adj.get(a).set(b,{node:nodes.get(b),compare,why,type})
+   adj.get(b).set(a,{node:nodes.get(a),compare,why,type})
   }
   function pairs(list,fn){list.forEach((a,i)=>list.slice(i+1).forEach(b=>fn(a,b)))}
   const {cases,records,library,groups,uk,guide}=archiveIndex
@@ -47,13 +73,13 @@ const EvidenceIndex=(()=>{
   })
   join('rendlesham','trail-0','The UK catalogue identifies Rendlesham correspondence under DEFE 24/1948/1. The digits 1948 belong to the file reference.')
   join('trail-0','rendlesham-review','The archive entry and review reference the same named incident.')
-  join('trail-7','trail-8','Both finding aids name Richard F. Haines. The university collections are separately held.',true)
+  join('trail-7','trail-8','Both finding aids name Richard F. Haines. The university collections are separately held.','topic')
   add('uk','UK National Archives','UK archives','archive','Index','Five selected references','Files may include later correspondence as well as contemporary records.',[['UK UFO reports',uk]])
   add('guide','Bemidji State University','Bemidji guide','archive','Index','Five selected collections','A research guide to collections held at several institutions.',[['Open research guide',guide]])
-  records.forEach((r,i)=>join(r.topic?'uk':'guide','trail-'+i,r.topic?'This file is indexed in the UK National Archives guide.':'This collection is included in the Observatory’s selection from the Bemidji research guide.'))
+  records.forEach((r,i)=>join(r.topic?'uk':'guide','trail-'+i,r.topic?'This file is indexed in the UK National Archives guide.':'This collection is included in the Observatory’s selection from the Bemidji research guide.','membership'))
   const root='https://www.war.gov/medialink/ufo/release_1/'
   const portal='https://www.war.gov/UFO/release/01/'
-  const {places,files}=release01
+
   const indexed=[]
   files.forEach(([type,title,agency,area,path,media],i)=>{
    const key='file-'+i,agencyId='issuer-'+slug(agency),links=[]
@@ -67,7 +93,7 @@ const EvidenceIndex=(()=>{
     'PURSUE 01 · #'+(i+1)+' · '+agency,
     (area==='N/A'?'No location is indexed.':'Indexed location · '+area+'.')+' The title and location fields may differ. Check the original before drawing a geographic conclusion.',links)
    indexed.push({key,type,title,agency,area,path})
-   if(!nodes.has(agencyId))add(agencyId,agency,agency.replace('Department of ','Dept. of '),'archive','Index','PURSUE 01 · 8 May 2026',
+   if(agency!=='Agency unlisted'&&!nodes.has(agencyId))add(agencyId,agency,agency.replace('Department of ','Dept. of '),'archive','Index','PURSUE 01 · 8 May 2026',
     'The release index assigns '+files.filter(x=>x[2]===agency).length+' entries to this agency. A file can be related to multiple records.',[['Open release',portal]])
   })
   places.forEach((p,i)=>{
@@ -77,16 +103,25 @@ const EvidenceIndex=(()=>{
     [[ref,root+files[file][4]]])
    join('place-'+i,'file-'+file,ref+' is the reference for this account. The marker locates the named town or station.')
   })
-  pairs(indexed,(a,b)=>{
-   if(a.path&&a.path===b.path)join(a.key,b.key,'Both index entries point to the same PDF. Count that PDF only once.')
-  })
-  for(const f of indexed)join(f.key,'issuer-'+slug(f.agency),'The release index assigns this entry to '+f.agency+'. Agency membership does not establish a common incident.')
+  const byPDF=new Map()
+  for(const {key,path} of indexed){
+   if(!path?.toLowerCase().endsWith('.pdf'))continue
+   if(!byPDF.has(path))byPDF.set(path,[])
+   byPDF.get(path).push(key)
+  }
+  for(const keys of byPDF.values()){
+   if(keys.length<2)continue
+   for(const id of keys)nodes.get(id).samePDF=keys
+   pairs(keys,(a,b)=>join(a,b,'Both index entries point to the same PDF. Count that PDF only once.','repeat'))
+  }
+  // An absent issuer does not connect unrelated records. Keep each entry searchable.
+  for(const f of indexed)if(f.agency!=='Agency unlisted')join(f.key,'issuer-'+slug(f.agency),'The release index assigns this entry to '+f.agency+'. Agency membership does not establish a common incident.','membership')
   pairs(indexed,(a,b)=>{
    if(a.area!=='N/A'&&a.area===b.area&&a.agency===b.agency)
-    join(a.key,b.key,'Same indexed area ('+a.area+') and agency ('+a.agency+'). This field can refer to a region rather than an event location.',true)
+    join(a.key,b.key,'Same indexed area ('+a.area+') and agency ('+a.agency+'). This field can refer to a region rather than an event location.','context')
   })
   // Explicit, inspectable editorial comparisons. No incident IDs inferred.
-  function theme(ids,why){pairs(ids,(a,b)=>join(a,b,why,true))}
+  function theme(ids,why){pairs(ids,(a,b)=>join(a,b,why,'topic'))}
   theme(['newfoundland','place-0','place-1'],'Both descriptions involve flight crews. The dates and locations differ.')
   theme(['place-0','place-1','place-3'],'Both summaries mention a light in the sky. The terms come from the summaries, not a common classification system.')
   theme(['place-4','trail-3'],'Both accounts discuss radar and what responding crews could see.')
@@ -115,7 +150,7 @@ const EvidenceIndex=(()=>{
      monthTotal+' reports by observation date. Only groups with four or more reports for one shape on one day appear here.',[['Source snapshot',source]])
     month.month=node.month
    }
-   join(key,parent,'The '+n+' reports are part of this state’s '+monthTotal+' reports for '+m+'. The month is the denominator, not an additional observation.')
+   join(key,parent,'The '+n+' reports are part of this state’s '+monthTotal+' reports for '+m+'. The month is the denominator, not an additional observation.','month')
    return {key,state,date,shape,n}
   })
   pairs(clusters,(a,b)=>{
@@ -124,11 +159,51 @@ const EvidenceIndex=(()=>{
    const region=a.state===b.state
    if(!days||same&&(region||days<=7)){
     const shared=[!days&&'same recorded date',region&&'same state',same&&'same shape label'].filter(Boolean)
-    join(a.key,b.key,'NUFORC comparison · '+shared.join(', ')+(days?' · '+days.toLocaleString('en-US')+(days===1?' day apart.':' days apart.'):'.')+' State totals do not identify an exact location.',true)
+    join(a.key,b.key,'NUFORC comparison · '+shared.join(', ')+(days?' · '+days.toLocaleString('en-US')+(days===1?' day apart.':' days apart.'):'.')+' State totals do not identify an exact location.','pattern')
    }
   })
-  const neighbours=id=>[...adj.get(id).values()].sort((a,b)=>Number(a.compare)-Number(b.compare))
-  return {nodes,neighbours}
+  // Materialise each filter once. Component size includes the selected entry.
+  const views=new Map()
+  function build(rule){
+   if(views.has(rule))return views.get(rule)
+   const table=new Map(),sizes=new Map()
+   let links=0,components=0
+   for(const [id,map] of adj){
+    const edges=[...map.values()].filter(e=>{
+     if(rule==='all')return true
+     if(rule==='focused')return e.type!=='context'
+     return !e.compare&&(rule!=='unindexed'||e.type!=='membership')
+    })
+    table.set(id,edges)
+    links+=edges.length
+   }
+   for(const id of nodes.keys()){
+    if(sizes.has(id))continue
+    const queue=[id]
+    sizes.set(id,0)
+    for(const cur of queue){
+     for(const {node} of table.get(cur)){
+      if(sizes.has(node.id))continue
+      sizes.set(node.id,0)
+      queue.push(node.id)
+     }
+    }
+    for(const member of queue)sizes.set(member,queue.length)
+    components++
+   }
+   const view={table,sizes,links:links/2,components}
+   views.set(rule,view)
+   return view
+  }
+  const neighbours=(id,rule='all')=>build(rule).table.get(id)
+  function stats(id,rule){
+   const {table,sizes,components,links}=build(rule)
+   const direct=table.get(id).length,reach=sizes.get(id)-1
+   return {direct,indirect:reach-direct,reach,components,links}
+  }
+  if(nodes.size!==388||build('sources').links!==323||build('all').links!==1039||
+     build('focused').links!==591)throw Error('Unexpected relationship totals')
+  return {nodes,neighbours,stats}
  }
 
  // Linear scan only for the selected row. Never build an all-pairs private graph.
@@ -158,5 +233,5 @@ const EvidenceIndex=(()=>{
   }
   return {nodes:{get:id=>entry(byId.get(id))},neighbours,entry}
  }
- return {catalogue,local}
+ return {catalogue,local,labels,rules}
 })()

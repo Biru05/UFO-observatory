@@ -322,7 +322,7 @@ const CivilianExplorer = (()=>{
           if(s.local){
             const cell=el('td','',undefined,tr);
             cell.dataset.label='Compare';
-            const open=btn('Connect',()=>EvidenceSky.local(records,r,open),cell,'ec-connect');
+            const open=btn('Connect',()=>EvidenceBundle.local(records,r,open),cell,'ec-connect');
             open.setAttribute('aria-label','Connect row '+r.id);
           }
         }

@@ -180,7 +180,8 @@ root.addEventListener('click',event=>{
  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  labOrigin=link;
- history.pushState({labVisit:true},'',link.hash);
+ const resume=link.hash==='#constellation'&&lab?.querySelector('#constellation')?.viewHash;
+ history.pushState({labVisit:true},'',resume||link.hash);
  routeLab();
 });
 window.addEventListener('hashchange',routeLab);
