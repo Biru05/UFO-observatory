@@ -3,8 +3,8 @@ function mountSignalLab(host){
 const $=id=>host.querySelector('#'+id)
 const total=values=>values.reduce((sum,value)=>sum+value,0)
 
-async function loadSnapshot(){
- const response=await fetch('./data/signal-lab.json')
+async function loadSnapshot(retry=false){
+ const response=await fetch('./data/signal-lab.json',retry?{cache:'reload'}:{})
  if(!response.ok)throw Error('Snapshot request failed (HTTP '+response.status+').')
  const data=await response.json()
  if(data.schemaVersion!==1)throw Error('Unsupported snapshot version.')
@@ -12,14 +12,53 @@ async function loadSnapshot(){
   values.every(value=>Number.isInteger(value)&&value>=0)
  const days=Array.from($('day').options,option=>data.civilian.days[option.value])
  if(!days.every(day=>day?.length===3&&day.every(pair=>pair.length===2&&pair.every(validCounts)))||
-   !data.disclosure.releases.some(row=>row[0]===1)||
    total(data.aaro.outcomes.map(row=>row[1]))!==100){
   throw Error('Snapshot totals or required series are invalid.')
  }
  return data
 }
 
+// Verify each public batch separately from the civilian aggregates.
+function verifiedReleases(data){
+ const dates=['05-08','05-22','06-12','07-10','08-07','09-18','10-23','11-20','12-11']
+ const counts=[158,64,72,40,41,75,28,43,81]
+ const rows=data.disclosure?.releases
+ if(!Array.isArray(rows)||rows.length!==dates.length)return null
+ for(const [i,day] of dates.entries()){
+  const id=i+1,date='2026-'+day
+  const month=new Date(date).toLocaleString('en-US',{month:'long',timeZone:'UTC'}).toLowerCase()
+  const url='https://disclosurearchives.com/events/pursue-release-'+String(id).padStart(2,'0')+'-'+month+'-2026'
+  if(JSON.stringify(rows[i])!==JSON.stringify([id,date,counts[i],url]))return null
+ }
+ return rows
+}
 function start(data){
+let releases=verifiedReleases(data)
+const machinePanel=$('machine')
+function displayReleases(){
+ $('vault-error').hidden=$('tm-release-error').hidden=!!releases
+ $('vault-content').hidden=!releases
+ machinePanel.querySelector('[data-clock=released]').disabled=!releases
+ machinePanel.querySelector('[data-jump=first]').disabled=!releases
+ if(releases)setupVault(releases)
+}
+async function retryReleases(){
+ const retry=[$('vault-retry'),$('tm-retry')]
+ retry.forEach(btn=>{btn.disabled=true;btn.textContent='Checking…'})
+ try{
+  const next=verifiedReleases(await loadSnapshot(true))
+  if(!next)throw Error()
+  releases=next
+  displayReleases()
+  machinePanel.recoverReleases?.()
+  if(!machinePanel.hidden)machinePanel.querySelector('[data-clock=released]').focus()
+  else $('release').focus()
+ }catch{
+  retry.forEach(btn=>{btn.disabled=false;btn.textContent='Still unavailable · Retry releases'})
+ }
+}
+$('vault-retry').onclick=$('tm-retry').onclick=retryReleases
+displayReleases()
 const nav=host.querySelector('nav')
 const sourceNames={nuforc:'NUFORC snapshot',pursue:'PURSUE Release 01 CSV mirror',disclosure:'Disclosure Archives'}
 Object.entries(sourceNames).forEach(([key,name])=>{
@@ -40,7 +79,7 @@ function openTab(i,restore=false){
  const radar=$('radar'),machine=$('machine')
  machine.pause?.()
  if(!restore){
-  const route=(i===3&&radar.viewHash)||(i===4&&machine.viewHash)||routes[i]
+  const route=(i===3&&radar.requestedHash)||(i===4&&machine.requestedHash)||routes[i]
   history.replaceState(history.state,'',route)
  }
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -48,10 +87,12 @@ function openTab(i,restore=false){
  const isRadar=tabs[i].id==='radar-tab'
  host.classList.toggle('rad-open',isRadar||i===4)
  if(i===4){
+  machine.requestedHash=location.hash
   if(machine.restoreView)machine.restoreView()
-  else mountTimeMachine(machine,data)
+  else mountTimeMachine(machine,data,()=>releases)
  }
  if(isRadar){
+  radar.requestedHash=location.hash
   if(radar.restoreView)radar.restoreView()
   else mountPatterns(radar,data.sources.nuforc.sha256)
  }
@@ -67,7 +108,37 @@ host.restoreTab()
 let selected=21
 const pick=$('hour-select')
 for(let i=0;i<24;i++)pick.add(new Option(String(i).padStart(2,'0')+':00',i))
+let chosenYear=13
+function repeat(){
+ const mask=Number($('evening').checked)+2*Number($('round').checked)
+ const rows=data.civilian.annual?.[$('day').value]?.[mask]
+ $('ns-repeat').hidden=!rows
+ if(!rows)return
+ const host=$('ns-years')
+ const above=rows.filter(([a,b,c])=>2*b>a+c).length
+ $('ns-count').textContent=above+' of 14 years'
+ function inspect(i){
+  chosenYear=i
+  const [a,b,c]=rows[i]
+  $('ns-detail').textContent=(2000+i)+' · '+b+' reports vs '+((a+c)/2)+' nearby mean'
+  Array.from(host.children).forEach((bar,j)=>bar.setAttribute('aria-pressed',i===j))
+ }
+ if(!host.childElementCount)rows.forEach((_,i)=>{
+  const b=document.createElement('button')
+  b.textContent=String(i).padStart(2,'0')
+  b.onclick=()=>inspect(i)
+  host.append(b)
+ })
+ rows.forEach(([a,b,c],i)=>{
+  const button=host.children[i],mean=(a+c)/2
+  button.dataset.trend=b>mean?'above':b<mean?'below':'tie'
+  button.setAttribute('aria-label',(2000+i)+' · '+b+' reports vs '+mean+' nearby mean')
+  button.title=button.getAttribute('aria-label')
+ })
+ inspect(chosenYear)
+}
 function sky(){
+ repeat()
  const stop=$('evening').checked?20:24
  const [before,test,after]=data.civilian.days[$('day').value].map(pair=>pair[+$('round').checked].map((v,i)=>i<stop?v:0))
  const ref=test.map((_,i)=>(before[i]+after[i])/2)
@@ -106,7 +177,7 @@ function sky(){
 }
 for(const id of ['day','evening','round'])$(id).onchange=sky
 sky()
-const releases=data.disclosure.releases
+function setupVault(releases){
 const releaseOne=releases.find(([number])=>number===1)
 const releaseYear=new Date(releaseOne[1]).getUTCFullYear()
 const {rows,gapCounts}=data.pursue||{}
@@ -145,6 +216,7 @@ function batch(){
 }
 $('release').onchange=batch
 batch()
+}
 $('guess').oninput=()=>$('estimate').textContent=$('guess').value+'%'
 const balloonShare=data.aaro.outcomes.find(([label])=>label==='Balloons')[1]
 data.aaro.outcomes.forEach(([label,percent])=>{

@@ -2,6 +2,14 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 11.5 · Reading the timeline
+
+- **Posted** shows the number of posting dates and the share of reports on the busiest one. The national result pools reports by date before finding the maximum. December 2009 has 1,169 postings on one date. A period with no postings has no busiest-day share.
+- **Observed → How long until posting?** compares this period with the same period one year earlier. Select a 30, 60, 90 or 120 day window. All observations have at least 120 days before 8 May 2014. A warning identifies reports with less than 365 days of follow-up. The lag includes both submission and publication time.
+- **Night Shift → Does it repeat?** shows how often the date beats the mean of the two nearby weekdays. Select a year to read the counts. Up, down and equal signs indicate above, below and tied. Both checkboxes update all 14 years. With July 4 selected, 14 years fall above the comparison, or 11 after applying both exclusions. These are descriptive comparisons.
+- **Fit 50** includes Alaska and Hawaii. Recenter restores the starting camera or centres the selected state. The hover label follows the current frame. Playback controls now sit below the readout at all widths.
+- Signal Lab retains a pending shared view across tab switches and keeps civilian selections while exploring releases. Unavailable dates show a coverage message. Release metadata is checked against the current nine-entry inventory in `src/signal-lab.js`. If a release fails verification, both release displays offer a fresh request and civilian playback remains available.
+
 ## Phase 11 · Historical Time Machine
 
 Open **Signal Lab → Time Machine**, follow the replay link in the NUFORC Overview timeline, or use `#time-machine`. The player starts paused. Choose a state, year or month, use the scrubber, or play at half, normal or double speed. Switch between three timelines.
@@ -18,7 +26,7 @@ Copy view link saves the active public timeline, period and state or release in 
 
 ### Reproduce the timeline
 
-Run `python scripts/time_machine.py /path/to/scrubbed.csv > /tmp/time-machine.json` from the root with the same pinned source as Radar. Compare with `data/time-machine.json`. The generator checks each state’s monthly observations against the approved annual series in `data/persistence.json`. The result contains aggregate counts and coverage metadata only. Review intentional changes and update the matching fetch integrity digest in `src/time-machine.js`. Run `python tests/test_time_machine.py` with Playwright and Chromium. The existing Signal Lab test command also runs these checks.
+Run `python scripts/time_machine.py /path/to/scrubbed.csv /tmp/signal-lab.json > /tmp/time-machine.json` from the root with the same pinned source as Radar. Compare both outputs with `data/time-machine.json` and `data/signal-lab.json`. The optional second argument writes Night Shift annual groups in the order all hours, excluding evenings, excluding exact hours, then both exclusions. Each yearly triple holds the week before, chosen date and week after. The generator checks each state’s monthly observations against the approved annual series in `data/persistence.json`. The result contains aggregate counts and coverage metadata only. Review intentional changes and update the matching fetch integrity digest in `src/time-machine.js`. Run `python tests/test_time_machine.py` with Playwright and Chromium. The existing Signal Lab test command also runs these checks.
 
 ## Phase 10.5 · How often does a pattern repeat?
 

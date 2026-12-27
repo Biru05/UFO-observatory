@@ -39,6 +39,16 @@ def history_data():
                          'sameYear':43297,'postedLong':3176,'postedRecent':32222}.items():
         assert sum(sum(r[key]) for r in rows.values()) == expected
     assert sum(sum(r['posted'][168:]) for r in rows.values()) == 542
+    assert file['version'] == 2
+    assert file['density']['US'][119] == [1, 1169]
+    assert sum(days for days, peak in file['density']['US']) == 288
+    assert sum(sum(row['shortFollowup']) for row in rows.values()) == 4767
+    for code, row in rows.items():
+        for n, (days, peak) in zip(row['posted'], file['density'][code], strict=True):
+            assert (n == days == peak == 0) or (days + peak - 1 <= n <= days * peak)
+        for month, n in enumerate(row['observed']):
+            assert (row['observedRecent'][month] <= row['within60'][month] <=
+                    row['within90'][month] <= row['within120'][month] <= n)
     print('PASS historical cohort, Radar months, lag distributions and posting coverage')
 
 
@@ -132,9 +142,108 @@ def historical_recovery(p):
     expect(p.locator('#tm-headline')).to_contain_text('3,547')
 
 
+
+def phase115(p):
+    p.locator('.tm-launch').click()
+    expect(p.locator('#tm-headline')).to_contain_text('3,677')
+    p.wait_for_function("document.querySelector('#tm-earth').width>300")
+    # Stationary pointer while the year advances.
+    coords = p.evaluate("""()=>{
+      const {x,y,width:w,height:h}=document.querySelector('#tm-earth').getBoundingClientRect()
+      const camera={lon:-99,lat:39,radius:Math.min(w*1.02,h*1.56)}
+      const point=ObservatoryEarth.project(camera,-119.5,37,w,h)
+      return [x+point.x,y+point.y]
+    }""")
+    p.mouse.move(*coords)
+    expect(p.locator('#tm-hover')).to_contain_text('California · 562')
+    p.locator('#tm-next').evaluate('b=>b.click()')
+    expect(p.locator('#tm-hover')).to_contain_text('California · 516')
+    p.locator('#tm-fit').click()
+    p.locator('#tm-place').select_option('AK')
+    expect(p.locator('#tm-geo')).to_contain_text('Alaska')
+    p.locator('[data-jump=dec]').click()
+    expect(p.locator('#tm-days')).to_have_text('1 posting day')
+    expect(p.locator('#tm-share-day')).to_contain_text('100%')
+    p.locator('#tm-year').select_option('2014')
+    expect(p.locator('#tm-notice')).to_contain_text('Showing May 2014')
+    p.locator('[data-jump=il]').click()
+    for selector in ['[data-clock=released]', '#radar-tab', '#tm-tab', '[data-clock=observed]']:
+        p.locator(selector).click()
+    expect(p.locator('#tm-date')).to_have_text('Oct 2004')
+    expect(p.locator('#tm-place')).to_have_value('IL')
+    p.locator('#tm-reset').click()
+    p.locator('#tm-year').select_option('2013')
+    expect(p.locator('#tm-warning')).to_contain_text('4,767 of 6,056')
+    p.locator('#tm-age summary').click()
+    for days, numbers in [('30', '4,964 reports / 2012 · 4,783'), ('60', '5,691 reports / 2012 · 5,930'),
+                          ('90', '5,854 reports / 2012 · 6,022'), ('120', '5,897 reports / 2012 · 6,069')]:
+        p.locator('#tm-window').select_option(days)
+        expect(p.locator('#tm-comparison')).to_contain_text(numbers)
+    p.locator('.lab nav button').first.click()
+    expect(p.locator('#ns-count')).to_have_text('14 of 14 years')
+    p.locator('#evening').check()
+    p.locator('#round').check()
+    expect(p.locator('#ns-count')).to_have_text('11 of 14 years')
+    expect(p.locator('#ratio')).to_have_text('1.95×')
+
+
+def delayed_tabs(p):
+    base = p.url
+    for resource, slug, tab, ready in [
+        ('time-machine', '#time-machine?clock=posted&state=CA&year=2010&month=11', '#tm-tab', '#tm-ready'),
+        ('patterns', '#pattern-radar?state=IL&month=10', '#radar-tab', '#rad-ready')
+    ]:
+        routes = []
+        endpoint = '**/data/'+resource+'.json'
+        p.route(endpoint, lambda route: routes.append(route))
+        with p.expect_request(endpoint):
+            p.goto(base+'?test='+resource+slug)
+        p.locator('.lab nav button').first.click()
+        assert routes
+        routes[0].continue_()
+        p.wait_for_function("sel=>!document.querySelector(sel).hidden", arg=ready)
+        p.locator(tab).click()
+        expect(p.locator(ready)).to_be_visible()
+        assert slug in p.url
+        p.unroute(endpoint)
+
+
+def isolated_releases(p):
+    base = p.url
+    endpoint = '**/data/signal-lab.json'
+    for defect in ('missing', 'wrong-count'):
+        lab = json.loads((ROOT/'data/signal-lab.json').read_text())
+        if defect == 'missing':
+            lab['disclosure']['releases'].pop()
+        else:
+            lab['disclosure']['releases'][-1][2] += 100
+        p.route(endpoint, lambda route: route.fulfill(json=lab))
+        p.goto(base+'?test='+defect+'#time-machine?clock=released&release=9')
+        expect(p.locator('#tm-headline')).to_contain_text('3,677')
+        expect(p.locator('[data-clock=released]')).to_be_disabled()
+        p.unroute(endpoint)
+        p.locator('#tm-retry').click()
+        expect(p.locator('#tm-headline')).to_contain_text('602 files')
+        expect(p.locator('#tm-release-error')).to_be_hidden()
+
+
+def playback_layout(p):
+    p.goto(p.url+'#time-machine')
+    expect(p.locator('#tm-ready')).to_be_visible()
+    for w,h in [(320,640),(360,800),(375,812),(390,844),(412,915),(430,932),
+                (600,900),(768,1024),(820,1180),(844,390),(1024,768),(1280,900)]:
+        p.set_viewport_size({'width':w,'height':h})
+        assert p.evaluate("""()=>{
+          scrollTo(0,0)
+          const transport=document.querySelector('.tm-transport').getBoundingClientRect()
+          const deck=document.querySelector('.tm-deck').getBoundingClientRect()
+          return document.documentElement.scrollWidth<=innerWidth && transport.top>=deck.bottom
+        }"""), (w,h)
+
+
 def run_history_checks():
     history_data()
-    for check in (timeline, chronology, historical_recovery):
+    for check in (timeline, chronology, historical_recovery, phase115, delayed_tabs, isolated_releases, playback_layout):
         with dashboard(False) as p:
             p.set_default_timeout(7000)
             check(p)
