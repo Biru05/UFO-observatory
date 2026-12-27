@@ -109,3 +109,70 @@
  .rad-filters label:nth-child(4){grid-column:1/-1}
  #radar .rad-filters label:last-child{grid-column:1/-1;justify-content:start}
 }
+/* Public investigation and repeatability */
+.rad-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rad-tools,.rad-key,#rad-halves{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#rad-share,#rad-omit,#rad-reset{border-radius:24px;min-height:44px;font-size:.84rem}
+#rad-share,#rad-omit{color:var(--a);border-color:#9eeed460;background:#558d8426}
+#rad-share:hover,#rad-omit:hover{background:#659f944d}
+#rad-share-note:not(:empty){margin-top:12px;color:var(--a);font-size:.9rem}
+#rad-url{width:100%;color:var(--ink);background:#061b21;padding:10px;border:1px solid var(--line)}
+.rad-guide,.rad-context,#rad-summary,#rad-scale,#rad-peak-share{font-size:.83rem;color:#c2dcd6}
+.rad-guide{margin:-7px 0 14px}
+#rad-summary{color:var(--sand);margin:-4px 0 14px}
+.rad-card>.rad-context{margin:12px 0;padding:9px 12px;border-radius:10px;background:#8ce9d00e;border-left:2px solid #86d9ca}
+.rad-years{grid-column:1/-1;background:radial-gradient(ellipse at 0 0,#235b5b66,transparent 65%),#041b21ad}
+.rad-split{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(16px,2.5vw,34px);margin-top:20px}
+.rad-split>div{min-width:0}
+#rad-repeat,#rad-halves strong{color:var(--a)}
+#rad-annual{display:grid;position:relative;grid-template-columns:repeat(14,1fr);gap:clamp(2px,.45vw,7px);height:120px;margin:15px 0 30px;background:repeating-linear-gradient(to top,#b6f6f31a 0 1px,transparent 1px 25%)}
+#rad-annual:after{content:"";position:absolute;height:1px;bottom:var(--base);background:#fff;left:0;right:0;pointer-events:none}
+#rad-annual span{display:flex;align-items:end;justify-content:center;position:relative}
+#rad-annual i{width:78%;border-radius:4px 4px 0 0;background:linear-gradient(#efc889,#876244)}
+#rad-annual .above i{background:linear-gradient(#9cf1d6,#337874)}
+#rad-annual .missing:before{content:"–";color:var(--muted)}
+#rad-annual b{position:absolute;bottom:-22px;font-size:.75rem;font-weight:400;color:#c7deda}
+.rad-key,#rad-halves{font-size:.8rem;color:#bfd6d4;gap:16px}
+.rad-key span:before{content:"";display:inline-block;width:9px;height:9px;background:var(--a);margin-right:6px;border-radius:2px}
+.rad-key span:nth-child(2):before{background:var(--sand)}
+.rad-key span:last-child:before{background:white;height:1px;vertical-align:middle}
+#rad-halves{margin:16px 0 0;font-size:.9rem;gap:10px}
+#rad-halves span{padding:7px 11px;background:#8ed9c712;border-radius:10px}
+#rad-halves strong{margin-left:6px}
+.rad-peak{border-left:1px solid var(--line);padding-left:clamp(16px,2.5vw,34px)}
+#radar #rad-peak-date{margin:5px 0;font-size:1.45rem}
+.rad-track{height:5px;background:#b4ffef20;border-radius:4px;margin:12px 0 17px}
+#rad-fill{display:block;height:100%;background:var(--sand);border-radius:4px}
+#rad-sensitivity{font-size:.88rem;color:#ccdfdc;margin-top:12px}
+#rad-sensitivity div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#rad-sensitivity strong{font-size:1.1rem;color:var(--a)}
+#rad-sensitivity span{display:block;margin-top:6px;color:var(--muted)}
+#radar details.rad-data{padding:0;margin-top:10px;border:0}
+.rad-data summary{line-height:44px;font-size:.86rem}
+#radar table{width:100%;min-width:0;font-size:.84rem;text-align:right}
+#radar td,#radar th{padding:6px 3px;white-space:normal;text-align:right}
+#radar th:first-child{text-align:left}
+#radar th{position:static;background:transparent;color:var(--ink);font-weight:500}
+#radar :focus-visible{outline:2px solid #ffe0a8;outline-offset:3px}
+@media(max-width:900px){
+ .rad-split{grid-template-columns:1fr}
+ .rad-peak{border:0;border-top:1px solid var(--line);padding:14px 0 0}
+ .rad-key{gap:8px}
+}
+@media(max-width:480px){
+ #rad-annual b{font-size:.63rem}
+ #rad-halves span{padding:6px;font-size:.78rem}
+ #radar table{font-size:.75rem}
+ #radar .rad-tools button{padding:8px 10px;font-size:.78rem}
+ #radar select{min-height:46px}
+ .rad-context{font-size:.8rem}
+ #radar .rad-card>.rad-context{margin-bottom:10px}
+ #radar .rad-filters label:last-child{min-height:44px}
+}
+@media(max-width:374px){
+ #rad-bars{grid-template-columns:repeat(6,1fr);gap:3px}
+ #rad-bars button span{height:82px}
+ #rad-map{grid-template-columns:repeat(6,1fr);gap:5px}
+ #rad-map button{grid-area:auto!important;min-height:35px;font-size:.72rem}
+ #rad-omit{width:100%;padding-inline:6px}
+}

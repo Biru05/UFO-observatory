@@ -35,15 +35,29 @@ $('source-list').append(civilian)
 nav.hidden=false
 $('source-panel').hidden=false
 const tabs=[...host.querySelectorAll('nav button')]
-function openTab(i){
+const routes=['#signal-lab','#signal-lab?tab=time-vault','#signal-lab?tab=closed-cases','#pattern-radar']
+function openTab(i,restore=false){
+ const radar=$('radar')
+ if(!restore){
+  const route=i===3&&radar.viewHash?radar.viewHash:routes[i]
+  history.replaceState(history.state,'',route)
+ }
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  host.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j)
  const isRadar=tabs[i].id==='radar-tab'
  host.classList.toggle('rad-open',isRadar)
- if(isRadar)mountPatterns($('radar'),data.sources.nuforc.sha256)
+ if(isRadar){
+  if(radar.restoreView)radar.restoreView()
+  else mountPatterns(radar,data.sources.nuforc.sha256)
+ }
 }
 tabs.forEach((b,i)=>b.onclick=()=>openTab(i))
-openTab(location.hash==="#pattern-radar"?tabs.length-1:0)
+host.restoreTab=()=>{
+ const i=location.hash.split('?')[0]==='#pattern-radar'?3:routes.indexOf(location.hash)
+ openTab(Math.max(i,0),true)
+}
+if(!document.getElementById('app'))window.addEventListener('hashchange',host.restoreTab)
+host.restoreTab()
 let selected=21
 const pick=$('hour-select')
 for(let i=0;i<24;i++)pick.add(new Option(String(i).padStart(2,'0')+':00',i))

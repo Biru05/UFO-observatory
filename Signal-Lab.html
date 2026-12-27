@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Lab · UFO Observatory</title>
-<link rel="stylesheet" href="src/styles.css">
+<link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/patterns.css">
 <body>
 <main class="lab">
 <header><span class="brand">UFO Observatory</span><a id="home" href="./index.html">Back to Observatory</a></header>
@@ -30,23 +30,28 @@
 <section id="radar" class="panel" hidden aria-labelledby="rad-title">
  <div class="rad-top"><div><small>NUFORC &nbsp; / &nbsp; 50 US states &nbsp; / &nbsp; 2000–2013</small>
  <h2 id="rad-title">Which months stand out?</h2></div>
- <button id="rad-reset" disabled>Reset analysis</button></div>
+ <div class="rad-tools"><button id="rad-share" disabled>Copy view link</button><button id="rad-reset" disabled>Reset analysis</button></div></div>
+ <div id="rad-share-note" role="status"></div>
+ <input id="rad-url" aria-label="View link" readonly hidden>
  <p id="rad-load" role="status">Preparing monthly counts…</p>
  <div id="rad-ready" hidden>
   <div class="rad-filters">
    <label>Location<select id="rad-place"></select></label>
    <label>Month<select id="rad-month"></select></label>
-   <label>Expected pattern<select id="rad-model"><option value="1">Equal reports per day</option><option value="2">Match the other 49 states</option></select></label>
+   <label>Expected pattern<select id="rad-model" aria-describedby="rad-guide"><option value="1">Equal reports per day</option><option value="2">Match the other 49 states</option></select></label>
    <label>Recorded time<select id="rad-time"><option value="all">All hours</option><option value="other">Exclude evenings</option><option value="evening">Evenings only</option></select></label>
    <label><input id="rad-skip" type="checkbox">Omit July 4</label>
   </div>
+  <div class="rad-guide" id="rad-guide"></div>
   <div class="rad-layout">
    <div class="rad-card">
     <div class="rad-top"><h3 id="rad-area"></h3><span id="rad-flag"></span></div>
-    <div id="rad-result" aria-live="polite" aria-atomic="true"><strong id="rad-ratio"></strong><span id="rad-counts"></span></div>
+    <div id="rad-result" aria-live="polite" aria-atomic="true"><span class="rad-sr" id="rad-announce"></span><strong id="rad-ratio"></strong><span id="rad-counts"></span></div>
+    <div id="rad-summary"></div>
     <div class="rad-legend"><span>Reported</span><span>Expected</span><span>◆ Adjusted p &lt; .05</span></div>
     <div id="rad-bars" role="group" aria-label="Monthly counts. Use left and right arrows to select."></div>
     <div class="rad-foot" id="rad-explain"></div>
+    <details class="rad-data"><summary>Monthly counts</summary><table><thead><tr><th>Month</th><th>Reported</th><th>Expected</th></tr></thead><tbody id="rad-months"></tbody></table></details>
    </div>
    <div class="rad-card">
     <div class="rad-top"><h3 id="rad-grid-title"></h3><span id="rad-grid-count"></span></div>
@@ -54,25 +59,51 @@
     <div class="rad-scale"><span>Below</span><i></i><span>Above expected</span></div>
     <div id="rad-map-note" class="rad-foot" aria-live="polite"></div>
    </div>
+   <div class="rad-card rad-years">
+    <div class="rad-top"><h3>Does it repeat each year?</h3><span class="rad-context"></span></div>
+    <div class="rad-split">
+     <div>
+      <div class="rad-top"><strong id="rad-repeat"></strong><span id="rad-scale"></span></div>
+      <div id="rad-annual" aria-hidden="true"></div>
+      <div class="rad-key"><span>Above expected</span><span>At or below</span><span>1× expected</span></div>
+      <div id="rad-halves"></div>
+      <details class="rad-data"><summary>Yearly counts and ratios</summary>
+       <table><thead><tr><th>Year</th><th>Reported</th><th>Expected</th><th>Ratio</th></tr></thead><tbody id="rad-year-data"></tbody></table>
+       <p>Each year uses its own benchmark. Years without an eligible total have no ratio and are excluded from the count above expected. Period ratios pool the reports in each period.</p>
+      </details>
+     </div>
+     <div class="rad-peak">
+      <small>Busiest date</small>
+      <h3 id="rad-peak-date"></h3><div id="rad-peak-share"></div>
+      <div class="rad-track"><i id="rad-fill"></i></div>
+      <button id="rad-omit" aria-expanded="false" aria-controls="rad-sensitivity">Compare without this date</button>
+      <div id="rad-sensitivity" hidden role="status"></div>
+      <div class="rad-foot">One event can prompt many reports. This exploratory check keeps the original test and flag unchanged.</div>
+     </div>
+    </div>
+   </div>
    <div class="rad-card">
     <h3>Does it hold up?</h3>
+    <div class="rad-context"></div>
     <p class="rad-text">Change the time window. Evenings cover 20:00–23:59 as recorded.</p>
     <div id="rad-compare"></div>
     <div class="rad-foot" id="rad-impact"></div>
    </div>
    <div class="rad-card">
     <div class="rad-top"><h3>Statistical check</h3><button id="rad-details">Inspect test ↗</button></div>
+    <div class="rad-context"></div>
     <div id="rad-stats"></div>
     <div class="rad-foot" id="rad-caution"></div>
    </div>
   </div>
   <div id="rad-discover" class="rad-trails"></div>
-  <div class="rad-trails"><span>Explore</span><button data-example="US">July across the US</button><button data-example="WA">Washington in July</button><button data-example="FL">Florida in December</button></div>
+  <div class="rad-trails"><span>Explore</span><button data-example="US">July across the US</button><button data-example="IL">Illinois in October</button><button data-example="WA">Washington in July</button><button data-example="FL">Florida in December</button></div>
   <details><summary>How to read the radar and its limits</summary>
-   <p>The starting set is 50,835 NUFORC reports with one of the 50 state codes. It excludes seven DC and seven Puerto Rico records from the 50,849 US total. All years are pooled. Overview filters, private files and the Kaggle sample stay separate. Times marked 24:00 remain on their recorded date outside evenings.</p>
+   <p>The starting set is 50,835 NUFORC reports with one of the 50 state codes. It excludes seven DC and seven Puerto Rico records from the 50,849 US total. The main test pools 2000–2013. Night shift instead uses 50,530 US-coded reports with usable clock times. Overview filters, private files and the Kaggle sample stay separate. Times marked 24:00 remain on their recorded date outside evenings.</p>
    <p>Equal reports per day allocates the selected location’s total in proportion to the calendar days in each month, including leap days. The two-sided exact binomial test compares the recorded month count with that model. Omitting July 4 removes those reports and 14 dates from the year totals.</p>
-   <p>Match the other 49 states compares the selected state’s month share with the pooled share in the remaining states. The expected count uses that pooled share. A two-sided Fisher exact test uses state versus peers and selected month versus other months. Choosing this model from the national view starts with Washington. Returning to all states restores the calendar model.</p>
+   <p>Match the other 49 states compares the selected state’s month share with the pooled share in the remaining states. The expected count uses that pooled share. A two-sided Fisher exact test uses state versus peers and selected month versus other months. Select a state first to unlock this comparison. Returning to all states restores the calendar model.</p>
    <p>The state tiles show the proportional deviation from expected counts. Colour saturates at ±60%. Each diamond indicates a Holm-adjusted p-value below .05 across 7,272 tests covering all locations, months, models, time windows and July 4 options. The Wilson 95% interval describes one month’s share of reports before multiple-testing adjustment. It is not a range for the number of objects.</p>
+   <p>Yearly ratios use each year’s eligible calendar days or the share in the other states that year. The busiest date is the earliest date tied for the highest count. Dates with fewer than two reports are withheld. Comparing without that date removes the reports and exposure day from the calendar model, or removes that date from both groups in the state comparison. The date was selected after seeing the data. No new significance test is performed.</p>
    <p>Each test assumes independent reports. Repeat witnesses, shared events, daylight, weather, population and changes in reporting can all influence the result. A flagged difference is exploratory. It cannot establish a cause, a population rate or the probability of an extraterrestrial origin.</p>
   </details>
  </div>

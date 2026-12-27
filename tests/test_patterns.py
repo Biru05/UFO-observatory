@@ -57,5 +57,51 @@ def verify():
     print('PASS 7,272 exact tests and Holm adjustments')
 
 
+def check_history():
+    import base64
+    import hashlib
+    from datetime import date
+    code = (ROOT/'src/patterns.js').read_text()
+    for name in ['patterns','persistence']:
+        raw = (ROOT/'data'/f'{name}.json').read_bytes()
+        pin = base64.b64encode(hashlib.sha256(raw).digest()).decode()
+        assert f"read('{name}','{pin}')" in code, f'Unapproved {name} snapshot'
+    base = json.loads((ROOT/'data/patterns.json').read_text())
+    history = json.loads((ROOT/'data/persistence.json').read_text())
+    assert base['sha256'] == history['sha256']
+    bands = history['bands']
+    assert set(bands) == {'all','other','evening'}
+    for h,band in bands.items():
+        assert set(band) == set(base['data']['all0']['series'])
+        for state,rows in band.items():
+            assert len(rows) == 13
+            for i,(annual,peak) in enumerate(rows):
+                m = 6 if i == 12 else i
+                group = base['data'][h+str(int(i == 12))]
+                assert len(annual) == 14
+                assert sum(annual) == group['series'][state][m][0]
+                for y,n in enumerate(annual):
+                    assert isinstance(n,int) and n >= 0
+                    if h == 'all':
+                        assert n == sum(bands[t][state][i][0][y] for t in ['other','evening'])
+                    if state == 'US':
+                        assert n == sum(values[i][0][y] for k,values in band.items() if k != 'US')
+                    if i == 12:
+                        assert n <= rows[6][0][y]
+                if peak:
+                    day,top,ties,national = peak
+                    d = date.fromisoformat(day)
+                    assert 2000 <= d.year <= 2013 and d.month == m+1
+                    assert i != 12 or d.day != 4
+                    assert 2 <= top <= annual[d.year-2000] and ties >= 1
+                    assert top*ties <= sum(annual)
+                    assert top <= national <= band['US'][i][0][d.year-2000]
+                    if state == 'US':
+                        assert top == national
+    assert bands['all']['IL'][9][1] == ['2004-10-31',67,1,80]
+    print('PASS annual counts, source identity, peak date checks and file integrity')
+
+
 if __name__ == '__main__':
     verify()
+    check_history()
