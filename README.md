@@ -2,13 +2,23 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
-## Phase 12 · Evidence Constellation
+## Phase 12.5 · Evidence Constellation
 
-Open **Signal Lab → Constellation**, choose the link on the public Overview or Archive, or open `#constellation`. Start with **Five files, one flight**. Select an account to see the reason for its connection, expand the details or centre the graph on that item. **Trace path** finds a shortest path by number of links under the current filter. Try Tehran, then repeat with **Sources only**. The shared flight-crew topic disappears. **List view** offers the same records, reasons and actions. The diagram has no geographic or confidence scale.
+Open **Signal Lab → Constellation** or use `#constellation`. Start with **Syria · video & PDF**, then **Compare rules**. Six entries point to one mission PDF. Under Sources only you can reach 82 other records. Removing agency and catalogue links leaves five. The extra 77 come from a shared index. The graph cannot determine whether the witnesses or observations are independent.
 
-- **Solid lines** represent explicit catalogue relationships, references to a case, identical PDF paths, agency membership or a report group within a month. An agency can connect unrelated records. Several documents can describe one incident.
-- **Dashed lines** represent editorial topic comparisons, matching indexed areas and agencies, or similar NUFORC groups. The evidence card explains each rule. Paths do not demonstrate independent corroboration.
-- **Coverage** includes the 162 PURSUE Release 01 entries, the selected cases, documents and finding aids in the Reading Room and the civilian groups described below. The initial graph contains 389 entries, 327 source links and 716 similarities. A node can represent a case, document, medium, collection or aggregate. No incident total can be inferred from that count.
+| Rule | What stays visible | Links | Separate groups |
+| --- | --- | ---: | ---: |
+| All links | Everything, including 448 dotted matches on indexed area and agency | 1,039 | 37 |
+| Focused (default) | Source links, 17 shared topics and 251 NUFORC pattern comparisons | 591 | 37 |
+| Sources only | 21 references, 28 pairs sharing a PDF, 106 monthly totals and 168 index memberships | 323 | 94 |
+| Sources without indexes (diagnostic) | Source links after removing the 168 index memberships | 155 | 247 |
+
+- **Compare rules** counts each reachable entry once. Direct means one link from the centre. Indirect means the shortest path takes two or more links. Totals exclude the centre. Separate groups are connected components across the whole catalogue, including entries with no links. Removing a shortcut can make a direct neighbour indirect. An unchanged reach count can hide this change.
+- **Trace path** uses the fewest links under the selected rule. Try tracing Newfoundland to Tehran and switch to Sources only. A shared flight-crew topic is a research lead. Where a source path exists, the result checks whether it requires a shared index. A dotted link uses an area field that can cover a region as large as the Pacific Ocean.
+- **Browse** with the five investigations, mobile menu, search, keyboard or list view. Back and the trail return to previous centres under the current rule. Reset view restores Newfoundland in Focused. Public links preserve the rule, centre, selection and list or graph view. Older links selecting an area match open in All links with an explanation. Private comparisons have no sharing controls or history entries in the URL.
+- **Coverage** includes all 162 PURSUE Release 01 entries, selected case files, archive guides and historical civilian groups. Four entries without a listed issuer remain searchable under “Agency unlisted”. The previous placeholder node and its four artificial links were removed. The 388 entries represent a mixture of cases, files, indexes and aggregates. They cannot be counted as incidents.
+- **Repeated PDFs** are grouped by identical release paths. Nine shared paths cover 24 entries. Two links to a document do not count as two documents. Separate videos can cite the same PDF. Matching paths cannot detect copies at different URLs.
+- **Loading** starts when you open Constellation or request a local comparison. Only public mode needs the grouped report data. A failed download or mismatched snapshot offers a retry. Per-rule adjacency and component sizes are cached. Search renders 24 matches per batch. The diagram pauses outside the viewport and supports reduced motion.
 - **Civilian groups** use 50,835 NUFORC reports in the 50 US states from 2000 through 2013. The display threshold of four or more reports per recorded date, state and shape retains 106 groups covering 594 reports. Groups connect to the full monthly state total in Time Machine. Two groups are compared when they share a date, or when a specific shape matches and they share a state or fall within seven days. Other, Unknown and Unspecified are excluded from shape matching. These are exploratory rules. The threshold is independent of the statistical tests in Pattern radar.
 - **Private files** stay separate. Import a CSV and select **Archive → Connect** on a row. Only filtered rows within 30 calendar days that share a specific shape or fall within 50 km using two atlas-checked coordinate pairs qualify. A comparison scans the current selection. No private rows enter the public graph, history or links. The Kaggle demonstration sample is excluded.
 
