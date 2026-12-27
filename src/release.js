@@ -195,6 +195,12 @@ const ReleaseAtlas=(()=>{
         node('strong','',name,info);
         node('p','pr-note',agencyName+(area==='N/A'?'':' · '+area),info);
         const actions=node('div','pr-links','',row);
+        const review=releaseSerialReview(name,path);
+        if(review){
+          node('p','pr-note serial-review',review,info);
+          link(actions,'Release index',portal);
+          continue;
+        }
         if(id)link(actions,id==='1006119'?'Listen':'Watch','https://www.dvidshub.net/video/'+id);
         if(path)link(actions,type==='IMG'?'View image':id?'Related PDF':'Read PDF',root+path);
         if(!path&&!id)link(actions,'Find in index',portal);

@@ -79,7 +79,7 @@ function openTab(i,restore=false){
  const radar=$('radar'),machine=$('machine'),sky=$('constellation')
  machine.pause?.()
  if(!restore){
-  const route=(i===3&&radar.requestedHash)||(i===4&&machine.requestedHash)||(i===5&&sky.viewHash)||routes[i]
+  const route=(i===3&&radar.requestedHash)||(i===4&&machine.requestedHash)||(i===5&&(sky.requestedHash||sky.viewHash))||routes[i]
   history.replaceState(history.state,'',route)
  }
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -87,6 +87,7 @@ function openTab(i,restore=false){
  const isRadar=tabs[i].id==='radar-tab'
  host.classList.toggle('rad-open',isRadar||i===4||i===5)
  if(i===5){
+  sky.requestedHash=location.hash
   EvidenceBundle.open(sky,hash=>{machine.requestedHash=hash;openTab(4);$('tm-tab').focus()})
  }
  if(i===4){

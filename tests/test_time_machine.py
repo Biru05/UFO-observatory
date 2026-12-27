@@ -241,9 +241,31 @@ def playback_layout(p):
         }"""), (w,h)
 
 
+def posting_links(p):
+    base = p.url+'#time-machine?clock=observed&state=US&year=2009'
+    p.goto(base)
+    expect(p.locator('#tm-ready')).to_be_visible()
+    for days, count in [('30','1,580'),('60','2,550'),('90','3,107'),('120','3,386')]:
+        if not p.locator('#tm-age').evaluate('e=>e.open'):
+            p.locator('#tm-age summary').click()
+        p.locator('#tm-window').select_option(days)
+        expect(p.locator('#tm-comparison')).to_contain_text('2009 · '+count)
+        assert p.url == base+('' if days=='30' else '&window='+days)
+        p.reload()
+        expect(p.locator('#tm-ready')).to_be_visible()
+        expect(p.locator('#tm-window')).to_have_value(days)
+        expect(p.locator('#tm-comparison')).to_contain_text('2009 · '+count)
+    p.locator('#tm-reset').click()
+    expect(p.locator('#tm-window')).to_have_value('30')
+    assert p.url == base
+    p.goto(base+'&window=999')
+    expect(p.locator('#tm-notice')).to_contain_text('Unknown posting window')
+    expect(p.locator('#tm-comparison')).to_contain_text('2009 · 1,580')
+
+
 def run_history_checks():
     history_data()
-    for check in (timeline, chronology, historical_recovery, phase115, delayed_tabs, isolated_releases, playback_layout):
+    for check in (timeline, chronology, historical_recovery, phase115, delayed_tabs, isolated_releases, playback_layout, posting_links):
         with dashboard(False) as p:
             p.set_default_timeout(7000)
             check(p)

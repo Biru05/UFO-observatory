@@ -5,29 +5,31 @@ const EvidenceIndex=(()=>{
  const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-')
  const gap=(a,b)=>Math.abs(Date.parse(a)-Date.parse(b))/86400000
  const labels=Object.freeze({
-  record:'Documented reference',membership:'Index membership',repeat:'Same PDF',
+  pairing:'Index pairing',record:'Documented reference',membership:'Index membership',repeat:'Same PDF',
   month:'Monthly total',topic:'Shared topic',pattern:'Report pattern',context:'Agency and area'
  })
  const rules=Object.freeze({
   all:['All links','Includes broad matches on agency and indexed area.'],
   focused:['Focused','Hides broad agency and area matches. Keeps shared topics and report patterns.'],
-  sources:['Sources only','Keeps references, shared files, totals and index membership. Hides all comparisons.']
+  sources:['Sources only','Keeps references, pairings, shared files, totals and index membership. Hides all comparisons.']
  })
+ // Observed counts for represented months, pinned separately from report-groups.js.
+ // Regenerate with scripts/constellation.py --months after reviewing a snapshot update.
+ const monthlyTotals={"AL2003-06":7,"AZ2000-07":35,"AZ2000-08":27,"AZ2012-12":15,"CA2000-01":48,"CA2000-07":51,"CA2002-07":41,"CA2002-09":39,"CA2002-10":43,"CA2003-08":79,"CA2004-07":66,"CA2004-09":45,"CA2005-09":51,"CA2006-12":54,"CA2008-01":63,"CA2008-12":47,"CA2009-07":56,"CA2010-01":43,"CA2011-01":38,"CA2011-04":44,"CA2012-09":60,"CA2013-07":51,"CA2013-12":87,"CO2001-01":13,"CO2006-10":21,"CO2007-07":9,"FL2001-06":24,"FL2003-09":22,"FL2005-04":31,"FL2011-11":24,"FL2012-07":36,"FL2013-01":39,"FL2013-07":43,"FL2013-12":97,"GA2011-07":13,"IA2000-07":6,"IA2003-10":6,"IL2001-01":23,"IL2004-08":49,"IL2004-10":78,"IL2005-09":50,"IL2005-10":39,"IL2010-12":9,"IN2008-04":19,"IN2010-07":20,"MI2011-07":35,"MO2011-07":24,"MO2012-06":21,"NC2003-10":10,"NJ2001-07":16,"NJ2009-09":18,"NV2011-09":13,"NY2003-11":23,"NY2004-08":27,"NY2004-10":28,"NY2009-09":22,"NY2012-11":23,"OH2007-09":21,"OH2013-06":29,"OH2013-07":57,"OK2001-12":8,"OK2012-07":20,"PA2004-08":18,"PA2009-09":35,"PA2010-07":32,"PA2012-07":43,"PA2012-08":33,"SC2012-07":17,"SC2013-09":20,"TN2010-07":15,"TN2012-10":23,"TX2004-12":20,"TX2007-10":31,"TX2008-10":51,"WA2000-07":24,"WA2001-10":18,"WA2009-07":50,"WA2010-07":79,"WA2012-07":78,"WA2012-11":28,"WI2011-07":26}
  function catalogue(){
   // Validate this edition before resolving its position-based references.
   const {files,places}=release01
   if(files.length!==162||places.length!==8||!files[18][1].includes('COMETA')||
      !files[30][1].includes('Serial 844')||!files[87][1].includes('PR31')||
-     reportGroups.length!==106||reportGroups.reduce((n,r)=>n+r[3],0)!==594)
+     !files[79][1].startsWith('DOW-UAP-PR20,')||!files[35][1].startsWith('DOW-UAP-D12,')||
+     files[79][4]===files[35][4]||reportGroups.length!==106||reportGroups.reduce((n,r)=>n+r[3],0)!==594)
    throw Error('Unexpected evidence snapshot')
-  const denominators=new Map()
   for(const [state,date,shape,n,total] of reportGroups){
    const period=state+date.slice(0,7)
    if(!Object.hasOwn(radarNames,state)||!/^20(?:0\d|1[0-3])-\d\d-\d\d$/.test(date)||
       new Date(date).toISOString().slice(0,10)!==date||!shape||!Number.isInteger(n)||n<4||
-      !Number.isInteger(total)||total<n||denominators.has(period)&&denominators.get(period)!==total)
+      !Number.isInteger(total)||total<n||monthlyTotals[period]!==total)
     throw Error('Invalid report group')
-   denominators.set(period,total)
   }
   const nodes=new Map(),adj=new Map()
   function add(id,title,short,icon,kind,meta,body,links=[],question=''){
@@ -85,13 +87,15 @@ const EvidenceIndex=(()=>{
    const key='file-'+i,agencyId='issuer-'+slug(agency),links=[]
    const audio=media==='1006119'
    if(media)links.push([audio?'Listen to audio':'Watch video','https://www.dvidshub.net/video/'+media])
-   if(path)links.push([type==='IMG'?'View image':media?'Related PDF':'Open PDF',root+path])
+   const warning=releaseSerialReview(title,path)
+   if(path&&!warning)links.push([type==='IMG'?'View image':media?'Related PDF':'Open PDF',root+path])
    if(!links.length)links.push(['Release index',portal])
    const short=['COMETA','FBI serial 844'][[18,30].indexOf(i)]||title.match(/DOW-UAP-([A-Z]+\d+)/)?.[1]||title.slice(0,18)
    const kind=audio?'Audio':({VID:'Video',IMG:'Image',PDF:'Document'})[type]
-   add(key,title,short,media?'play':type==='IMG'?'sketch':'paper',kind,
+   const entry=add(key,title,short,media?'play':type==='IMG'?'sketch':'paper',kind,
     'PURSUE 01 · #'+(i+1)+' · '+agency,
     (area==='N/A'?'No location is indexed.':'Indexed location · '+area+'.')+' The title and location fields may differ. Check the original before drawing a geographic conclusion.',links)
+   if(warning)entry.warning=warning
    indexed.push({key,type,title,agency,area,path})
    if(agency!=='Agency unlisted'&&!nodes.has(agencyId))add(agencyId,agency,agency.replace('Department of ','Dept. of '),'archive','Index','PURSUE 01 · 8 May 2026',
     'The release index assigns '+files.filter(x=>x[2]===agency).length+' entries to this agency. A file can be related to multiple records.',[['Open release',portal]])
@@ -116,6 +120,8 @@ const EvidenceIndex=(()=>{
   }
   // An absent issuer does not connect unrelated records. Keep each entry searchable.
   for(const f of indexed)if(f.agency!=='Agency unlisted')join(f.key,'issuer-'+slug(f.agency),'The release index assigns this entry to '+f.agency+'. Agency membership does not establish a common incident.','membership')
+  // Release 01, row 80, PDF Pairing. Give the explicit reference priority over a broad area match.
+  join('file-79','file-35','The release index pairs PR20 with D12. These are separate PDFs. PR20 names Kuwait in its title and lists Iraq in the location field.','pairing')
   pairs(indexed,(a,b)=>{
    if(a.area!=='N/A'&&a.area===b.area&&a.agency===b.agency)
     join(a.key,b.key,'Same indexed area ('+a.area+') and agency ('+a.agency+'). This field can refer to a region rather than an event location.','context')
@@ -201,8 +207,8 @@ const EvidenceIndex=(()=>{
    const direct=table.get(id).length,reach=sizes.get(id)-1
    return {direct,indirect:reach-direct,reach,components,links}
   }
-  if(nodes.size!==388||build('sources').links!==323||build('all').links!==1039||
-     build('focused').links!==591)throw Error('Unexpected relationship totals')
+  if(nodes.size!==388||build('sources').links!==324||build('all').links!==1039||
+     build('focused').links!==592)throw Error('Unexpected relationship totals')
   return {nodes,neighbours,stats}
  }
 

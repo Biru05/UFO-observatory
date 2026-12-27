@@ -265,12 +265,14 @@ const mountTimeMachine=(()=>{
     if(index()===limit())stop()
    },+$('speed').value)
   }
+  const windows=['30','60','90','120']
   function updateHash(){
    const q=new URLSearchParams({clock:mode})
    if(isRelease())q.set('release',release+1)
    else{
     q.set('state',place);q.set('year',2000+Math.floor(month/12))
     if(monthly())q.set('month',month%12+1)
+    if(mode==='observed'&&$('window').value!=='30')q.set('window',$('window').value)
    }
    panel.viewHash='#time-machine?'+q
    panel.requestedHash=panel.viewHash
@@ -284,6 +286,14 @@ const mountTimeMachine=(()=>{
    const requested=q.get('clock')
    mode=Object.hasOwn(formats,requested)?requested:'observed'
    let message=''
+   if(mode==='observed'){
+    const days=q.get('window')
+    $('window').value=windows.includes(days)?days:'30'
+    if(days!==null){
+     $('age').open=true
+     if(!windows.includes(days))message='Unknown posting window. Showing 30 days.'
+    }
+   }
    if(isRelease()&&releases){
     const r=Number(q.get('release'))
     const ok=Number.isInteger(r)&&r>=1&&r<=releases.length
@@ -416,7 +426,7 @@ const mountTimeMachine=(()=>{
      text('comparison',label(i)+' · '+fmt(totalFor(key,i))+' reports'+
       (prev>=0?'  /  '+label(prev)+' · '+fmt(totalFor(key,prev)):'  /  No earlier year in the study'))
     }
-    $('window').onchange=compare
+    $('window').onchange=()=>{stop();compare();updateHash()}
     compare()
    }
    $('delays').innerHTML=[['0–30 days',recent],['31–364 days',current-recent-long],['365+ days',long]].map(([name,n])=>
@@ -481,7 +491,7 @@ const mountTimeMachine=(()=>{
   $('play').onclick=play
   $('speed').onchange=()=>{if(timer){stop();play()}}
   $('slider').oninput=e=>{stop();seek(+e.target.value)}
-  $('reset').onclick=()=>{stop();place='US';mode='observed';step='year';month=108;release=0;$('speed').value='1400';draw(true)}
+  $('reset').onclick=()=>{stop();place='US';mode='observed';step='year';month=108;release=0;$('speed').value='1400';$('window').value='30';$('age').open=false;draw(true)}
   panel.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
    stop();place='US';mode='posted';step='month'
    switch(b.dataset.jump){

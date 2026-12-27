@@ -198,7 +198,6 @@ tbody tr:hover{background:#c6f4e90c}
  .sub{font-size:.9rem}
  .series-readout span{display:none}
  .chart text{font-size:19px}
- .score-chart text{font-size:16px}
 }
 @media(max-width:550px){
  .shell,.lab{padding:0 14px 24px}
@@ -225,9 +224,8 @@ tbody tr:hover{background:#c6f4e90c}
  .chart text{font-size:22px}
  .chart{overflow:auto}
  .chart svg{min-width:0}
- .chart svg:not(:has(polyline)) text{font-size:19px}
+ .chart svg:not(:has(polyline),.score-chart) text{font-size:19px}
  .chart svg.score-chart{min-width:0}
- .chart svg.score-chart:not(:has(polyline)) text{font-size:20px}
  .chart svg:has(polyline){min-width:0}
  .chart:has(polyline){overflow:visible}
  .archive-navigation{flex-wrap:wrap}
@@ -1440,4 +1438,12 @@ body:has(.overlook){overflow-x:clip}
  .trail-controls input,.trail-controls select{grid-column:span 2;min-width:0;width:100%}
  .pursue .pr-tabs button{flex:1 1 42%;min-height:44px}
  .trail-detail .pr-links a,.trail-pair a{display:flex;align-items:center;min-height:36px}
+}
+
+.pr-note.serial-review,.ec .ec-body.serial-review{color:#ffe1a9;background:#412d1b8a;border-left:3px solid #edbd7a;border-radius:4px;padding:10px 12px;line-height:1.55}
+
+.responsive-plot{width:100%;min-width:0;container-type:inline-size}
+.responsive-plot .chart svg text{font-size:14px}
+@container (max-width:454px){
+ .responsive-plot .chart svg text{font-size:13px}
 }

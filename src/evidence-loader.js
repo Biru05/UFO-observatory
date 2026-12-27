@@ -24,7 +24,13 @@ const EvidenceBundle=(()=>{
   return Promise.all(jobs)
  }
  async function open(panel,replay){
-  if(panel.restoreView){panel.restoreView(location.hash);return}
+  // Keep the requested public location across slow downloads and retries.
+  const restore=()=>{
+   if(panel.hidden||panel.closest('[hidden]'))return
+   panel.restoreView(panel.requestedHash||location.hash)
+   delete panel.requestedHash
+  }
+  if(panel.restoreView){restore();return}
   if(panel.dataset.loading)return
   panel.dataset.loading='yes'
   const msg=document.createElement('p')
@@ -36,7 +42,7 @@ const EvidenceBundle=(()=>{
    await load(false)
    panel.replaceChildren()
    cleanup=EvidenceSky.mount(panel,replay)
-   if(!panel.hidden&&!panel.closest('[hidden]'))panel.restoreView(location.hash)
+   restore()
   }catch{
    cleanup?.()
    delete panel.restoreView

@@ -73,6 +73,27 @@ def test_monthly_chart_evidence_baseline_and_score_bands(dashboard):
     expect(chart).to_be_visible()
     assert "9–10:" in chart.get_attribute("aria-label")
     assert len(chart.locator("rect").all()) == 9
+    slider = page.locator('.responsive-plot .scrubber').first
+    slider.focus()
+    page.keyboard.press('Home')
+    for width in (320,360,390):
+        page.set_viewport_size({'width':width,'height':840})
+        page.evaluate("document.documentElement.style.fontSize='20px'")
+        page.wait_for_function("""() => {
+            const plots=[...document.querySelectorAll('.responsive-plot svg')]
+            return plots.length===2 && plots.every(g=>{
+                const rect=g.getBoundingClientRect()
+                return Math.abs(g.viewBox.baseVal.width-rect.width)<2 &&
+                    [...g.querySelectorAll('text')].every(t=>{
+                        const r=t.getBoundingClientRect()
+                        return parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a>=12 &&
+                            r.left>=rect.left-1 && r.right<=rect.right+1
+                    })
+            })
+        }""")
+        expect(slider).to_have_value('0')
+    page.evaluate("document.documentElement.style.fontSize=''")
+    page.set_viewport_size({'width':1280,'height':900})
     start_year = page.get_by_role("spinbutton", name="Start year")
     start_year.fill("2024")
     start_year.press("Tab")
@@ -315,6 +336,12 @@ def test_pursue_media_and_search(page):
     page.get_by_role("button", name="162 files").click()
     records = page.locator(".pr-record")
     expect(records).to_have_count(162)
+    expect(records.locator('.serial-review')).to_have_count(3)
+    for serial, linked in [(3,5),(4,3),(5,4)]:
+        row = records.filter(has_text=f'September 2023 Sighting - Serial {serial}')
+        expect(row.locator('.serial-review')).to_contain_text(f'filename says Serial {linked}')
+        expect(row.locator('a[href$=".pdf"]')).to_have_count(0)
+        expect(row.locator('a')).to_contain_text('Release index')
     kind = page.get_by_label("File type")
     for key, count in [("PDF",120),("IMG",14),("VID",28)]:
         kind.select_option(key)
@@ -826,7 +853,23 @@ def test_atlas_local_mobile(page):
 
 
 def test_atlas_sample(page):
-    page.locator(".filters select").first.select_option("India")
+    # Force one asynchronous yield before the first row, then cancel the refresh.
+    page.evaluate("""() => {
+        const country=document.querySelector('.filters select')
+        const [nu,sample]=document.querySelectorAll('.origin-tabs button')
+        let t=0
+        performance.now=()=>t+=20
+        try{
+            country.value='India'
+            country.dispatchEvent(new Event('change'))
+            nu.click()
+            sample.click()
+        }finally{delete performance.now}
+    }""")
+    expect(page.locator('.kpi strong').first).to_have_text('12,543')
+    page.get_by_role('button', name='Archive', exact=True).click()
+    expect(page.locator('.archive-records .status')).to_contain_text('12,543 matching records')
+    page.get_by_role('button', name='Overview', exact=True).click()
     expect(page.locator(".kpi").first).to_contain_text("12,543")
     page.get_by_role("button", name="Atlas", exact=True).click()
     modal = page.locator(".atlas")

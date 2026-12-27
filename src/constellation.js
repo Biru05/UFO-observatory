@@ -82,7 +82,7 @@ const EvidenceSky=(()=>{
   const {rules,labels}=EvidenceIndex
   const relationLabel=e=>labels[e.type]||'Local comparison'
   const key=e=>e.node?.id??String(e.row.id)
-  let anchor,selected,edges=[],filtered=[],page=0,rule='focused',list=false,trail=[],limit=8,termsById
+  let anchor,selected,edges=[],filtered=[],matches=[],page=0,rule='focused',list=false,trail=[],limit=8,termsById
   const start=isLocal?String(personal.row.id):'newfoundland'
   host.classList.add('ec')
   const header=make(host,'div','ec-row ec-header')
@@ -137,9 +137,22 @@ const EvidenceSky=(()=>{
    b.setAttribute('aria-description',description)
   }
   modes.hidden=isLocal
-  const switcher=button(controls,'List view',()=>{list=!list;render()})
+  const switcher=button(controls,'List view',()=>{
+   const offset=firstOffset()
+   list=!list
+   load(anchor.id,selected,Math.floor(offset/pageSize()))
+   switcher.focus({preventScroll:true})
+  })
   const explanation=make(left,'div','ec-definition')
   explanation.hidden=isLocal
+  const searchBar=make(left,'div','ec-search ec-neighbours')
+  const query=make(searchBar,'input')
+  query.type='search'
+  query.placeholder='Search connections'
+  query.setAttribute('aria-label','Search connections')
+  query.autocomplete='off'
+  const clear=button(searchBar,'Clear',()=>{query.value='';narrow();query.focus()})
+  const range=make(searchBar,'span','ec-range')
   const field=make(left,'div','ec-field')
   const scene=make(field,'div','ec-scene')
   const count=make(left,'div','ec-row ec-counts')
@@ -170,13 +183,27 @@ const EvidenceSky=(()=>{
    'This view uses only the rows currently matching your Archive filters. Each row is compared with the centre using recorded calendar dates. Unknown, other and unspecified shapes cannot match by shape.',
    'Distance uses the supplied coordinates only when both cities passed the reference checks. Matches on both shape and distance appear first, then the smallest date gaps. The points in this diagram have no geographic scale.'
   ]:[
-   'Each point represents one catalogue entry, case, collection, or aggregate. The rings arrange them for reading. Distance and brightness do not measure confidence. A solid link can indicate the same PDF, membership in an index, a cited reference or a reporting group within a month. Several files can repeat one account.',
-   'Focused keeps shared topics from the archive descriptions and report patterns. All links adds 448 agency and area comparisons. Sources only removes all similarities. Trace path uses the fewest links under the selected rule. An agency or collection can connect unrelated records. The four entries with no listed agency remain searchable without linking them by the missing value.',
+   'Each point represents one catalogue entry, case, collection, or aggregate. The rings arrange them for reading. Distance and brightness do not measure confidence. A solid link can indicate an explicit index pairing, the same PDF, membership in an index, a cited reference or a reporting group within a month. Several files can repeat one account.',
+   'Focused keeps shared topics from the archive descriptions and report patterns. All links adds 447 agency and area comparisons. Sources only removes all similarities. Trace path uses the fewest links under the selected rule. An agency or collection can connect unrelated records. The four entries with no listed agency remain searchable without linking them by the missing value.',
    'NUFORC contributes 106 groups of at least four reports with the same recorded date, state and shape, from 50,835 reports across the 50 states in 2000–2013. Groups match on date, or on a specific shape plus the same state or a gap of at most seven days. Unknown, other and unspecified labels do not match by shape. The monthly context includes every shape and smaller groups.',
    'PURSUE Release 01 uses the 162-entry index. The Greer library, UK National Archives and university guides are separate sources. Open the references on individual records to review them online. The Kaggle demonstration sample is excluded.'
   ]
   paras.forEach(t=>make(methods,'p','',t))
   function status(text=''){message.textContent=text;copied.hidden=true}
+  // A list search narrows the visible rows only. Rule totals always refer to the full graph.
+  const pageSize=()=>list&&!isLocal?20:field.clientWidth<520?4:8
+  function firstOffset(){
+   return matches===filtered?page*limit:Math.max(0,filtered.indexOf(matches[page*limit]))
+  }
+  function narrow(){
+   const words=fold(query.value).trim().split(/\s+/).filter(Boolean)
+   matches=words.length?filtered.filter(({node,why,type})=>{
+    const text=fold([node.title,node.id,node.short,node.kind,node.meta,labels[type],why].join(' '))
+    return words.every(word=>text.includes(word))
+   }):filtered
+   page=0;selected=null;status();render()
+  }
+  query.oninput=narrow
   function goBack(i){
    if(i<0)return
    const last=trail[i]
@@ -206,7 +233,8 @@ const EvidenceSky=(()=>{
    if(selected)q.set('item',selected)
    q.set('links',rule)
    if(list)q.set('view','list')
-   if(page&&!selected)q.set('offset',page*limit)
+   // Never put search text in a link. A selection takes priority over a page offset.
+   if(!selected&&firstOffset())q.set('offset',firstOffset())
    host.viewHash='#constellation?'+q
    if(location.hash.split('?')[0]==='#constellation'&&location.hash!==host.viewHash)
     history.replaceState(history.state,'',host.viewHash)
@@ -221,7 +249,9 @@ const EvidenceSky=(()=>{
    anchor=nodes.get(id)
    edges=graph.neighbours(id)
    filtered=isLocal?edges:graph.neighbours(id,rule)
-   limit=field.clientWidth<520?4:8
+   matches=filtered
+   query.value=''
+   limit=pageSize()
    const k=pick?filtered.findIndex(e=>key(e)===pick):-1
    selected=k<0?null:pick
    page=k<0?Math.min(at,Math.max(0,Math.ceil(filtered.length/limit)-1)):Math.floor(k/limit)
@@ -229,7 +259,7 @@ const EvidenceSky=(()=>{
   }
   function move(id){
    if(id!==anchor.id){
-    trail.push({id:anchor.id,pick:selected,offset:page*limit})
+    trail.push({id:anchor.id,pick:selected,offset:firstOffset()})
     if(trail.length>50)trail.shift()
    }
    load(id)
@@ -247,10 +277,11 @@ const EvidenceSky=(()=>{
   }
   function flip(n){
    page+=n;selected=null;status();render()
-   if((n<0?prev:next).disabled)(n<0?next:prev).focus({preventScroll:true})
+   if(list)scene.querySelector('button:not(.ec-centre)')?.focus()
+   else if((n<0?prev:next).disabled)(n<0?next:prev).focus({preventScroll:true})
   }
   function current(){
-   return filtered.slice(page*limit,page*limit+limit).map(e=>e.node?e:{...e,node:graph.entry(e.row)})
+   return matches.slice(page*limit,page*limit+limit).map(e=>e.node?e:{...e,node:graph.entry(e.row)})
   }
   function select(id){
    selected=id===anchor.id?null:id
@@ -270,6 +301,7 @@ const EvidenceSky=(()=>{
    const text=e?relationLabel(e):'In focus'
    make(top,'span','ec-kicker',text)
    announce.textContent=e?e.node.title+'. '+text+'. '+e.why:
+    !searchBar.hidden?anchor.title+'. '+range.textContent:
     anchor.title+'. '+(isLocal?'':rules[rule][0]+'. ')+filtered.length+' connections. Page '+(page+1)+' of '+Math.max(1,Math.ceil(filtered.length/limit))+'.'
    const expand=button(top,'',()=>{
     const dlg=popup(host,'Record details')
@@ -289,6 +321,7 @@ const EvidenceSky=(()=>{
     make(why,'b','','Linked to '+anchor.short)
     make(why,'div','',e.why)
    }
+   if(n.warning)make(parent,'p','ec-body serial-review',n.warning)
    make(parent,'p','ec-body',n.body)
    if(n.samePDF){
     const badge=make(parent,'div','ec-repeat')
@@ -314,6 +347,7 @@ const EvidenceSky=(()=>{
    }
    if(e){
     button(actions,'Centre on this record',()=>{leave();move(n.id);focusCentre()},'ec-main','network')
+    if(!large&&list)button(actions,'Back to selected row',()=>scene.querySelector('[aria-pressed=true]')?.focus())
     if(!large)button(actions,'Return to centre',()=>{select(anchor.id);focusCentre()})
    }
    if(n.month){
@@ -384,7 +418,11 @@ const EvidenceSky=(()=>{
    scene.replaceChildren();scene.scrollTop=0;scene.classList.toggle('ec-list',list)
    scene.classList.toggle('ec-small',!list&&limit===4)
    const visible=current()
-   const total=Math.ceil(filtered.length/limit)
+   searchBar.hidden=isLocal||!list||!filtered.length
+   clear.disabled=!query.value
+   const span=visible.length?(page*limit+1)+'–'+(page*limit+visible.length)+' of '+matches.length:'0'
+   range.textContent=span+(matches===filtered?' connections':' matches · '+filtered.length+' connections')
+   const total=Math.ceil(matches.length/limit)
    pager.hidden=total<=1;indicator.textContent=(page+1)+' / '+total
    prev.disabled=page===0;next.disabled=page+1>=total
    const direct=isLocal?0:filtered.filter(e=>!e.compare).length
@@ -416,8 +454,12 @@ const EvidenceSky=(()=>{
     point(anchor,0,0,null)
     visible.forEach(e=>point(e.node,0,0,e))
    }
-   if(!visible.length)make(scene,'div','ec-empty',edges.length?'No connections under this rule. Try All links.':'No other record is linked here.')
+   if(!visible.length)make(scene,'div','ec-empty',filtered.length?'No matching connections. Try another search or clear the filter.':edges.length?'No connections under this rule. Try All links.':'No other record is linked here.')
    inspect()
+   if(list&&selected){
+    const row=scene.querySelector('[aria-pressed=true]')
+    scene.scrollTop=Math.max(0,row.offsetTop-(scene.clientHeight-row.offsetHeight)/2)
+   }
    if(refocus){
     const buttons=[...scene.querySelectorAll('button')]
     const target=buttons.find(b=>b.dataset.id===active.dataset.id)||buttons[0]
@@ -536,7 +578,7 @@ const EvidenceSky=(()=>{
    rule=Object.hasOwn(rules,mode)?mode:legacy?'all':'focused'
    list=q.get('view')==='list'
    const offset=Number(q.get('offset'))
-   const at=Number.isSafeInteger(offset)&&offset>0?Math.floor(offset/(field.clientWidth<520?4:8)):0
+   const at=Number.isSafeInteger(offset)&&offset>0?Math.floor(offset/pageSize()):0
    load(id,item,at)
    if(!nodes.has(requested))status(requested==='issuer-agency-unlisted'?
     'Unlisted agencies no longer form a group. Search for “Agency unlisted” to see the four separate files.':'Unrecognised record. Showing Newfoundland.')
@@ -551,8 +593,8 @@ const EvidenceSky=(()=>{
    if(width===w&&height===hgt)return
    w=width;hgt=height
    const offset=page*limit
-   limit=w<520?4:8
-   const k=selected?filtered.findIndex(e=>key(e)===selected):offset
+   limit=pageSize()
+   const k=selected?matches.findIndex(e=>key(e)===selected):offset
    page=Math.floor(Math.max(0,k)/limit)
    render()
   })
