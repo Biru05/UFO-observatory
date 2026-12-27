@@ -249,6 +249,8 @@ def recovery(page):
     page.unroute('**/constellation.js')
     page.get_by_text('Retry catalogue').click()
     expect(page.locator('.ec-card')).to_contain_text('FBI')
+    expect(page.locator('.ec-range')).to_contain_text('21–40 of 56')
+    expect(page.locator('.ec-modes [aria-pressed=true]')).to_have_text('Sources only')
 
 
 def provenance(page):

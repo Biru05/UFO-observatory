@@ -95,6 +95,8 @@ function sampleScope(){
 }
 function sampleState(state){
  S.sampleState=state;
+ // Redraw before suspending the new background globe under an already open Atlas.
+ if(state==='ready')draw();
  if(S.atlas&&S.source==='sample'){
    S.atlas.sync(sampleScope());
    scene.setVisible(false);
@@ -349,11 +351,22 @@ async function refresh(){
  status.textContent='Reading the archive…';
  view.classList.add('loading');
  try{
- const result=await aggregate(S);
- if(v!==S.version||S.source!=='sample'||key!==sampleKey(S))return;
- S.cache={...result,key};stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;status.textContent='';
- sampleState('ready');draw();
-}catch(e){if(v===S.version){sampleState('failed');status.textContent='Unable to query the archive: '+(e.message||e);view.textContent='';btn('Retry',refresh,view)}}finally{if(v===S.version)view.classList.remove('loading')}}
+  const result=await aggregate(S);
+  if(v!==S.version||S.source!=='sample'||key!==sampleKey(S))return;
+  S.cache={...result,key};
+  stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
+  status.textContent='';
+  sampleState('ready');
+ }catch(e){
+  if(v!==S.version)return;
+  sampleState('failed');
+  status.textContent='Unable to query the archive: '+(e.message||e);
+  view.textContent='';
+  btn('Retry',refresh,view);
+ }finally{
+  if(v===S.version)view.classList.remove('loading');
+ }
+}
 function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}

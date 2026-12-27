@@ -234,7 +234,8 @@ const EvidenceSky=(()=>{
    q.set('links',rule)
    if(list)q.set('view','list')
    // Never put search text in a link. A selection takes priority over a page offset.
-   if(!selected&&firstOffset())q.set('offset',firstOffset())
+   const offset=firstOffset()
+   if(!selected&&offset)q.set('offset',offset)
    host.viewHash='#constellation?'+q
    if(location.hash.split('?')[0]==='#constellation'&&location.hash!==host.viewHash)
     history.replaceState(history.state,'',host.viewHash)
@@ -421,7 +422,9 @@ const EvidenceSky=(()=>{
    searchBar.hidden=isLocal||!list||!filtered.length
    clear.disabled=!query.value
    const span=visible.length?(page*limit+1)+'–'+(page*limit+visible.length)+' of '+matches.length:'0'
-   range.textContent=span+(matches===filtered?' connections':' matches · '+filtered.length+' connections')
+   const count=filtered.length===1?' connection':' connections'
+   const results=matches.length===1?' match':' matches'
+   range.textContent=span+(matches===filtered?count:results+' · '+filtered.length+count)
    const total=Math.ceil(matches.length/limit)
    pager.hidden=total<=1;indicator.textContent=(page+1)+' / '+total
    prev.disabled=page===0;next.disabled=page+1>=total
