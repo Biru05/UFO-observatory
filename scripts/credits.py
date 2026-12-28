@@ -19,7 +19,10 @@ def directory():
                 titles[key].append((agency or 'Agency unlisted') + ' · ' + name)
     clips = {'2VN3omlVqxk':'Tetra, Blob and Bright Star', '3IBIJk2Pirk':'Tic Tac and Beam',
              '735HfB84O54':'Cylinder', 'aPYUrXe8kzk':'Manta Ray'}
-    collections = {'archives.library.rice.edu':'Haines · Rice University',
+    collections = {'www.kaggle.com':'Kaggle datasets · exact practice listing unverified',
+                   'd3js.org':'D3.js · Mike Bostock and contributors',
+                   'skywatcher.ai':'Skywatcher · Tetra',
+                   'archives.library.rice.edu':'Haines · Rice University',
                    'archiveswest.orbiscascade.org':'Haines · University of Wyoming',
                    'library.osu.edu':'Jones · Ohio State University',
                    'lib.arizona.edu':'McDonald · University of Arizona',

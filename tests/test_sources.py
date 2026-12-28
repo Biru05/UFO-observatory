@@ -25,6 +25,8 @@ class SourceTests(unittest.TestCase):
         html = (root/'credits.html').read_text()
         self.assertEqual(html, credits.render(html), 'Run python scripts/credits.py')
         self.assertEqual(html.count('<li><a href='), len(check_sources.inventory()))
+        self.assertFalse(any(urlsplit(u).path.lower().endswith('.csv') for u in check_sources.inventory()))
+        self.assertIn('https://www.kaggle.com/datasets', check_sources.inventory())
         self.assertNotIn('blob/main/scrubbed.csv', html)
         for path in ('src/vendor/NOTICE.txt', 'src/vendor/SOFTWARE.txt'):
             self.assertIn(path, html)

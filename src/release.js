@@ -212,7 +212,7 @@ const ReleaseAtlas=(()=>{
     node('span','','Release 01 index · Separate from practice data',footer);
     link(footer,'First release article',releaseArticles[0]);
     link(footer,'Follow-up article',releaseArticles[1]);
-    link(footer,'Index mirror','https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv');
+    link(footer,'Index project','https://github.com/DenisSergeevitch/UFO-USA');
     link(footer,'GeoNames','https://www.geonames.org/');
     link(footer,'CC BY 4.0','https://creativecommons.org/licenses/by/4.0/');
     const trails=archiveTrails(dlg,{node,button,link,select});

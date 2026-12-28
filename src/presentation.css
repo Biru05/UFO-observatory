@@ -212,6 +212,7 @@ body:before {opacity:.37}
    flex-wrap:wrap;gap:8px;padding-block:12px;justify-content:flex-end
  }
  .overlook .hero .intro{flex:1 0 100%;max-width:100%;margin-right:auto}
+ .overlook .hero .eyebrow{white-space:normal;overflow-wrap:anywhere}
  .overlook .hero .intro h1{max-width:65%;overflow-wrap:anywhere}
  .overlook .hero :is(.open-scene,.fold-toggle){position:relative;inset:auto;max-width:100%;margin:0}
  .overlook .hero .open-scene{order:2}

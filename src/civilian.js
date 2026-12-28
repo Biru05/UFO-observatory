@@ -53,26 +53,26 @@ const CivilianExplorer = (()=>{
     const row=el('div','origin-bar',undefined,area);
     const tabs=el('div','origin-tabs',undefined,row);
     tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Data source');
-    const nu=btn('NUFORC',()=>choose('public'),tabs);
+    const nu=btn('Historical reports',()=>choose('public'),tabs);
     const sample=btn('Practice CSV',()=>{
       if(S.rows){choose('sample');return}
       modal('Open a practice CSV',p=>{
         p.classList.add('practice-import');
-        el('p','origin-copy','Choose an authorised copy of the original 100,000-row sample. The site does not supply this file.',p);
+        el('p','origin-copy','Open your own copy of the original 100,000-row sample. The exact Kaggle listing is unconfirmed.',p);
         el('code','practice-name','ufo_sightings_1900_2024.csv',p);
         el('p','origin-copy','The file is verified on this device. It stays in this tab until you forget it or reload. You can explore the historical charts without a file.',p);
         btn('Choose practice CSV',()=>{ui.closeModal();file.click()},p,'origin-open');
-        ui.creditLink(p,'Practice data and permissions ↗','#practice');
+        ObservatoryRuntime.resourceLink(p,'Browse Kaggle datasets ↗',ObservatoryRuntime.kaggle,'credits-link');
       },null,'Local import · Practice data');
     },tabs);
     const own=btn('Local CSV',()=>choose('local'),tabs);
     const file=el('input','',undefined,row);file.type='file';file.accept='.csv,text/csv';file.hidden=true;
-    file.setAttribute('aria-label','Authorised NUFORC or original practice CSV');
+    file.setAttribute('aria-label','Authorised reports file or original practice CSV');
     const actions=el('div','origin-actions',undefined,row);
     const info=btn('About this data',about,actions,'origin-info');
     info.setAttribute('aria-label','About this data');
     const load=btn('Open CSV',()=>file.click(),actions,'origin-open');
-    load.title='Open an authorised NUFORC-format file or the original practice CSV on this device';
+    load.title='Open an authorised reports CSV or the original practice CSV on this device';
     load.setAttribute('aria-describedby','csv-purpose');
     const purpose=el('span','',load.title,actions);purpose.id='csv-purpose';purpose.hidden=true;
     const remove=btn('Forget CSV',()=>{
@@ -155,7 +155,7 @@ const CivilianExplorer = (()=>{
         note('Practice CSV opens a separate 100,000-row sample from your device. An unchanged, authorised copy is required. The original listing and licence remain unverified.');
         note('Open CSV accepts an authorised scrubbed-format file with datetime (M/D/YYYY HH:MM), country, city, state, shape and duration (seconds). Local country markers support US, CA, GB, AU, DE, IN, BR and CN. City markers use separate location checks. Data stays in this page until forgotten or reloaded. No report text is published.');
         ui.creditLink(p,'Credits, resources & acknowledgements ↗');
-        for(const [label,url] of [['NUFORC reporting centre','https://nuforc.org/'],['Terms of use','https://nuforc.org/terms/']]){
+        for(const [label,url] of [['National UFO Reporting Center','https://nuforc.org/'],['Terms of use','https://nuforc.org/terms/']]){
           const a=el('a','civil-link',label+' ↗',p);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
         }
       });
@@ -213,7 +213,7 @@ const CivilianExplorer = (()=>{
     }
     function geo(p,s,d){
       const scope={from:s.from,to:s.to,shape:s.shape,evidence:'All',country:s.country,
-        label:(s.local?'Local CSV':'NUFORC')+' · '+s.band,
+        label:(s.local?'Local CSV':'Historical reports')+' · '+s.band,
         note:fmt(d.n-d.missing)+' mapped · '+fmt(d.missing)+' without a mapped country. Markers represent countries only.'};
       const controller=ObservatoryEarth.create({parent:p,counts:d.counts,scope,rows:d.selected,
         motion:S.motion,el,svg,btn,icon,onFilter:name=>{
@@ -251,14 +251,14 @@ const CivilianExplorer = (()=>{
       foldFilters.replaceChildren();
       el('span','',[s.country==='All'?'All countries':s.country,s.band,range].join(' · '),foldFilters);
       el('b','','Filters',foldFilters);
-      const title=s.local?'Local reports':'NUFORC';
+      const title=s.local?'Local reports':'Historical reports';
       ui.kicker.textContent=title+'  /  '+range;
       if(archive){
         ui.heading.textContent=s.local?'Report ':'Annual ';
         el('em','','archive',ui.heading);
         ui.summary.textContent=s.local?'Local rows only · Newest first':'Annual counts by recorded year. Open a local CSV for individual rows.';
       }else ui.summary.textContent=s.local?'Exploring a private CSV on this device.':'Civilian reports by time and country. The objects remain unverified.';
-      attribution.textContent=s.local?'Local file · '+fmt(s.rows.length)+' valid rows · '+fmt(s.invalid+s.malformed.length)+' excluded'+(s.malformed.length?' · Check column counts in About this data':''):'NUFORC · Historical summary · 2000–2013';
+      attribution.textContent=s.local?'Local file · '+fmt(s.rows.length)+' valid rows · '+fmt(s.invalid+s.malformed.length)+' excluded'+(s.malformed.length?' · Check column counts in About this data':''):'Historical reports · 2000–2013';
       stamp.textContent='Selected · '+range+' · '+s.band;
       const series=archive?null:periodsFor(s,years);
       const stage=archive?view:el('div','investigation',undefined,view);
@@ -407,7 +407,7 @@ const CivilianExplorer = (()=>{
     function atlasScope(){
       const {country,shape,band,from,to}=active;
       const data=calculate(active);
-      return {...data,local:active.local,source:active.local?'Local CSV':'NUFORC',
+      return {...data,local:active.local,source:active.local?'Local CSV':'Historical reports',
         scope:[from===to?from:from+'–'+to,country==='All'?'All countries':country,band,active.local&&shape?'Shape · '+shape:null].filter(Boolean).join(' · '),
         filter(name){active.country=name;active.page=0;build();draw()}
       };

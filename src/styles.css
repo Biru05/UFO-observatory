@@ -1455,8 +1455,20 @@ body:has(.overlook){overflow-x:clip}
  .responsive-plot .chart svg text{font-size:13px}
 }
 
-/* Credits load only on request. The original tab keeps its filters and position. */
+/* Resource links open separately so the active filters stay in place. */
 .credits-bar{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;margin:20px 0 8px;padding:12px 0;border-top:1px solid var(--line);color:var(--muted);font: .82rem/1.5 system-ui,sans-serif}
 body a.credits-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;padding:9px 16px;border-radius:22px;background:#90efd211;border:1px solid #90efd253;color:#acfae4;text-decoration:none;font:600 .85rem/1.4 system-ui,sans-serif;white-space:normal}
+.credits-bar strong{font-size:.93rem;color:#e4f8f3;font-weight:600}
+.credits-bar>*{min-width:0;overflow-wrap:anywhere}
+.credit-sources{display:flex;align-items:center;gap:0 1.15rem;flex-wrap:wrap;width:100%}
+.credits-bar .credit-sources a{display:inline-flex;align-items:center;min-height:36px;max-width:100%;color:#ace6db;text-decoration:underline;text-decoration-color:#ace6db55;text-underline-offset:4px;overflow-wrap:anywhere}
+.credits-bar a.credits-link{margin-left:auto;padding:0;border:0;background:none;color:#91f5d2}
+.credits-bar .credit-sources a:hover{text-decoration-color:currentColor;color:white;background:none}
+.credits-bar a:focus-visible{outline:2px solid #ffd894;outline-offset:2px}
+@media(max-width:760px){
+ .credits-bar a.credits-link{margin-left:0}
+ .credits-bar .credit-sources{column-gap:.85rem}
+ .credits-bar .credit-sources a{min-height:42px}
+}
 body a.credits-link:hover{background:#90efd224}
 body a.credits-link:focus-visible{outline:3px solid #ffd894;outline-offset:3px}

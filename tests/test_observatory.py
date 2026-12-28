@@ -562,7 +562,7 @@ def test_public_rollups(page):
     practice.submit(page)
     expect(page.locator(".kpi strong").first).to_have_text("100,000",timeout=15000)
     page.locator(".filters select").first.select_option("India")
-    page.get_by_role("button",name="NUFORC",exact=True).click()
+    page.get_by_role("button",name="Historical reports",exact=True).click()
     expect(page.locator(".kpi strong").first).to_have_text("37,414")
     page.get_by_role("button",name="Practice CSV",exact=True).click()
     expect(page.locator(".kpi strong").first).to_have_text("12,576")

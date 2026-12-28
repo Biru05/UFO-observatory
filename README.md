@@ -4,7 +4,7 @@ A standalone interactive dashboard with animated UFO silhouettes, rotating dragg
 
 ## Credits, resources and acknowledgements
 
-[Open the credits page](credits.html) from **About this data**, the bottom of any main view or either Signal Lab entry point. The directory is static and uses native disclosure controls. Search runs on the page. Opening it in a new tab preserves the dashboard. For the audit and publication decisions, see [ATTRIBUTION.md](ATTRIBUTION.md). This independent, non-commercial portfolio project is for education, experimentation and technical exploration. No commercial exploitation is intended.
+The **Credits & acknowledgements** footer links to the source websites. Choose [All sources & licences](credits.html) for the full directory. The **Historical reports** tab uses the existing 2000–2013 summaries. The practice link opens the Kaggle dataset directory because the exact listing is unverified. The directory is static and uses native disclosure controls. Search runs on the page. Opening it in a new tab preserves the dashboard. For the audit and publication decisions, see [ATTRIBUTION.md](ATTRIBUTION.md). This independent, non-commercial portfolio project is for education, experimentation and technical exploration. No commercial exploitation is intended.
 
 **Rights review pending.** NUFORC restricts redistribution. The permitted scope of the historical summaries needs written clarification. See the [attribution register](ATTRIBUTION.md) before sharing the build or its data.
 

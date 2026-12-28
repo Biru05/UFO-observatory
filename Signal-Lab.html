@@ -11,7 +11,7 @@
 </div>
 <p id="load-status" role="status">Loading the Signal Lab snapshot…</p>
 <nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button><button id="tm-tab">Time Machine</button><button id="ec-tab">Constellation</button><button id="cf-tab">What if?</button></nav>
-<section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2 data-guide="night">Do reports spike on holidays?</h2>
+<section class="panel" hidden><small>Historical US reports · 2000–2013</small><h2 data-guide="night">Do reports spike on holidays?</h2>
 <p class="lab-scope">50,530 US reports have usable clock times. The Overview includes another 319 US rows. Night Shift excludes 24:00. Pattern Radar and Time Machine use 50,835 reports across the 50 states, including 24:00. Dashboard filters and local files stay separate.</p>
 <p>Compare a date with the same weekday one week before and after. Remove the evening hours. Does the spike survive?</p>
 <div class="flex"><select aria-label="Test date" id="day"><option value="7/4">July 4</option><option value="10/31">October 31</option><option value="6/6">June 6</option><option value="8/8">August 8</option></select><label><input id="evening" type="checkbox"> Exclude 20:00–23:59</label><label><input id="round" type="checkbox"> Exclude times ending in :00</label></div>
@@ -25,7 +25,7 @@
  <output id="ns-detail" aria-live="polite"></output></div>
 </div>
 <div class="note">Fireworks, time outdoors and reporting habits could all affect these counts. A holiday difference cannot identify an object. Try August 8 to see how the choice of nearby dates matters.</div>
-<details><summary>How the comparison works</summary><p>Source · <a href="https://nuforc.org/terms/">NUFORC terms and permissions</a>. Each bar sums US-coded records on the selected calendar date over 14 years. The mint mark averages the corresponding totals seven days either side. Recorded hours are used as written, excluding 24:xx. Controls apply equally to all three dates. Excluding :00 tests sensitivity to rounded times, which can also be genuine. Counts reflect records, with no adjustment for duplicates, population or observer activity. These are exploratory dates selected after looking at the data.</p></details></section>
+<details><summary>How the comparison works</summary><p>Source · <a href="https://nuforc.org/terms/">Reporting Center terms and permissions</a>. Each bar sums US-coded records on the selected calendar date over 14 years. The mint mark averages the corresponding totals seven days either side. Recorded hours are used as written, excluding 24:xx. Controls apply equally to all three dates. Excluding :00 tests sensitivity to rounded times, which can also be genuine. Counts reflect records, with no adjustment for duplicates, population or observer activity. These are exploratory dates selected after looking at the data.</p></details></section>
 <section class="panel" hidden><small>PURSUE · Release 01 · 8 May 2026</small><h2 data-guide="vault">How old is a newly released file?</h2>
 <div id="vault-error" class="release-error" hidden>Release data unavailable. <button id="vault-retry">Retry releases</button></div>
 <div id="vault-content"><div id="gaps"><p>Move the threshold to count index entries describing an incident at least that many calendar years before release.</p>
@@ -36,7 +36,7 @@
 <div id="answer" hidden aria-live="polite"><h3 id="difference"></h3><div class="rows" id="bars"></div><button id="again">Try again</button></div>
 <div class="note">The denominator is closed AARO cases. Unresolved reports are outside this breakdown. The proportions cannot tell us what a civilian witness saw on July 4.</div><p><a href="https://www.aaro.mil/Portals/136/Images/UAP%20Reporting%20Trends/AARO_Trends_1996_2024_508.pdf">AARO reporting trends · historical PDF</a></p></section>
 <section id="radar" class="panel" hidden aria-labelledby="rad-title">
- <div class="rad-top"><div><small>NUFORC &nbsp; / &nbsp; 50 US states &nbsp; / &nbsp; 2000–2013</small>
+ <div class="rad-top"><div><small>Historical reports &nbsp; / &nbsp; 50 US states &nbsp; / &nbsp; 2000–2013</small>
  <h2 id="rad-title" data-guide="radar">Which months stand out?</h2></div>
  <div class="rad-tools"><button id="rad-share" disabled>Copy view link</button><button id="rad-reset" disabled>Reset analysis</button></div></div>
  <div id="rad-share-note" role="status"></div>
@@ -107,7 +107,7 @@
   <div id="rad-discover" class="rad-trails"></div>
   <div class="rad-trails"><span>Explore</span><button data-example="US">July across the US</button><button data-example="IL">Illinois in October</button><button data-example="WA">Washington in July</button><button data-example="FL">Florida in December</button></div>
   <details><summary>How to read the radar and its limits</summary>
-   <p>The starting set is 50,835 NUFORC reports with one of the 50 state codes. It excludes seven DC and seven Puerto Rico records from the 50,849 US total. The main test pools 2000–2013. Night shift instead uses 50,530 US-coded reports with usable clock times. Overview filters, private files and the practice sample stay separate. Times marked 24:00 remain on their recorded date outside evenings.</p>
+   <p>The starting set is 50,835 historical reports with one of the 50 state codes. It excludes seven DC and seven Puerto Rico records from the 50,849 US total. The main test pools 2000–2013. Night shift instead uses 50,530 US-coded reports with usable clock times. Overview filters, private files and the practice sample stay separate. Times marked 24:00 remain on their recorded date outside evenings.</p>
    <p>Equal reports per day allocates the selected location’s total in proportion to the calendar days in each month, including leap days. The two-sided exact binomial test compares the recorded month count with that model. Omitting July 4 removes those reports and 14 dates from the year totals.</p>
    <p>Match the other 49 states compares the selected state’s month share with the pooled share in the remaining states. The expected count uses that pooled share. A two-sided Fisher exact test uses state versus peers and selected month versus other months. Select a state first to unlock this comparison. Returning to all states restores the calendar model.</p>
    <p>The state tiles show the proportional deviation from expected counts. Colour saturates at ±60%. Each diamond indicates a Holm-adjusted p-value below .05 across 7,272 tests covering all locations, months, models, time windows and July 4 options. The Wilson 95% interval describes one month’s share of reports before multiple-testing adjustment. It is not a range for the number of objects.</p>
@@ -188,7 +188,7 @@
   <div class="tm-stories"><span>Explore</span><button data-jump="dec">December 2009 · Posting surge</button><button data-jump="il">Illinois · October 2004</button><button data-jump="tail">2014 · Final postings</button><button data-jump="first">First disclosure</button></div>
   <details id="tm-table"><summary id="tm-table-title">State totals for this period</summary><div id="tm-rows"></div></details>
   <details><summary>Dates, sources and limits</summary>
-   <p>Observed uses the date in the report. Posted uses the date the archive posted it. Both follow the same 50,835 NUFORC reports dated 2000–2013 across the 50 states. The last posting in this snapshot was 8 May 2014. Posting totals exclude observations outside the study, even when posted during the study. No observation totals are available for 2014.</p>
+   <p>Observed uses the date in the report. Posted uses the date the archive posted it. Both follow the same 50,835 historical reports dated 2000–2013 across the 50 states. The last posting in this snapshot was 8 May 2014. Posting totals exclude observations outside the study, even when posted during the study. No observation totals are available for 2014.</p>
    <p>In Posted, the busiest day counts reports sharing one posting date. The archive may post many reports together. In Observed, equal windows count reports posted within the selected number of days for this period and the equivalent period one year earlier. All observations have at least 120 days before 8 May 2014.</p>
    <p>The globe uses approximate state label positions. Circle area encodes counts on a fixed scale for each interval. The starting view centres on the contiguous US. Use Fit 50 to see Alaska and Hawaii, or choose either state to centre it. The totals include all 50 states when no state filter is applied. Count differences can reflect reporting or publication habits. Multiple reports may describe one event.</p>
    <p>Disclosed follows nine PURSUE release dates listed in Disclosure Archives. File counts are separate from civilian reports. The independent Release 01 index has 162 entries, while Disclosure Archives lists 158 files. The two indexes count differently. No release is linked to an individual report.</p>
@@ -200,7 +200,7 @@
 <section id="counterfactual" class="panel" aria-labelledby="cf-title" hidden>
  <header class="cf-top">
   <div>
-   <div class="cf-kicker">Signal Lab &nbsp; / &nbsp; 07 &nbsp; · &nbsp; NUFORC &nbsp; 2000–2013</div>
+   <div class="cf-kicker">Signal Lab &nbsp; / &nbsp; 07 &nbsp; · &nbsp; Historical reports &nbsp; 2000–2013</div>
    <h2 id="cf-title" data-guide="what">Counterfactual <em>Observatory</em></h2>
   </div>
   <div class="cf-actions">
@@ -279,7 +279,7 @@
   </details>
   <details>
    <summary>How the exclusions work</summary>
-   <p>This experiment starts with 50,835 NUFORC reports across the 50 US states, grouped by recorded observation date in 2000–2013. Each month combines 14 years. Overview filters, the practice sample and local files stay separate.</p>
+   <p>This experiment starts with 50,835 historical reports across the 50 US states, grouped by recorded observation date in 2000–2013. Each month combines 14 years. Overview filters, the practice sample and local files stay separate.</p>
    <p>We first remove every July 4 if selected, then evening reports still present. A recorded time of 24:00 stays outside the evening window. We then find the busiest remaining individual date for each state in each calendar month and remove it if it has at least two reports. If dates tie, we take only the earliest. States can lose different dates. The national result sums the 50 state results. For example, October in Illinois has 14 Octobers to choose from, and the peak rule removes just one date across them.</p>
    <p>Rank starts at one plus the number of months with more reports. Equal counts share a rank. Counts use the same zero baseline before and after exclusions. Globe circles use approximate state locations. Their areas share a fixed scale across months and assumptions.</p>
    <p>This shows how the results depend on which reports we include. It cannot tell us what would have happened without a holiday or what anyone saw. Counts can include multiple accounts of one event and vary with month length, population and reporting habits.</p>
@@ -287,10 +287,8 @@
  </div>
 </section>
 <details id="source-panel" hidden><summary>Sources and snapshot quality</summary>
-<p>Each experiment uses its own population. Pattern radar and the Counterfactual Observatory cover the 50 states, including 24:00 outside the evening band. Night shift uses US reports from the same historical snapshot as the NUFORC overview. The practice sample requires a local file and has unverified origins. Local CSV files do not enter these experiments.</p>
+<p>Each experiment uses its own population. Pattern radar and the Counterfactual Observatory cover the 50 states, including 24:00 outside the evening band. Night shift uses US reports from the same historical snapshot as the Overview. The practice sample requires a local file and has unverified origins. Local CSV files do not enter these experiments.</p>
 <ul id="source-list"></ul></details>
-<div class="credits-bar"><span>Independent educational project · Non-commercial</span>
-<a class="credits-link" href="./credits.html" target="_blank" rel="noopener noreferrer" aria-label="Credits, resources and acknowledgements (opens in a new tab)">Credits, resources &amp; acknowledgements ↗</a></div>
 </main>
 <script defer src="src/patterns.js"></script><script defer src="src/earth.js"></script><script defer src="src/report-globe.js"></script><script defer src="src/time-machine.js"></script><script defer src="src/counterfactual.js"></script><script defer src="src/release-data.js"></script><script defer src="src/reading-room.js"></script><script defer src="src/evidence-loader.js"></script><script defer src="src/guide.js"></script><script defer src="src/signal-lab.js"></script>
 </body></html>

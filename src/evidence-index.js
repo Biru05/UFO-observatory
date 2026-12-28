@@ -146,14 +146,14 @@ const EvidenceIndex=(()=>{
    const stamp=day(date)
    const title=radarNames[state]+' · '+shape
    const label=state+' · '+shape
-   const info='NUFORC · '+stamp
+   const info='Historical reports · '+stamp
    const m=date.slice(0,7)
    const node=add(key,title,label,'shape','Report group',info,
-    n+' reports carry this state, date and shape. They account for '+(100*n/monthTotal).toFixed(1)+'% of the '+monthTotal+' reports in this state that month. Several people may have reported the same event.',[['NUFORC terms',source]])
+    n+' reports carry this state, date and shape. They account for '+(100*n/monthTotal).toFixed(1)+'% of the '+monthTotal+' reports in this state that month. Several people may have reported the same event.',[['Reporting Center terms',source]])
    node.tag=stamp;node.month={state,date};node.shape=shape
    if(!nodes.has(parent)){
-    const month=add(parent,radarNames[state]+' · '+m,state+' · '+m,'calendar','Month','NUFORC · All shapes',
-     monthTotal+' reports by observation date. Only groups with four or more reports for one shape on one day appear here.',[['NUFORC terms',source]])
+    const month=add(parent,radarNames[state]+' · '+m,state+' · '+m,'calendar','Month','Historical reports · All shapes',
+     monthTotal+' reports by observation date. Only groups with four or more reports for one shape on one day appear here.',[['Reporting Center terms',source]])
     month.month=node.month
    }
    join(key,parent,'The '+n+' reports are part of this state’s '+monthTotal+' reports for '+m+'. The month is the denominator, not an additional observation.','month')
@@ -165,7 +165,7 @@ const EvidenceIndex=(()=>{
    const region=a.state===b.state
    if(!days||same&&(region||days<=7)){
     const shared=[!days&&'same recorded date',region&&'same state',same&&'same shape label'].filter(Boolean)
-    join(a.key,b.key,'NUFORC comparison · '+shared.join(', ')+(days?' · '+days.toLocaleString('en-US')+(days===1?' day apart.':' days apart.'):'.')+' State totals do not identify an exact location.','pattern')
+    join(a.key,b.key,'Historical comparison · '+shared.join(', ')+(days?' · '+days.toLocaleString('en-US')+(days===1?' day apart.':' days apart.'):'.')+' State totals do not identify an exact location.','pattern')
    }
   })
   // Materialise each filter once. Component size includes the selected entry.
