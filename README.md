@@ -2,6 +2,13 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 17.1 · Corrective hardening
+
+- In **Night Shift**, the year buttons keep their focus and use the current date and time exclusions. For August 8 with both exclusions, 2010 shows 2 reports against a nearby mean of 3.5.
+- **Kaggle sample** checks the published file against the release digest and 100,000-row count in `src/csv-engine.js`. Keep both in sync with an intentional sample replacement. A failed check leaves the retry action available. Local CSV imports use their own validation.
+- Shape details use the same calculation version as the filtered dashboard. If processing pauses, a closed or superseded dialog cannot display stale totals.
+- Run `python tests/test_phase171.py` for the offline refresh checks. The release suite runs 224 year selections on each Lab entry point in Chromium, Firefox and WebKit. Chromium also checks incomplete and altered sample files, retry, all five shape cards during slow calculation, and closing and reopening a card.
+
 ## Phase 17 · Production hardening and final assessment
 
 - Shared Signal Lab links open directly. Night Shift leaves the mountain scene and Earth images unloaded until you return to Overview. Map experiments can still request the globe.
@@ -287,9 +294,10 @@ Install Playwright for Python, run `python -m playwright install chromium`, then
 
 Signal Lab reads the versioned aggregate snapshot at `data/signal-lab.json`. It is served alongside the app and never requests data from upstream sources in the visitor's browser.
 
-1. Obtain the three source CSVs listed under the lab's **Sources and snapshot quality**. Use the NUFORC scrubbed snapshot as `nuforc.csv`, the Release 01 PURSUE mirror as `pursue.csv`, and the Disclosure Archives event export as `disclosure.csv`. Keep these files outside the repo.
-2. Run `python tools/prepare_signal_lab.py /path/to/input-folder data/signal-lab.json --retrieved YYYY-MM-DD` using the date you obtained the inputs. The script uses the Python standard library.
-3. Review changes in row counts, available dates and release numbers before committing. The snapshot records the input hashes. The AARO closed-case percentages are a transcription of the historical chart ending on 10 October 2024.
+1. Place authorised copies of the inputs listed under **Sources and snapshot quality** in a directory outside the repository. Name the NUFORC scrubbed snapshot `nuforc.csv`, the Release 01 PURSUE mirror `pursue.csv` and the Disclosure Archives export `disclosure.csv`.
+2. From the project root, run `python tools/prepare_signal_lab.py /path/to/inputs /tmp/signal-lab.json --retrieved YYYY-MM-DD` using the actual retrieval date. This one command builds both hourly and annual Night Shift counts and checks all 48 comparisons before writing. No timeline command is needed for Signal Lab.
+3. Compare the staged file with `data/signal-lab.json`. Check the source hashes, row counts, dates and release numbers. Run `python tests/test_phase171.py`. For the same edition, repeat step 2 with `data/signal-lab.json` as the output for an atomic replacement. Changed inputs or analytical results require a staged review with the related summary, Radar, timeline and release checks before publication. Rerun the full browser checks before merging.
+4. The AARO closed-case percentages are a transcription of the historical chart ending on 10 October 2024. Keep them separate from the three CSV sources.
 
 Civilian counts, document-index rows, editorial release totals and official closed cases have different units and coverage. The experiments keep their populations separate. The public snapshot includes no civilian record text, names or coordinates.
 

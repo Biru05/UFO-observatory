@@ -177,11 +177,12 @@ function repeat(){
  if(!host.childElementCount)rows.forEach((_,i)=>{
   const b=document.createElement('button')
   b.textContent=String(i).padStart(2,'0')
-  b.onclick=()=>inspect(i)
   host.append(b)
  })
  rows.forEach(([a,b,c],i)=>{
   const button=host.children[i],mean=(a+c)/2
+  // Reuse the focused button, but bind it to the current date and exclusions.
+  button.onclick=()=>inspect(i)
   button.dataset.trend=b>mean?'above':b<mean?'below':'tie'
   button.setAttribute('aria-label',(2000+i)+' · '+b+' reports vs '+mean+' nearby mean')
   button.title=button.getAttribute('aria-label')

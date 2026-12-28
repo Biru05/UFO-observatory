@@ -1,6 +1,8 @@
 /* CSV parsing and validation run in a disposable worker. Only validated rows
    return in small batches. A browser that blocks workers uses the same parser. */
 const CsvEngine=(()=>{
+ // This release pin applies only to the hosted sample. Local imports use their own schema.
+ const sample=Object.freeze({rows:100000,integrity:'sha256-1ydcAwb0h2DcFrIseYbItgEETjzxbIjX5pHtmfFJqTQ='});
  function parse(text,options,progress){
   const {countries,shapes}=options;
   function parseCSV(text,progress){
@@ -54,7 +56,7 @@ const CsvEngine=(()=>{
   const required=['description','sighting_id','date','location','shape','evidence','duration_seconds','credibility_score'];
   const missing=required.filter(k=>!rows.columns.includes(k));
   if(missing.length)throw Error('Dataset is missing columns: '+missing.join(', '));
-  if(!rows.length)throw Error('The sightings CSV is empty.');
+  if(rows.length!==options.expectedRows)throw Error('The sample row count does not match this release. Retry the download.');
    const ids=new Set(),descriptions=new Set(),places=new Map(),shapeCounts=new Map(),dates=new Map();
    let first=null,last=null,lateDays=0;
    for(const [index,row] of rows.entries()){
@@ -106,6 +108,7 @@ const CsvEngine=(()=>{
  }
  const format=(label,n,total)=>label+(total?' · '+Math.floor(n*100/total)+'%':'…');
  async function read(file,options,notify){
+   if(!options.local)options={...options,expectedRows:sample.rows};
    const fallback=async()=>parse(await file.text(),options,(...args)=>notify(format(...args)));
    if(!window.Worker)return fallback();
    const vendor=document.getElementById('d3-source');
@@ -131,5 +134,5 @@ const CsvEngine=(()=>{
      });
    }finally{worker?.terminate();URL.revokeObjectURL(url)}
  }
- return {read};
+ return {read,sample};
 })();

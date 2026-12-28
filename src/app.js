@@ -324,7 +324,12 @@ async function readWorkbookRows(){
  if(readerPromise)return readerPromise;
  readerPromise=(async()=>{
   status.textContent='Loading the sightings dataset…';
-  const file=await ObservatoryRuntime.read(new URL('./data/ufo_sightings_1900_2024.csv',document.baseURI),'blob',{},90000);
+  const path=new URL('./data/ufo_sightings_1900_2024.csv',document.baseURI);
+  const file=await ObservatoryRuntime.read(path,'blob',{integrity:CsvEngine.sample.integrity},90000)
+    .catch(error=>{
+      if(error instanceof TypeError)throw Error('The full sample could not be downloaded and verified. Please retry.');
+      throw error;
+    });
   const {rows,fileShapes,profile}=await CsvEngine.read(file,{countries,shapes},message=>{
     if(S.source==='sample')status.textContent=message;
   });
@@ -605,7 +610,41 @@ let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandabl
 el('p','notice','The sample covers country-level records only. Compare the independent sources in Signal Lab to explore reporting patterns.',view)}
 function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);el('h2','',title,body);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
 function closeModal(){if(S.modal){disposeVisualsWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
-async function focusShape(s){let body=modal(s+' / signature focus',p=>{signature(s,p);el('p','notice','Loading the selected shape within your country, evidence and year filters…',p)});try{const {totals:r,years:y,locations:loc}=await aggregate({...S,shape:s});if(!body.isConnected)return;body.querySelector('.notice').remove();let ks=el('div','kpis',undefined,body);kpi(ks,'REPORTS',fmt(num(r,'Reports')),s+' · '+S.from+'–'+S.to);kpi(ks,'MEAN SCORE',num(r,'Reports')?(r.Score/r.Reports).toFixed(2):'—','Supplied score / 10');kpi(ks,'MEAN DURATION',num(r,'Reports')?((r.Duration/r.Reports)/60).toFixed(1)+' min':'—','Reported duration');btn('Filter dashboard to '+s,()=>{S.shape=s;controls.shape.value=s;S.page='Overview';closeModal();refresh()},body);el('h3','',S.from===S.to?'Monthly reports':'Annual reports',body);line(body,y);el('h3','','Sample records by country',body);globe(body,loc,v=>{S.shape=s;controls.shape.value=s;S.page='Overview';selectCountry(v)},s);}catch(e){el('p','error',e.message||String(e),body)}}
+async function focusShape(s){
+ const version=S.version;
+ const body=modal(s+' / signature focus',p=>{
+   signature(s,p);
+   el('p','notice','Loading the selected shape within your country, evidence and year filters…',p);
+ });
+ try{
+   const result=await aggregate({...S,shape:s},version);
+   if(!body.isConnected)return;
+   const notice=body.querySelector('.notice');
+   if(!result||version!==S.version){
+     notice.textContent='The selection changed. Close this view and select the shape again.';
+     return;
+   }
+   notice.remove();
+   const {totals:r,years,locations}=result;
+   const ks=el('div','kpis',undefined,body);
+   kpi(ks,'REPORTS',fmt(r.Reports),s+' · '+S.from+'–'+S.to);
+   kpi(ks,'MEAN SCORE',r.Reports?(r.Score/r.Reports).toFixed(2):'—','Supplied score / 10');
+   kpi(ks,'MEAN DURATION',r.Reports?(r.Duration/r.Reports/60).toFixed(1)+' min':'—','Reported duration');
+   btn('Filter dashboard to '+s,()=>{
+     S.shape=s;controls.shape.value=s;S.page='Overview';closeModal();refresh();
+   },body);
+   el('h3','',S.from===S.to?'Monthly reports':'Annual reports',body);
+   line(body,years);
+   el('h3','','Sample records by country',body);
+   globe(body,locations,v=>{
+     S.shape=s;controls.shape.value=s;S.page='Overview';selectCountry(v);
+   },s);
+ }catch{
+   if(!body.isConnected)return;
+   body.querySelector('.notice')?.remove();
+   el('p','error','This shape could not be loaded. Close this view and try again.',body);
+ }
+}
 function drawLibrary(){let library=el('div','library',undefined,view);refs.forEach(([name,cl,description,id])=>{let b=btn('',()=>modal(name+' / '+cl,p=>{signature(name,p);el('p','sub',description,p);el('p','notice','Illustrative video reference. The source classifications are independent of the Observatory filters.',p);let a=el('a','','Open Skywatcher reference ↗',p);a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener noreferrer'}),library,'glass shape-card');el('div','ref',cl,b);signature(name,b);el('h3','',name,b);el('p','',description,b);el('span','tiny','View classification',b)})}
 async function drawArchive(){
  const key=(S.archiveVersion||0)+1;S.archiveVersion=key;
