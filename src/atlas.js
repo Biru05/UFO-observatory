@@ -187,6 +187,7 @@ const EarthAtlas=(()=>{
     control('Recenter','',()=>camera.reset());
     const spin=control('Rotate globe','',()=>camera.toggle());
     const missing=el('span','at-error','',stage);
+    window.FieldGuide?.add(stage,'atlas');
     const scale=el('div','at-scale',undefined,main);
     const band=el('span','at-band','Orbit',scale);
     const slider=el('input','at-slider',undefined,scale);

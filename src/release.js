@@ -36,7 +36,7 @@ const ReleaseAtlas=(()=>{
     const header=node('header','pr-header','',dlg);
     const title=node('div','','',header);
     node('div','eyebrow','PURSUE   /   RELEASE 01    ·    8 MAY 2026',title);
-    node('h2','','Places in the files',title);
+    const placesHeading=node('h2','','Places in the files',title);
     const close=button(header,trigger.closest('.atlas')?'← Back to Atlas':'Close ×',()=>dlg.close(),'pr-close');
     const nav=node('div','pr-tabs','',dlg);
     const caseBtn=button(nav,'8 places',()=>tab(false));
@@ -223,7 +223,8 @@ const ReleaseAtlas=(()=>{
       footer.hidden=gov.hidden=reading||explore;
       greer.setAttribute('aria-pressed',String(reading));
       title.firstElementChild.textContent=explore?'UK records  /  University collections':reading?'Independent archive  /  Steven Greer':'PURSUE   /   RELEASE 01    ·    8 MAY 2026';
-      title.lastElementChild.textContent=explore?'Archive trails':reading?'Reading room':filesOpen?'Release index':'Places in the files';
+      placesHeading.textContent=explore?'Archive trails':reading?'Reading room':filesOpen?'Release index':'Places in the files';
+      window.FieldGuide?.add(placesHeading,explore?'trails':reading?'library':filesOpen?'files':'release');
       dlg.setAttribute('aria-label',explore?'Archive trails':reading?'Greer reading room':'PURSUE Release 01');
       cases.hidden=explore||reading||filesOpen;archive.hidden=explore||reading||!filesOpen;
       fileBtn.setAttribute('aria-pressed',String(filesOpen));

@@ -90,6 +90,7 @@ const EvidenceSky=(()=>{
   make(title,'div','ec-kicker',isLocal?'Local CSV  /  This device only':'Signal Lab   /   06')
   const h=make(title,'h2','','Evidence ')
   make(h,'em','','Constellation')
+  window.FieldGuide?.add(h,'graph')
   const tools=make(header,'div','ec-tools')
   if(!isLocal){
    button(tools,'Find a record',()=>search(false),'ec-main','search')

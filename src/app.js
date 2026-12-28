@@ -33,7 +33,8 @@ else if(kind==='Blob'||kind==='Bright Star'){path('M90 18 Q112 8 125 35 Q148 42 
 else {path('M62 39 Q64 14 93 17 Q129 18 126 46 Q125 62 95 69 L95 80');svg('circle',{cx:95,cy:99,r:2,...a},g)}return outer}
 const shell=el('main','shell overlook',undefined,root);
 const head=el('header','masthead',undefined,shell);
-el('div','brand','UFO Observatory',head);
+const brand=el('div','brand','UFO Observatory',head);
+const guideButton=window.FieldGuide?.add(brand,'start',true);
 const icons={
  Map:'M12 21C10 19 5 13 5 9a7 7 0 1 1 14 0c0 4-5 10-7 12z M12 6.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5',
  Gap:'M9 3a9 9 0 0 0-6 6 M3 15a9 9 0 0 0 6 6 M15 21a9 9 0 0 0 6-6 M21 9a9 9 0 0 0-6-6 M10 10a2.2 2.2 0 1 1 3 2l-1 2 M12 17v.2',
@@ -260,6 +261,7 @@ function pageHeading(){
  // Compact view belongs to Overview. It must never hide another page's title.
  shell.classList.toggle('fold-scene',overview&&folded);
  hero.dataset.page=S.page;
+ if(guideButton)window.FieldGuide.topic(guideButton,gallery?'gallery':overview?'start':'records');
  hero.classList.toggle('compact',!overview);
  filters.hidden=gallery||S.source!=='sample';
  sourceBox.hidden=filters.hidden;
@@ -393,14 +395,18 @@ async function refresh(){
   if(v===S.version){view.classList.remove('loading');view.removeAttribute('aria-busy')}
  }
 }
-function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);return {p,hdr}}
+function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);const heading=el('h2','',title,t);el('div','tiny',subtitle,t);window.FieldGuide?.panel(heading,title,subtitle);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}
 function titleMark(n,t){let s=svg('title',{},n);s.textContent=t}
 let chartId=0;
 // Replot in CSS pixels so a narrow panel never scales down a desktop axis.
 const plotSizes=new ResizeObserver(entries=>{
- for(const {target,contentRect} of entries)if(target.isConnected)target.replot(contentRect.width);
+ // Redrawing a narrow chart can also change its height. Leave the observer
+ // delivery cycle before writing layout, especially when a dialog resizes.
+ requestAnimationFrame(()=>{
+  for(const {target} of entries)if(target.isConnected)target.replot(target.clientWidth);
+ });
 });
 function responsivePlot(parent,drawPlot){
  const host=el('div','responsive-plot',undefined,parent);
@@ -563,6 +569,7 @@ function kpi(parent,label,value,note){
  const title=el('div','tiny',label,tile);
  const kind=label==='MAPPED'?'Map':label==='UNMAPPED'?'Gap':label==='PEAK YEAR'?'Peak':label.includes('SCORE')?'Score':label.includes('DURATION')?'Duration':label.includes('FLAGGED')?'Evidence':'Reports';
  icon(title,kind);
+ if(parent.tagName==='SECTION'&&(label==='REPORTS'||label==='SAMPLE RECORDS'))window.FieldGuide?.add(title,label==='REPORTS'?'counts':'sample');
  const amount=el('strong','',value,tile);
  const match=value.match(/^([0-9.,]+) (.+)$/);
  if(match){
@@ -608,7 +615,7 @@ let grid=el('div','grid primary',undefined,view);expandable('Sample records over
 let section=panel('Reported shapes','Select a shape to inspect its reports',view);let cards=el('div','cards',undefined,section.p);shapes.forEach((s,i)=>{let r=c.byShape.find(r=>value(r,'Shape')===s),v=r?num(r,'Reports'):0;let b=btn('',()=>focusShape(s),cards,'glass shape-card');signature(s,b);el('h3','',s,b);el('strong','',fmt(v),b);let track=el('div','mini-track',undefined,b);el('span','',undefined,track).style.width=(n?v/n*100:0)+'%';el('p','',pct(v,n)+' of filtered reports',b);b.disabled=S.shape!=='All'&&S.shape!==s;el('span','tiny',b.disabled?'EXCLUDED BY SHAPE FILTER':'Inspect shape',b)});
 let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape share','Selection vs full sample',(p,r)=>overviewUI.shapeBaseline(p,r,S.fileShapes,n,S.rows.length),c.byShape,lower);expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower);
 el('p','notice','The sample covers country-level records only. Compare the independent sources in Signal Lab to explore reporting patterns.',view)}
-function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);el('h2','',title,body);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
+function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);const heading=el('h2','',title,body);window.FieldGuide?.panel(heading,title);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
 function closeModal(){if(S.modal){disposeVisualsWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
 async function focusShape(s){
  const version=S.version;

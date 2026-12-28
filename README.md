@@ -2,6 +2,14 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Guided analytics and contextual help
+
+Select **Guide** on the dashboard or in Signal Lab for an optional tour of the current view. Hover over an information icon or tab to it for a short explanation. Tap it or press Enter for reading instructions and a small experiment. Expand **What to keep in mind** for a worked example or a limitation.
+
+The guide uses visible chart values and leaves filters, archive pages and experiment settings alone. Close it before trying a suggested change. Escape dismisses a tooltip or the guide and leaves the underlying explorer available. No account, tracking or local storage is required.
+
+Run `python tests/test_guide.py` with Playwright Chromium for targeted checks. The browser workflow also runs them in Firefox and WebKit.
+
 ## Phase 17.1 · Corrective hardening
 
 - In **Night Shift**, the year buttons keep their focus and use the current date and time exclusions. For August 8 with both exclusions, 2010 shows 2 reports against a nearby mean of 3.5.

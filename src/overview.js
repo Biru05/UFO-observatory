@@ -30,7 +30,8 @@ const ObservatoryOverview = (()=>{
       const card=el('section','glass finding',undefined,parent);
       card.setAttribute('aria-label','Explore a finding');
       const top=el('div','finding-top',undefined,card);
-      el('span','tiny','Field notes',top);
+      const notes=el('span','tiny','Field notes',top);
+      window.FieldGuide?.add(notes,coverage?'coverage':'evening');
       const items=el('div','finding-tabs',undefined,top);
       for(const [key,label] of [['time','Evening'],['coverage','Coverage']]){
         const pick=btn(label,()=>change('story',key,key),items,'pick-'+key);

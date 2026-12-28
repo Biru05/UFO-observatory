@@ -1,0 +1,110 @@
+body button.fg-button{
+ display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;
+ width:32px;height:32px;min-width:32px;min-height:32px;padding:0;margin:0 0 0 4px;
+ background:transparent;color:#abebd9;border:0;border-radius:18px;cursor:pointer;
+ box-shadow:none;line-height:1;flex:none;transform:none
+}
+body button.fg-button::before{
+ content:"i";display:grid;place-items:center;width:18px;height:18px;
+ border:1px solid #94deccaa;border-radius:50%;font:italic bold 14px/1 Georgia,serif;
+ letter-spacing:0;text-transform:none
+}
+body button.fg-guide{
+ font:600 13px/1 system-ui;letter-spacing:0;text-transform:none;
+ width:auto;gap:6px;border:1px solid #91e6d957;background:#153934cf;padding:0 10px 0 6px;cursor:pointer
+}
+body button.fg-button:is(:hover,:focus-visible){color:white;background:#226058}
+body .fg-sheet{
+ position:fixed;inset:auto 0 max(12px,env(safe-area-inset-bottom));margin:0 auto;
+ width:min(430px,calc(100% - 24px));max-height:75vh;max-height:75dvh;overflow:auto;
+ padding:16px 21px 18px;background:linear-gradient(145deg,#173c40,#081f29 88%);
+ color:#f2faf8;border:1px solid #94decc70;border-radius:22px;
+ box-shadow:0 20px 70px #0009,inset 0 1px #ffffff20;font:15px/1.48 system-ui;
+ text-align:left;overscroll-behavior:contain
+}
+body .fg-sheet.fg-above{inset:max(12px,env(safe-area-inset-top)) 0 auto}
+.fg-sheet>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fg-sheet span{font:600 11px/1.4 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#f3d098}
+.fg-sheet h2{font:normal 25px/1.15 Georgia,serif;letter-spacing:-.015em;outline:none;margin:8px 0}
+.fg-sheet p{margin:10px 0;color:#daebe8;font:inherit}
+.fg-sheet b,.fg-sheet summary{color:#a5efdb}
+.fg-sheet summary{cursor:pointer;padding:10px 0;font-weight:600}
+.fg-sheet button{background:#ffffff08;color:#e1f6f0;border:1px solid #c9f9ec47;border-radius:24px;min-height:42px;padding:6px 13px;font:600 14px system-ui}
+.fg-sheet .fg-next{margin-left:auto;background:#abefdc;color:#0b292a}
+.fg-sheet>div:last-child{margin-top:8px}
+.fg-sheet :is(button,summary):focus-visible,body button.fg-button:focus-visible{outline:3px solid #ffd894;outline-offset:2px}
+@media(max-width:600px){
+ body button.fg-guide{font-size:12px;padding-inline:7px}
+ .fg-sheet h2{font-size:22px}
+ body .fg-sheet{padding:12px 15px}
+}
+body button.fg-current{outline:2px solid #ffe0a8;box-shadow:0 0 0 5px #ffe0a832}
+.kpi .tiny:has(.fg-button){flex-wrap:wrap;row-gap:0}
+.kpi .tiny button.fg-button{margin:0}
+.finding-top:has(.fg-button){flex-wrap:wrap}
+@media(max-width:1150px){
+ .masthead .brand{gap:5px}
+ .masthead .fg-guide::before{display:none}
+}
+@media(max-width:410px){
+ .masthead .brand:before{display:none}
+ .masthead .brand{letter-spacing:.05em}
+}
+
+/* Place help within the existing map frame so zoom controls keep their row. */
+.atlas .at-stage .fg-button{
+ position:absolute;left:10px;bottom:10px;z-index:2;margin:0;
+ background:#06242de6;border:1px solid #b7fbe755;width:40px;height:40px;border-radius:50%
+}
+.at-online .at-stage .fg-button{display:none}
+body .fg-tip{
+ position:fixed;z-index:10001;margin:0;width:max-content;max-width:min(310px,calc(100vw - 20px));
+ padding:11px 14px;border:1px solid #acecd775;border-radius:13px;
+ font:14px/1.45 system-ui;color:#edfffa;background:#0b2d33fa;
+ box-shadow:0 9px 26px #0006;text-align:left;overflow-wrap:anywhere
+}
+body .fg-sheet{
+ background:radial-gradient(ellipse at top left,#34807552,transparent 72%),linear-gradient(145deg,#113437f5,#071c27f5);
+ backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);overflow-wrap:anywhere;
+ max-height:min(76dvh,calc(100dvh - 28px))
+}
+.fg-sheet::backdrop{background:#01111847}
+.fg-sheet .fg-example{
+ color:#ffdeac;padding:8px 12px;font-size:.91em;line-height:1.4;font-variant-numeric:tabular-nums;
+ background:#ffce8010;border-left:2px solid #e9c28a;border-radius:0 9px 9px 0
+}
+.fg-sheet summary,.fg-sheet button{min-height:44px}
+.fg-sheet button{white-space:nowrap;cursor:pointer}
+.fg-sheet .fg-next:hover:enabled{background:#cff9ec}
+.fg-sheet details[open] summary{padding-bottom:0}
+.fg-sheet details p{margin:6px 0 14px}
+.fg-sheet h2{color:#f6fffb}
+.lab-heading .fg-guide{margin-left:14px}
+body :is(.panel,.finding,.kpi,.rad-card,.cf-map,.tm-chart,.cf-steps):has(.fg-current){
+ outline:2px solid #f9d193b3;outline-offset:2px
+}
+body .panel:has(:is(.rad-card,.cf-map,.tm-chart,.cf-steps) .fg-current){outline:none}
+@media(min-width:980px){
+ body .fg-sheet{margin-right:clamp(24px,5vw,100px)}
+ body .fg-sheet.fg-left{margin-left:clamp(24px,5vw,100px);margin-right:auto}
+}
+@media(max-height:500px){
+ body .fg-sheet{max-height:calc(100dvh - 26px);padding:10px 16px}
+ .fg-sheet p{margin:6px 0}
+ .fg-sheet h2{font-size:21px}
+}
+@media(max-width:600px){
+ body button.fg-button:not(.fg-guide){min-width:38px;min-height:38px}
+ .kpi .tiny:has(.fg-button){column-gap:4px}
+ .kpi .tiny:has(.fg-button) .icon{display:none}
+ .fg-sheet>div{flex-wrap:wrap}
+}
+@media(max-width:370px){
+ .masthead .motion-toggle:before{display:none}
+ .masthead .brand{font-size:.7rem;gap:2px}
+ .masthead .fg-guide{padding:0 6px}
+}
+@media(forced-colors:active){
+ .fg-button::before,.fg-sheet .fg-example{border-color:ButtonText}
+ .fg-button.fg-current{outline:3px solid Highlight}
+}
