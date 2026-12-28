@@ -6,12 +6,12 @@
 <header><span class="brand">UFO Observatory</span><a id="home" href="./index.html">Back to Observatory</a></header>
 <div class="lab-heading">
 <div class="eyebrow">Interactive experiments</div>
-<h1>Signal <em>Lab</em></h1>
+<h1 data-guide="lab">Signal <em>Lab</em></h1>
 <p>Explore reporting patterns, trace document releases or predict what investigators found.</p>
 </div>
 <p id="load-status" role="status">Loading the Signal Lab snapshot…</p>
 <nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button><button id="tm-tab">Time Machine</button><button id="ec-tab">Constellation</button><button id="cf-tab">What if?</button></nav>
-<section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2>Do reports spike on holidays?</h2>
+<section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2 data-guide="night">Do reports spike on holidays?</h2>
 <p class="lab-scope">50,530 US reports have usable clock times. The Overview includes another 319 US rows. Night Shift excludes 24:00. Pattern Radar and Time Machine use 50,835 reports across the 50 states, including 24:00. Dashboard filters and local files stay separate.</p>
 <p>Compare a date with the same weekday one week before and after. Remove the evening hours. Does the spike survive?</p>
 <div class="flex"><select aria-label="Test date" id="day"><option value="7/4">July 4</option><option value="10/31">October 31</option><option value="6/6">June 6</option><option value="8/8">August 8</option></select><label><input id="evening" type="checkbox"> Exclude 20:00–23:59</label><label><input id="round" type="checkbox"> Exclude times ending in :00</label></div>
@@ -19,25 +19,25 @@
 <div class="flex" ><span class="gold">▮ Selected date</span><span class="mint">━ Nearby weekday mean</span></div>
 <div class="hour-chart"><div id="plot" role="group" aria-label="Reports by recorded hour"></div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23 h</span></div></div><div class="hours"><button id="earlier" aria-label="Previous hour">‹</button><select id="hour-select" aria-label="Recorded hour"></select><button id="later" aria-label="Next hour">›</button></div><output id="hour" aria-live="polite"></output></div></div>
 <div class="ns-repeat" id="ns-repeat" hidden>
- <div class="ns-copy"><h3>Does it repeat?</h3><strong id="ns-count" aria-live="polite"></strong>
+ <div class="ns-copy"><h3 data-guide="repeat">Does it repeat?</h3><strong id="ns-count" aria-live="polite"></strong>
  <p>Years above the average of the same weekday one week before and after.</p></div>
  <div class="ns-chart"><div id="ns-years" role="group" aria-label="Inspect a year"></div>
  <output id="ns-detail" aria-live="polite"></output></div>
 </div>
 <div class="note">Fireworks, time outdoors and reporting habits could all affect these counts. A holiday difference cannot identify an object. Try August 8 to see how the choice of nearby dates matters.</div>
 <details><summary>How the comparison works</summary><p>Source · <a href="https://huggingface.co/datasets/jason1966/NUFORC_ufo-sightings/blob/main/scrubbed.csv">NUFORC snapshot on Hugging Face</a>. Each bar sums US-coded records on the selected calendar date over 14 years. The mint mark averages the corresponding totals seven days either side. Recorded hours are used as written, excluding 24:xx. Controls apply equally to all three dates. Excluding :00 tests sensitivity to rounded times, which can also be genuine. Counts reflect records, with no adjustment for duplicates, population or observer activity. These are exploratory dates selected after looking at the data.</p></details></section>
-<section class="panel" hidden><small>PURSUE · Release 01 · 8 May 2026</small><h2>How old is a newly released file?</h2>
+<section class="panel" hidden><small>PURSUE · Release 01 · 8 May 2026</small><h2 data-guide="vault">How old is a newly released file?</h2>
 <div id="vault-error" class="release-error" hidden>Release data unavailable. <button id="vault-retry">Retry releases</button></div>
 <div id="vault-content"><div id="gaps"><p>Move the threshold to count index entries describing an incident at least that many calendar years before release.</p>
 <div class="experiment-grid"><div><big id="count"></big><strong id="known"></strong></div><div><label for="age" id="threshold"></label><input type="range" id="age" min="0" max="0" value="50"><div class="axis"><span>Same year</span><span id="oldest"></span></div><output id="unknown"></output></div></div>
 </div><div class="note" id="limits"></div><h3>Follow the releases</h3><div class="flex"><select id="release" aria-label="PURSUE release"></select><a id="event">Open event record</a></div><p id="batch"></p>
 <details><summary>Why do the source totals differ?</summary><p><span id="source-totals"></span> A single file may cover several incidents. The two sources count different units. The slider uses only the first index. Incident year is taken from an explicit year or US date, interpreting 00–26 as 2000–2026 and 27–99 as 1927–1999. We include approximate years and same-year ranges. The gap measures calendar years, not time classified.</p><p>Release dates and file totals adapted from <a href="https://disclosurearchives.com/data">Disclosure Archives, UAP Event Dataset</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Each release links to its event page.</p></details></div></section>
-<section class="panel" hidden><small>AARO · 1 Jan 1996 – 10 Oct 2024</small><h2>What share of closed cases were balloons?</h2><p>Make a prediction before seeing the published breakdown. Consider which cases are easiest to close.</p><div id="guessbox"><big id="estimate">30%</big><input type="range" aria-label="Your estimate in percent" id="guess" value="30" min="0" max="100"><button id="reveal">Reveal the result</button></div>
+<section class="panel" hidden><small>AARO · 1 Jan 1996 – 10 Oct 2024</small><h2 data-guide="closed">What share of closed cases were balloons?</h2><p>Make a prediction before seeing the published breakdown. Consider which cases are easiest to close.</p><div id="guessbox"><big id="estimate">30%</big><input type="range" aria-label="Your estimate in percent" id="guess" value="30" min="0" max="100"><button id="reveal">Reveal the result</button></div>
 <div id="answer" hidden aria-live="polite"><h3 id="difference"></h3><div class="rows" id="bars"></div><button id="again">Try again</button></div>
 <div class="note">The denominator is closed AARO cases. Unresolved reports are outside this breakdown. The proportions cannot tell us what a civilian witness saw on July 4.</div><p><a href="https://www.aaro.mil/Portals/136/Images/UAP%20Reporting%20Trends/AARO_Trends_1996_2024_508.pdf">AARO reporting trends · historical PDF</a></p></section>
 <section id="radar" class="panel" hidden aria-labelledby="rad-title">
  <div class="rad-top"><div><small>NUFORC &nbsp; / &nbsp; 50 US states &nbsp; / &nbsp; 2000–2013</small>
- <h2 id="rad-title">Which months stand out?</h2></div>
+ <h2 id="rad-title" data-guide="radar">Which months stand out?</h2></div>
  <div class="rad-tools"><button id="rad-share" disabled>Copy view link</button><button id="rad-reset" disabled>Reset analysis</button></div></div>
  <div id="rad-share-note" role="status"></div>
  <input id="rad-url" aria-label="View link" readonly hidden>
@@ -62,13 +62,13 @@
     <details class="rad-data"><summary>Monthly counts</summary><table><thead><tr><th>Month</th><th>Reported</th><th>Expected</th></tr></thead><tbody id="rad-months"></tbody></table></details>
    </div>
    <div class="rad-card">
-    <div class="rad-top"><h3 id="rad-grid-title"></h3><span id="rad-grid-count"></span></div>
+    <div class="rad-top" data-guide="states"><h3 id="rad-grid-title"></h3><span id="rad-grid-count"></span></div>
     <div id="rad-map" role="group" aria-label="Select a state with left and right arrows."></div>
     <div class="rad-scale"><span>Below</span><i></i><span>Above expected</span></div>
     <div id="rad-map-note" class="rad-foot" aria-live="polite"></div>
    </div>
    <div class="rad-card rad-years">
-    <div class="rad-top"><h3>Does it repeat each year?</h3><span class="rad-context"></span></div>
+    <div class="rad-top"><h3 data-guide="annual">Does it repeat each year?</h3><span class="rad-context"></span></div>
     <div class="rad-split">
      <div>
       <div class="rad-top"><strong id="rad-repeat"></strong><span id="rad-scale"></span></div>
@@ -91,14 +91,14 @@
     </div>
    </div>
    <div class="rad-card">
-    <h3>Does it hold up?</h3>
+    <h3 data-guide="hours">Does it hold up?</h3>
     <div class="rad-context"></div>
     <p class="rad-text">Change the time window. Evenings cover 20:00–23:59 as recorded.</p>
     <div id="rad-compare"></div>
     <div class="rad-foot" id="rad-impact"></div>
    </div>
    <div class="rad-card">
-    <div class="rad-top"><h3>Statistical check</h3><button id="rad-details">Inspect test ↗</button></div>
+    <div class="rad-top"><h3 data-guide="test">Statistical check</h3><button id="rad-details">Inspect test ↗</button></div>
     <div class="rad-context"></div>
     <div id="rad-stats"></div>
     <div class="rad-foot" id="rad-caution"></div>
@@ -119,7 +119,7 @@
 </section>
 <section class="panel" id="machine" hidden aria-labelledby="tm-title">
  <div class="tm-head">
-  <div><div class="eyebrow">Historical replay</div><h2 id="tm-title">Time <em>Machine</em></h2></div>
+  <div><div class="eyebrow">Historical replay</div><h2 id="tm-title" data-guide="time">Time <em>Machine</em></h2></div>
   <div class="tm-clocks" role="group" aria-label="Timeline">
    <button data-clock="observed">Observed</button><button data-clock="posted">Posted</button><button data-clock="released">Disclosed</button>
   </div>
@@ -182,7 +182,7 @@
    <label for="tm-slider" id="tm-period"></label><input type="range" min="0" id="tm-slider">
   </div>
   <div class="tm-chart">
-   <div class="tm-chart-header"><span id="tm-chart-label"></span><div id="tm-key"><span>Observed</span><span>Posted</span></div></div>
+   <div class="tm-chart-header" data-guide="replay"><span id="tm-chart-label"></span><div id="tm-key"><span>Observed</span><span>Posted</span></div></div>
    <div id="tm-bars" role="group" aria-label="Choose a period with the arrow keys"></div>
   </div>
   <div class="tm-stories"><span>Explore</span><button data-jump="dec">December 2009 · Posting surge</button><button data-jump="il">Illinois · October 2004</button><button data-jump="tail">2014 · Final postings</button><button data-jump="first">First disclosure</button></div>
@@ -201,7 +201,7 @@
  <header class="cf-top">
   <div>
    <div class="cf-kicker">Signal Lab &nbsp; / &nbsp; 07 &nbsp; · &nbsp; NUFORC &nbsp; 2000–2013</div>
-   <h2 id="cf-title">Counterfactual <em>Observatory</em></h2>
+   <h2 id="cf-title" data-guide="what">Counterfactual <em>Observatory</em></h2>
   </div>
   <div class="cf-actions">
    <button id="cf-reset" disabled>Clear exclusions</button>
@@ -239,12 +239,12 @@
     </div>
     <h3 id="cf-outcome"></h3>
     <p id="cf-result"></p>
-    <div class="cf-plot-head"><span>Monthly reports</span><span id="cf-scale"></span></div>
+    <div class="cf-plot-head"><span data-guide="monthly">Monthly reports</span><span id="cf-scale"></span></div>
     <div id="cf-bars" role="group" aria-label="Select a month to inspect. Use arrow keys to move between months."></div>
     <p id="cf-year"></p>
    </div>
    <div class="cf-map">
-    <div class="cf-map-title"><h3 id="cf-map-title"></h3><span class="cf-key">Original</span><span class="cf-key cf-mint">Adjusted</span></div>
+    <div class="cf-map-title" data-guide="map"><h3 id="cf-map-title"></h3><span class="cf-key">Original</span><span class="cf-key cf-mint">Adjusted</span></div>
     <div class="cf-space">
      <canvas id="cf-earth" role="img" aria-label="Draggable globe showing state reports. Use the location selector or the state table for the same counts."></canvas>
      <div id="cf-hover" hidden></div>
@@ -260,7 +260,7 @@
    </div>
   </div>
   <div class="cf-steps">
-   <div class="cf-breakdown"><h3 id="cf-step-title"></h3><span>Each report counts once.</span></div>
+   <div class="cf-breakdown" data-guide="removed"><h3 id="cf-step-title"></h3><span>Each report counts once.</span></div>
    <ol id="cf-flow"></ol>
    <p id="cf-peak-info"></p>
   </div>

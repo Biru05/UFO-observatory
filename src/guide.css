@@ -1,3 +1,6 @@
+.fg-heading{display:flex;align-items:center;min-width:0}
+.fg-heading>:is(h1,h2,h3){min-width:0;overflow-wrap:anywhere}
+.finding-gauge .global-scope{font-size:clamp(9px,.86vw,12px);line-height:1.1}
 body button.fg-button{
  display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;
  width:32px;height:32px;min-width:32px;min-height:32px;padding:0;margin:0 0 0 4px;
@@ -94,7 +97,7 @@ body .panel:has(:is(.rad-card,.cf-map,.tm-chart,.cf-steps) .fg-current){outline:
  .fg-sheet h2{font-size:21px}
 }
 @media(max-width:600px){
- body button.fg-button:not(.fg-guide){min-width:38px;min-height:38px}
+ body button.fg-button:not(.fg-guide){min-width:44px;min-height:44px}
  .kpi .tiny:has(.fg-button){column-gap:4px}
  .kpi .tiny:has(.fg-button) .icon{display:none}
  .fg-sheet>div{flex-wrap:wrap}

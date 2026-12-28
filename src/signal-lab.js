@@ -36,6 +36,8 @@ function verifySignalSnapshot(data,dates){
     const actual=rows.reduce((sum,row)=>sum+row[col],0)
     if(actual!==expected||actual>civil.usableRows)bad()
     for(let i=0;i<14;i++){
+     // Both rules together must retain at least A + B − total in this year.
+     if(mask===3&&rows[i][col]<years[1][i][col]+years[2][i][col]-years[0][i][col])bad()
      for(const bit of [1,2])if((mask&bit)&&rows[i][col]>years[mask^bit][i][col])bad()
     }
    }
@@ -113,6 +115,10 @@ const civilian=document.createElement('li')
 civilian.textContent=data.civilian.usableRows.toLocaleString()+' US reports had usable times in 2000–2013. '+data.civilian.excludedRows+' US rows were excluded for invalid dates or times during preprocessing.'
 $('source-list').append(civilian)
 window.FieldGuide?.lab(host)
+host.addEventListener('guideopen',()=>{
+ if(!machinePanel.hidden)machinePanel.pause?.()
+ if(!$('counterfactual').hidden)$('counterfactual').stopOrbit?.()
+})
 nav.hidden=false
 $('source-panel').hidden=false
 const tabs=[...host.querySelectorAll('nav button')]

@@ -102,11 +102,16 @@ def smoke(engine):
 def bad_snapshot(page):
     base = page.url
     endpoint = '**/data/signal-lab.json'
-    for mode in ("drift", "subset", "calendar", "shares", "source"):
+    for mode in ("drift", "overlap", "subset", "calendar", "shares", "source"):
         data = json.loads((ROOT/'data/signal-lab.json').read_text())
         civil = data['civilian']
         if mode == 'drift':
             civil['annual']['10/31'][1][1][0] += 1
+        elif mode == 'overlap':
+            # Keep all period totals and upper bounds valid, violate the intersection.
+            both = civil['annual']['7/4'][3]
+            both[1][0] -= 1
+            both[2][0] += 1
         elif mode == 'subset':
             civil['days']['7/4'][0][1][1] = 5000
         elif mode == 'calendar':
@@ -126,7 +131,7 @@ def bad_snapshot(page):
         expect(page.get_by_role("button", name="Closed cases")).to_be_focused()
         expect(page.locator('#bars > div')).to_have_count(6)
         expect(page.locator('#source-list li')).to_have_count(4)
-    print("PASS five invalid snapshots rejected and restored once each")
+    print("PASS six invalid snapshots rejected and restored once each")
 
 
 def interruptions(page):
