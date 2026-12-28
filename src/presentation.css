@@ -230,3 +230,16 @@ body .practice-import a.credits-link{margin:8px auto 0;background:transparent;bo
 @container observatory (max-width:18rem){
  .masthead .nav{gap:8px 14px;justify-content:space-evenly}
 }
+
+/* Give country names and percentages room when the system font is wide. */
+.globe-country{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+@container earth (max-width:16rem){
+ .globe-countries,.earth-dialog .globe-countries{grid-template-columns:minmax(0,1fr)}
+}
+.period-share{grid-template-columns:auto minmax(0,1fr) minmax(3.3em,max-content)}
+@container observatory (max-width:18rem){
+ .shape-story .cards{grid-template-columns:minmax(0,1fr)}
+ .shape-story .period-share{grid-template-columns:1fr auto}
+ .period-share .share-track{grid-area:2/1/3/3}
+ .ec-launch,.cf-launch,.radar-link,.pr-banner,.finding,.panel-head{min-width:0;overflow-wrap:anywhere}
+}

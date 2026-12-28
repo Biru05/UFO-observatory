@@ -73,11 +73,15 @@ def run(page, expect):
     for width in (320,360,390,412,768,1280):
         page.set_viewport_size({'width':width,'height':800})
         page.evaluate('() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
-        assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth + 1 &&
-            [...document.querySelectorAll('.masthead button,.masthead a')].every(b=>{
-               const r=b.getBoundingClientRect()
-               return r.width>0 && r.left>=-1 && r.right<=innerWidth+1
-            })"""), (stage,width)
+        bounds = page.evaluate("""() => {
+            const d = document.documentElement
+            const outside = [...document.querySelectorAll('.masthead button,.masthead a,.globe-country strong')]
+              .filter(b=>{const r=b.getBoundingClientRect()
+                return !r.width || r.left < -1 || r.right > innerWidth+1})
+              .map(b=>b.textContent)
+            return {width:d.scrollWidth, viewport:innerWidth, outside}
+        }""")
+        assert bounds['width'] <= bounds['viewport'] + 1 and not bounds['outside'], (stage, width, bounds)
     scale.evaluate("s=>s.remove()")
     for width in (390,1280):
         stage = f'open tour resize to {width}'
