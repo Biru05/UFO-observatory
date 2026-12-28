@@ -15,6 +15,76 @@ function createNightScene(host, motionEnabled) {
   const parent = host.parentNode;
   const surface = document.createElement('canvas');
   const hull = surface.getContext('2d');
+  const veil = document.createElement('canvas');
+  let aurora = true;
+  let mobile = false;
+  let sky = null;
+  const lightDevice = navigator.connection?.saveData || navigator.deviceMemory <= 2;
+
+  // Trace the far ridge in the 2172 × 724 landscape. Match the CSS cover
+  // crop, including the different anchor used by the full-screen scene.
+  function prepareSky() {
+    const w = Math.max(width, height * 3), h = w / 3;
+    const anchor = expanded ? (matchMedia('(max-aspect-ratio:1/1)').matches ? .74 : .60) : .73;
+    const ox = (width - w) * anchor, oy = (height - h) * .849;
+    const ridge = [[0,0],[.14,.24],[.185,.20],[.28,.39],[.35,.337],[.43,.45],
+      [.49,.49],[.54,.545],[.60,.524],[.72,.62],[.80,.66],[.85,.639],[.92,.55],[.97,.29],[1,.35]];
+    sky = new Path2D();
+    sky.moveTo(0,0);
+    for (const [u,v] of ridge) sky.lineTo(ox+w*u, oy+h*v);
+    sky.lineTo(width,0);
+    sky.closePath();
+    if (!aurora) return;
+    // Cache the two curtains. Per-frame work is one composited texture,
+    // independent of the number of fine vertical rays or the device DPR.
+    veil.width = Math.min(mobile ? 480 : 960, Math.ceil(width*1.16));
+    veil.height = Math.min(310, Math.ceil(height*.65));
+    const g = veil.getContext('2d');
+    const breadth = clamp(width / height, .48, 1);
+    const frequency = 8 + 4*breadth;
+    g.globalCompositeOperation = 'lighter';
+    for (const layer of [0,1]) {
+      const light = g.createLinearGradient(0,0,0,1);
+      light.addColorStop(0,'#715cff00');
+      light.addColorStop(.45,layer ? '#8186e545' : '#45b5e630');
+      light.addColorStop(.87,layer ? '#5ccff574' : '#2bf0ad99');
+      light.addColorStop(.955,layer ? '#89dfff63' : '#74f5c89a');
+      light.addColorStop(1,'#52ffd900');
+      g.fillStyle = light;
+      for (let i=0; i<veil.width; i++) {
+        const u=i/veil.width, f=u*frequency+layer*1.8;
+        const fold=Math.sin(f + .68*Math.cos(f*1.53));
+        const base=(.52+breadth*(.105*fold+.025*Math.sin(2.7*f))+.16*u-layer*.12)*veil.height;
+        const ray=(.56+.16*Math.cos(f*3)+.05*Math.sin(f*11))*veil.height;
+        const falloff=Math.exp(-14*(u-.65)**2) * clamp((.966-u)*9,0,1);
+        g.globalAlpha=falloff*(.41+.09*Math.sin(f*27)+.04*Math.sin(i*2.7));
+        g.setTransform(1,0,-ray*.11,ray,i+ray*.11,base-ray);
+        g.fillRect(0,0,1.2,1);
+      }
+    }
+    // Crop the long rays with a feathered edge above the mountains.
+    g.setTransform(1,0,0,1,0,0);
+    const feather = g.createLinearGradient(0,0,0,veil.height);
+    feather.addColorStop(0,'#0000');
+    feather.addColorStop(.24,'#000');
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = feather;
+    g.fillRect(0,0,veil.width,veil.height);
+  }
+
+  function illuminateSky(time) {
+    ctx.save();
+    ctx.clip(sky);
+    ctx.globalCompositeOperation='lighter';
+    if(aurora) {
+      const dx=width*(.02*Math.sin(time*.09)+drift*.013);
+      ctx.globalAlpha=.86+.12*Math.sin(time*.24);
+      ctx.drawImage(veil, dx-width*.08, height*(.036+.018*Math.sin(time*.16)+lift*.012),
+        width*1.16,height*.65);
+    }
+    ctx.restore();
+  }
 
   // Generate the same stars, airborne particles and water ripples on each load.
   let seed = 18713;
@@ -160,6 +230,18 @@ function createNightScene(host, motionEnabled) {
         }
       }
     }
+    // A sliding highlight stays within the metal silhouette as it banks.
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    const catchX = -106 + 39*Math.sin(time*.38) + 36*drift;
+    const sheen = g.createLinearGradient(catchX-40,24,catchX+40,-5);
+    sheen.addColorStop(0,'#a8caff00');
+    sheen.addColorStop(.46,aurora ? '#7effd644' : '#ccccff33');
+    sheen.addColorStop(.52,'#d2fff858');
+    sheen.addColorStop(1,'#6dbaff00');
+    g.fillStyle = sheen;
+    g.fillRect(-210,-95,420,190);
+    g.restore();
     // The view from below includes a recessed central light and a slim rim.
     const hubY = 54*cosine;
     ellipse(g, 0, hubY, 38, 38*sine, '#dcfff8');
@@ -209,6 +291,21 @@ function createNightScene(host, motionEnabled) {
     glow(ctx, 0, length*.52, spread*.86, length*.64, '70,201,199', .18);
     glow(ctx, 0, length, spread*1.5, radius*.093, '120,242,236', .38);
     const depth = height-water;
+    // The footprint is an ellipse viewed from a low camera. Clip the
+    // reflected light and expanding wave fronts to the near side of shore.
+    ctx.beginPath();
+    ctx.rect(-width,length,2*width,depth);
+    ctx.clip();
+    glow(ctx,0,length,spread*.56,depth*1.3,'113,247,222',.35);
+    for(let i=0;i<3;i++){
+      const age=(time*.18+i/3+.08)%1;
+      ctx.beginPath();
+      const reach=Math.min(depth,spread*.62);
+      ctx.ellipse(0,length+reach*.10,spread*(.22+age),reach*(.08+age*.49),0,0,tau);
+      ctx.lineWidth=.7+age*.4;
+      ctx.strokeStyle='rgba(154,255,239,'+(.34*Math.sin(age*Math.PI))+')';
+      ctx.stroke();
+    }
     for(const ripple of ripples){
       const v = ripple.y;
       const py = length + v * depth;
@@ -223,6 +320,8 @@ function createNightScene(host, motionEnabled) {
   function atmosphere(time, water) {
     ctx.save();
     ctx.globalCompositeOperation='lighter';
+    ctx.save();
+    ctx.clip(sky);
     for(const p of specks){
       const x=p.x*width;
       const y=p.y*water*.76;
@@ -230,11 +329,14 @@ function createNightScene(host, motionEnabled) {
       ctx.globalAlpha=.68*light;
       ellipse(ctx,x,y,.38+p.size*.62,.38+p.size*.62,'#d7fafa');
       if(p.size>.95)glow(ctx,x,y,4.5,4.5,'141,233,223',.64);
+    }
+    ctx.restore();
+    for(const p of specks){
       if(p.size>.82){
         const movement=18*Math.cos(time*.24+p.phase);
         const fogY=water-(.02+Math.abs(p.y-.4)*.4)*height;
         ctx.globalAlpha=.18;
-        glow(ctx,x+movement,fogY,110+p.size*36,8+p.y*17,'108,199,194',.34);
+        glow(ctx,p.x*width+movement,fogY,110+p.size*36,8+p.y*17,'108,199,194',.34);
       }
     }
     ctx.restore();
@@ -243,12 +345,12 @@ function createNightScene(host, motionEnabled) {
   function render() {
     if(!width||!height)return;
     const time=elapsed;
-    const narrow=width<680 && !expanded;
+    const narrow=width<=700 && !expanded;
     const radius=Math.min(height*(expanded ? .34 : .41),width*(expanded ? .26 : narrow ? .164 : .143));
-    const focus=expanded ? .50 : narrow ? .76 : .73;
+    const focus=expanded ? .50 : narrow ? .782 : .724;
     const water=height*.849;
     const x=width*focus+radius*(Math.sin(time*.35)*.104+drift*.12);
-    const y=height*(expanded ? .39 : width <= 960 ? .476 : .425)+radius*(Math.sin(time*.68)*.045+lift*.07);
+    const y=height*(expanded ? .39 : narrow ? .55 : width <= 960 ? .506 : .441)+radius*(Math.sin(time*.68)*.045+lift*.07);
     const pitch=.21+.034*Math.cos(time*.42)-lift*.05;
     const bank=-.105+Math.sin(time*.35)*.038+drift*.055;
     const scale=radius/208;
@@ -256,6 +358,7 @@ function createNightScene(host, motionEnabled) {
     const beamY=y+Math.cos(bank)*54*Math.cos(pitch)*scale;
     ctx.setTransform(density,0,0,density,0,0);
     ctx.clearRect(0,0,width,height);
+    illuminateSky(time);
     atmosphere(time,water);
     glow(ctx,x,y,radius*1.8,radius*.83,'106,212,212',.19);
     drawBeam(beamX,beamY,radius,water,time);
@@ -272,7 +375,7 @@ function createNightScene(host, motionEnabled) {
   }
 
   function frame(now) {
-    if(previous && now-previous < 32){
+    if(previous && now-previous < (lightDevice ? 48 : mobile ? 40 : 32)){
       raf=requestAnimationFrame(frame);
       return;
     }
@@ -296,7 +399,11 @@ function createNightScene(host, motionEnabled) {
     width=host.clientWidth;
     height=host.clientHeight;
     if(!width||!height)return;
-    density=Math.min(window.devicePixelRatio||1,2,2300/width);
+    mobile=width<=700 || lightDevice;
+    const budget=mobile ? 950000 : 2500000;
+    density=Math.min(window.devicePixelRatio||1, mobile ? 1.6 : 2, 2300/width,
+      Math.sqrt(budget/(width*height)));
+    prepareSky();
     // Render at the size needed on screen, with extra samples for fine lights.
     const detail = expanded || (width >= 950 && density > 1) ? 2 : width < 680 ? 1 : 1.5;
     surface.width=450*detail;
@@ -306,7 +413,7 @@ function createNightScene(host, motionEnabled) {
     render();
   }
   function follow(event) {
-    if(!visible||!moving||(!inFrame&&!expanded))return;
+    if(!visible||!moving||event.pointerType==='touch'||(!inFrame&&!expanded))return;
     const bounds=canvas.getBoundingClientRect();
     pointerX=clamp(2*(event.clientX-bounds.left)/width-1,-1,1);
     pointerY=clamp(2*(event.clientY-bounds.top)/height-1,-1,1);
@@ -323,6 +430,11 @@ function createNightScene(host, motionEnabled) {
   }).observe(host);
   document.addEventListener('visibilitychange',sync);
   return {
+    setAurora(enabled){
+      aurora=enabled;
+      if(aurora)prepareSky();
+      render();
+    },
     setMotion(enabled){moving=enabled;sync()},
     setVisible(enabled){visible=enabled;sync()},
     expand(enabled){expanded=enabled;center();resize();sync()}

@@ -1,0 +1,188 @@
+/* Observatory and standalone Signal Lab use the same light direction.
+   Paint the edges inside each box to keep the chart measurements stable. */
+:root {
+  --muted:#bed4d6;
+  --line:#bbefec36;
+  --glass:linear-gradient(136deg,#b4f6e914,transparent 42%,#9db4e408),
+          linear-gradient(165deg,#102f38ca,#091f2ad9);
+  --edge:inset 0 1px #d9fff12e,inset 1px 0 #a5eae90a,inset 0 -1px #010b1480,
+         0 5px 10px #020f191a,0 18px 40px -15px #000b198c;
+  --lit:linear-gradient(112deg,#d3fae7,#89ecd1 65%,#84d5cf);
+  --settle:cubic-bezier(.2,.7,.18,1);
+}
+body {
+  background:radial-gradient(ellipse at 70% 15%,#256b6585,transparent 49%),
+             radial-gradient(ellipse at 7% 69%,#14555d7d,transparent 52%),
+             radial-gradient(ellipse at 96% 95%,#41395064,transparent 46%),#06151f;
+  background-attachment:fixed;
+}
+body:before {opacity:.37}
+:is(.glass,.lab>.panel,.lab #source-panel) {
+  -webkit-backdrop-filter:blur(13px) saturate(120%);
+  backdrop-filter:blur(13px) saturate(120%);
+}
+.brand {color:#f2fff9;text-shadow:0 0 18px #a0fff72b}
+.overlook .masthead {border-color:#b2eee433}
+.nav .active {
+  color:#c4ffef;
+  background:linear-gradient(0deg,#6affd819,transparent 75%);
+}
+.nav .active:after {
+  background:linear-gradient(90deg,#6ddbc099,#b4ffe9 46%,#7afedaad);
+  box-shadow:0 0 16px #82ebcb99;
+}
+.nav .active .icon {filter:drop-shadow(0 0 5px #74ffdc99)}
+.hero h1,.lab-heading h1 {text-shadow:0 2px 18px #03111cb8}
+.hero h1 em,.lab-heading h1 em {color:#adf5df}
+@supports (background-clip:text) {
+  .hero h1 em,.lab-heading h1 em {
+    background:linear-gradient(164deg,#f3fff1 10%,#a6f5d9 55%,#83d9d0);
+    background-clip:text;color:transparent;text-shadow:none;
+    padding-right:.1em;
+  }
+}
+.hero .hero-art:after {
+  background:linear-gradient(90deg,#03131ef5,#041522ba 22%,#0717253b 46%,transparent 62%),
+             linear-gradient(#04131fed, #04192150 25%,transparent 47%,transparent 79%,#05192294);
+}
+.hero .hero-art {mask-image:linear-gradient(black 79%,#000f 85%,transparent 100%)}
+.overlook .sub {color:#d2e7e3}
+.shell .eyebrow:before,.lab-heading .eyebrow:before {
+  background:linear-gradient(90deg,#f8cf8599,#ffffdc);
+  box-shadow:0 0 10px #edbb6266;
+}
+.shell .motion-toggle,.open-scene,.fold-toggle,.scene-toolbar button,#home {
+  border-color:#c4fff148;background:#091d29cf;
+  box-shadow:inset 0 1px #ebfff518,0 5px 14px #04101738;
+}
+.overlook .open-scene,.scene-toolbar .aurora-toggle[aria-pressed=true] {
+  background:linear-gradient(145deg,#225253e8,#0a2a31ee);
+  border-color:#96efd798;color:#d3fff3;
+}
+.aurora-toggle:before {
+  content:'';width:9px;height:9px;border-radius:50%;border:1px solid currentColor;margin-right:7px;
+}
+.aurora-toggle[aria-pressed=true]:before {
+  background:var(--a);box-shadow:0 0 10px #99ffe1aa;
+}
+.overlook .hero .fold-toggle {right:clamp(145px,11.4vw,172px)}
+:is(.finding-run,.origin-tabs button[aria-pressed=true],.lab nav button[aria-pressed=true],#cf-share) {
+  background:var(--lit);color:#052625;border-color:#adf4dc;
+  box-shadow:inset 0 1px #ffffff80,0 4px 18px -7px #62ffd877;
+}
+.civil-filters select,.filters :is(input,select) {
+  background-color:#061820ad;box-shadow:inset 0 2px 5px #00121761;
+}
+.overlook .civil-filters,.overlook .filters {
+  border-color:#b8fef043;
+  background:linear-gradient(122deg,#b9efe21c,transparent 50%),#0a232fdb;
+}
+.glass.finding {
+  border-color:#8effd956;
+  background:radial-gradient(ellipse at 15% 50%,#20c6a929,transparent 51%),
+             linear-gradient(125deg,#154d4feb,#0a2933ec 63%,#0b222ecc);
+  box-shadow:var(--edge),inset 0 1px #bafae83b;
+}
+.finding-gauge {
+  background:radial-gradient(circle at 50% 50%,#051c2866 20%,#08242c8c 48%,transparent 51%);
+}
+.finding-tabs button[aria-pressed=true] {background:#80eec52e;border-color:#afffe159}
+.finding-top .tiny,.eyebrow {color:#ffdb9f}
+.kpi {
+  --tint:#71f7d830;
+  background:radial-gradient(ellipse at 0 0,var(--tint),transparent 68%),var(--glass);
+}
+.investigation .kpi:nth-child(n+3),.kpis:not(.investigation .kpis) .kpi:nth-child(even) {--tint:#efc88d24}
+.kpi strong {color:#f8fffe;text-shadow:0 1px 16px var(--tint)}
+.kpi .tiny {color:#cbe5e3}
+.kpi .icon {filter:drop-shadow(0 1px 4px var(--tint))}
+.glass.panel,.lab>section.panel {
+  box-shadow:var(--edge),inset 0 1px #a4e4ef12;
+}
+:is(.at-head,.pr-header,.lab>header,.cf-top,.ec-top,.earth-top) {border-color:#a4ece339}
+:is(.cf-story,.cf-map,.tm-card,.ec-pop,.at-sheet,.modal) {box-shadow:var(--edge)}
+:where(.shell,.lab,.theatre) :is(button,a,summary,select,input):focus-visible {
+  outline:2px solid #ffda98;outline-offset:3px;
+}
+
+/* Only animate navigation and the illustration. Never defer a data update,
+   transform a chart's coordinate space, or wait on an animation to move focus. */
+@keyframes rise-title {from {opacity:.42;transform:translateY(6px)}}
+@keyframes turn-title {from {opacity:.42;transform:translateX(-8px)}}
+@keyframes read-title {from {opacity:.42;transform:translateX(8px)}}
+@keyframes mark-page {from {transform:scaleX(.3);opacity:.6}}
+@keyframes reveal-valley {from {opacity:.55;scale:1.025}}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.motion-off) .hero[data-page=Overview] .intro,
+  body:not(.motion-off) .lab>section.panel:not([hidden]) :is(h2,.cf-kicker):first-of-type {
+    animation:rise-title .34s var(--settle);
+  }
+  body:not(.motion-off) .hero[data-page=Classifications] .intro {animation:turn-title .32s var(--settle)}
+  body:not(.motion-off) .hero[data-page=Archive] .intro {animation:read-title .32s var(--settle)}
+  body:not(.motion-off) .nav .active:after {animation:mark-page .26s var(--settle)}
+  body:not(.motion-off) .theatre[open] .hero-art {animation:reveal-valley .66s var(--settle)}
+  body:not(.motion-off) .overlook:not(.fold-scene) .hero-art .night-sky {animation:rise-title .46s var(--settle)}
+}
+.motion-off :is(button,a,select,input) {transition:none}
+@media (hover:hover) and (pointer:fine) {
+  .shell :is(.open-scene,.fold-toggle,.motion-toggle):hover:enabled,
+  .scene-toolbar button:hover:enabled {background-color:#245052;border-color:#bbffe9aa}
+  :is(.cf-invitations a,.ec-launch,.shape-card,.pr-banner):hover {
+    border-color:#acffe3b0;box-shadow:var(--edge),inset 0 0 26px #92f5dd10;
+  }
+}
+@media (max-width:960px) {
+  .overlook .hero .fold-toggle {right:130px}
+  .nav button,.nav .signal-link,.lab nav button {min-height:44px}
+}
+@media (max-width:700px) {
+  /* Use the opaque base layer on handsets to avoid repeatedly blurring
+     through long panels during a scroll. Keep small floating controls separate. */
+  body {background-attachment:scroll;background-size:100% 1100px;background-repeat:no-repeat}
+  :is(.glass,.lab>.panel,.lab #source-panel) {-webkit-backdrop-filter:none;backdrop-filter:none}
+  .shell.overlook {--header-height:108px}
+  .overlook .hero {padding-bottom:54px}
+  .overlook .hero .fold-toggle {right:124px}
+  .open-scene,.fold-toggle {bottom:6px;min-height:44px}
+  .overlook .hero .intro {max-width:58%}
+  .overlook.fold-scene .hero .intro {max-width:none}
+  .hero .hero-art:after {
+    background:linear-gradient(90deg,#051521ee,#061720b0 35%,transparent 71%),
+               linear-gradient(#03121fed,#02182289 29%,transparent 49%,transparent 82%,#04172294);
+  }
+  .scene-toolbar {gap:6px;right:max(10px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+  .scene-toolbar button {padding:8px 11px;font-size:.8rem;min-height:44px}
+  .scene-toolbar .motion-toggle {order:0}
+  .overlook .filter-summary,.lab #home,.finding-tabs button {min-height:40px}
+  .overlook .civil-filters select,.overlook .civil-filters .reset,.finding-run {min-height:44px}
+}
+@media (max-width:550px) {
+  .nav button,.nav .signal-link {flex-direction:column;gap:4px;padding:7px 0 6px;line-height:1.25}
+  .nav .icon {display:block;width:17px;height:17px}
+  .nav .active {background:none}
+  .masthead .motion-toggle {min-height:40px;padding-inline:7px}
+  .overlook .hero h1 {font-size:clamp(22px,6.75vw,31px);max-width:100%}
+  .overlook .hero .eyebrow {font-size:clamp(.55rem,2.45vw,.68rem)}
+  .overlook .hero .fold-toggle {right:119px}
+  .scene-toolbar button {font-size:.76rem;padding:7px 10px}
+}
+@media (max-width:359px) {
+  .scene-toolbar button {padding-inline:7px}
+  .scene-toolbar .motion-toggle:before {display:none}
+  .masthead .brand {font-size:.68rem}
+  .masthead .brand:before {width:26px;height:26px}
+  .overlook .hero .fold-toggle {right:116px}
+  .overlook.fold-scene .eyebrow {white-space:normal}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  :is(.glass,.lab>.panel,.lab #source-panel,.scene-toolbar button,.shell .motion-toggle,.open-scene,.fold-toggle) {
+    background-color:#0a222c;border-color:#91b8b2;-webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  .hero .hero-art {opacity:.55}
+  :root {--muted:#e0edee}
+}
+@media (forced-colors:active) {
+  .hero h1 em,.lab-heading h1 em {background:none;color:CanvasText}
+  .nav .active,.lab nav button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
+  .aurora-toggle[aria-pressed=true]:before {background:Highlight;forced-color-adjust:none}
+}

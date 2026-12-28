@@ -2,6 +2,15 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 16 · Cinematic refinement and materials
+
+The release proceeds directly from Phase 13. Statistical anomaly detection and the investigation workspace remain deferred. No data, attribution, filter or calculation changes are included.
+
+- **View scene** opens the mountain lake. Toggle **Aurora** independently of **Motion**. The choice follows the scene back to Overview until reload. Escape returns focus to the launch button. The illustration is decorative and does not represent a report.
+- **Compact view** hides the illustration on Overview. Archive and Classifications keep their headings. Returning to Overview restores the compact layout.
+- The dashboard and both Signal Lab entry points share a glass treatment and short heading transitions. Reduced motion starts with a still scene. A smaller canvas budget, cached sky texture and lighter panel effects limit work on small screens.
+- Run `python tests/test_presentation.py` with Playwright Chromium to check ten layout widths, still lighting, focus, compact navigation and the return trip from What if? The browser workflow includes these checks.
+
 ## Phase 13 · Counterfactual Observatory
 
 Open **Signal Lab → What if?** from either entry point, or go directly to `#counterfactual`. The starting question is whether July still leads after removing July 4 and evenings. The experiment uses the same 50,835 NUFORC reports, 50 states and 2000–2013 observation dates as Pattern radar. Dashboard filters, uploaded reports and the Kaggle sample stay separate.
