@@ -40,6 +40,8 @@ function createNightScene(host, motionEnabled) {
     veil.width = Math.min(mobile ? 480 : 960, Math.ceil(width*1.16));
     veil.height = Math.min(310, Math.ceil(height*.65));
     const g = veil.getContext('2d');
+    const breadth = clamp(width / height, .48, 1);
+    const frequency = 8 + 4*breadth;
     g.globalCompositeOperation = 'lighter';
     for (const layer of [0,1]) {
       const light = g.createLinearGradient(0,0,0,1);
@@ -50,16 +52,25 @@ function createNightScene(host, motionEnabled) {
       light.addColorStop(1,'#52ffd900');
       g.fillStyle = light;
       for (let i=0; i<veil.width; i++) {
-        const u=i/veil.width, f=u*13+layer*1.8;
-        const fold=Math.sin(f + .8*Math.cos(f*1.53));
-        const base=(.52+.105*fold+.039*Math.sin(2.7*f)+.16*u-layer*.12)*veil.height;
+        const u=i/veil.width, f=u*frequency+layer*1.8;
+        const fold=Math.sin(f + .68*Math.cos(f*1.53));
+        const base=(.52+breadth*(.105*fold+.025*Math.sin(2.7*f))+.16*u-layer*.12)*veil.height;
         const ray=(.56+.16*Math.cos(f*3)+.05*Math.sin(f*11))*veil.height;
-        const falloff=Math.exp(-12*(u-.68)**2);
+        const falloff=Math.exp(-14*(u-.65)**2) * clamp((.966-u)*9,0,1);
         g.globalAlpha=falloff*(.41+.09*Math.sin(f*27)+.04*Math.sin(i*2.7));
         g.setTransform(1,0,-ray*.11,ray,i+ray*.11,base-ray);
         g.fillRect(0,0,1.2,1);
       }
     }
+    // Crop the long rays with a feathered edge above the mountains.
+    g.setTransform(1,0,0,1,0,0);
+    const feather = g.createLinearGradient(0,0,0,veil.height);
+    feather.addColorStop(0,'#0000');
+    feather.addColorStop(.24,'#000');
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = feather;
+    g.fillRect(0,0,veil.width,veil.height);
   }
 
   function illuminateSky(time) {
@@ -289,7 +300,8 @@ function createNightScene(host, motionEnabled) {
     for(let i=0;i<3;i++){
       const age=(time*.18+i/3+.08)%1;
       ctx.beginPath();
-      ctx.ellipse(0,length+depth*.10,spread*(.22+age),depth*(.08+age*.49),0,0,tau);
+      const reach=Math.min(depth,spread*.62);
+      ctx.ellipse(0,length+reach*.10,spread*(.22+age),reach*(.08+age*.49),0,0,tau);
       ctx.lineWidth=.7+age*.4;
       ctx.strokeStyle='rgba(154,255,239,'+(.34*Math.sin(age*Math.PI))+')';
       ctx.stroke();
@@ -324,7 +336,7 @@ function createNightScene(host, motionEnabled) {
         const movement=18*Math.cos(time*.24+p.phase);
         const fogY=water-(.02+Math.abs(p.y-.4)*.4)*height;
         ctx.globalAlpha=.18;
-        glow(ctx,x+movement,fogY,110+p.size*36,8+p.y*17,'108,199,194',.34);
+        glow(ctx,p.x*width+movement,fogY,110+p.size*36,8+p.y*17,'108,199,194',.34);
       }
     }
     ctx.restore();
