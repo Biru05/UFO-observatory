@@ -42,7 +42,7 @@ def benchmark(directory, label):
     """
     with dashboard(False, directory=directory, start='Signal-Lab.html') as page:
         origin=page.url.rsplit('/',1)[0]+'/'
-        page.add_init_script("""() => {
+        page.add_init_script("""(() => {
           const watch=new MutationObserver(()=>{
             if(document.querySelector('#ratio')?.textContent==='6.87×'){
               window.comparisonAt=performance.now()
@@ -50,7 +50,7 @@ def benchmark(directory, label):
             }
           })
           watch.observe(document,{childList:true,subtree:true,characterData:true})
-        }""")
+        })()""")
         # Routing disables the HTTP cache. The runner still has a warm browser.
         page.route('**/*',lambda request:request.continue_())
         times=[]
@@ -137,7 +137,7 @@ def interruptions(page):
     expect(page.locator("#cf-adjusted")).to_have_text("182",timeout=12000)
     page.locator("#home").click()
     # Simulate a stalled snapshot body by shortening only its deadline.
-    page.add_init_script("""() => {
+    page.add_init_script("""(() => {
       const timeout=window.setTimeout.bind(window);
       window.setTimeout=(fn,ms,...args)=>timeout(fn,ms===30000 && window.stall ? 80 : ms,...args);
       window.stall=true;
@@ -151,7 +151,7 @@ def interruptions(page):
         }
         return native(url,opts)
       };
-    }""")
+    })()""")
     # Use the first deferred read on the standalone entry point.
     page.goto(base+"Signal-Lab.html#signal-lab?tab=time-vault")
     expect(page.locator("#load-status")).to_contain_text("took too long")
