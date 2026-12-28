@@ -58,7 +58,7 @@ const CivilianExplorer = (()=>{
       if(S.rows){choose('sample');return}
       modal('Open a practice CSV',p=>{
         p.classList.add('practice-import');
-        el('p','origin-copy','Open your own copy of the original 100,000-row sample. The exact Kaggle listing is unconfirmed.',p);
+        el('p','origin-copy','Open an authorised copy of the original 100,000-row sample. The exact Kaggle listing is unconfirmed.',p);
         el('code','practice-name','ufo_sightings_1900_2024.csv',p);
         el('p','origin-copy','The file is verified on this device. It stays in this tab until you forget it or reload. You can explore the historical charts without a file.',p);
         btn('Choose practice CSV',()=>{ui.closeModal();file.click()},p,'origin-open');
