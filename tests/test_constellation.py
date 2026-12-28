@@ -31,7 +31,7 @@ def check_index(page):
         return [g.nodes.size,sources/2,comparisons/2]
     }""")
     print('Catalogue / source links / similarities', counts)
-    assert counts == [388, 323, 716]
+    assert counts == [388, 324, 715]
     # Cross-check every displayed reach count against an independent traversal.
     assert page.evaluate("""() => {
         const g=EvidenceIndex.catalogue(), summary={}
@@ -59,7 +59,7 @@ def check_index(page):
             if(groups!==g.stats('newfoundland',mode).components)throw Error(mode)
         }
         return summary
-    }""")==dict(context=448,pattern=251,topic=17,record=21,month=106,membership=168,repeat=28)
+    }""")==dict(context=447,pairing=1,pattern=251,topic=17,record=21,month=106,membership=168,repeat=28)
 
 
 def public(page):
@@ -235,7 +235,11 @@ def recovery(page):
     expect(page.locator('.ec-line.ec-context')).to_have_count(0)
     expect(page.locator('.ec-msg')).to_contain_text('hidden under this rule')
     page.goto(base+'#constellation?focus=issuer-fbi&view=list&offset=8&links=sources')
+    # Older list links point into the new 20-row page.
+    expect(page.locator('.ec-range')).to_contain_text('1–20 of 56')
+    page.get_by_label('Next connections').click()
     expect(page.locator('.ec-pager span')).to_contain_text('2 /')
+    assert 'offset=20' in page.url
     page.reload()
     expect(page.locator('.ec-list')).to_be_visible()
     expect(page.locator('.ec-pager span')).to_contain_text('2 /')
@@ -245,10 +249,94 @@ def recovery(page):
     page.unroute('**/constellation.js')
     page.get_by_text('Retry catalogue').click()
     expect(page.locator('.ec-card')).to_contain_text('FBI')
+    expect(page.locator('.ec-range')).to_contain_text('21–40 of 56')
+    expect(page.locator('.ec-modes [aria-pressed=true]')).to_have_text('Sources only')
+
+
+def provenance(page):
+    base = page.url
+    for i, serial, linked in [(158,3,5),(159,4,3),(160,5,4)]:
+        page.goto(base+f'#constellation?focus=file-{i}&links=sources')
+        card = page.locator('.ec-card')
+        expect(card.locator('.serial-review')).to_contain_text(
+            f'title says Serial {serial} but the filename says Serial {linked}')
+        expect(card.locator('a[href$=".pdf"]')).to_have_count(0)
+        expect(card.locator('a')).to_contain_text('Release index')
+    page.goto(base+'#constellation?focus=file-79&links=sources')
+    expect(page.locator('.ec-card')).to_contain_text('Kuwait')
+    expect(page.locator('.ec-card')).to_contain_text('Indexed location · Iraq')
+    page.locator('.ec-point[data-id=file-35]').click()
+    expect(card).to_contain_text('Index pairing')
+    expect(card).to_contain_text('separate PDFs')
+    expect(card.locator('.ec-repeat')).to_have_count(0)
+    # Same groups, sizes and graph totals, wrong denominator.
+    endpoint = '**/report-groups.js'
+    script = (ROOT/'src/report-groups.js').read_text()
+    groups = json.JSONDecoder().raw_decode(script.split('var reportGroups = ')[1])[0]
+    for row in groups:
+        if row[0]=='IL' and row[1].startswith('2004-10'):
+            row[4] = 178
+    page.route(endpoint, lambda route:route.fulfill(
+        content_type='text/javascript',body='var reportGroups = '+json.dumps(groups)))
+    page.goto(base+'?test=drift#constellation?focus=il-2004-10-31-light')
+    expect(page.get_by_text('Retry catalogue')).to_be_visible()
+    page.unroute(endpoint)
+    page.get_by_text('Retry catalogue').click()
+    expect(card).to_contain_text('42.3% of the 78')
+
+
+def pending_investigation(page):
+    base = page.url
+    for asset in ['report-groups','evidence-index','constellation']:
+        routes = []
+        endpoint = '**/'+asset+'.js'
+        page.route(endpoint,lambda route: routes.append(route))
+        with page.expect_request(endpoint):
+            page.goto(base+'?test='+asset+'#constellation?focus=file-87&links=sources&view=list',
+                      wait_until='domcontentloaded')
+        page.locator('.lab nav button').first.click()
+        routes[0].continue_()
+        page.wait_for_function("typeof document.querySelector('#constellation').restoreView==='function'")
+        page.locator('#ec-tab').click()
+        expect(page.locator('.ec-list')).to_be_visible()
+        expect(page.locator('.ec-card')).to_contain_text('Syria')
+        expect(page.locator('.ec-modes [aria-pressed=true]')).to_have_text('Sources only')
+        page.unroute(endpoint)
+
+
+def connection_search(page):
+    page.set_viewport_size({'width':320,'height':800})
+    page.goto(page.url+'#constellation?focus=issuer-department-of-war&links=sources')
+    expect(page.locator('.ec-line')).to_have_count(4)
+    switch = page.get_by_text('List view',exact=True)
+    switch.focus()
+    page.keyboard.press('Enter')
+    expect(page.get_by_text('Graph view',exact=True)).to_be_focused()
+    query = page.get_by_label('Search connections')
+    expect(page.locator('.ec-range')).to_contain_text('1–20 of 82')
+    query.fill('nothing-matches')
+    expect(page.locator('.ec-empty')).to_contain_text('No matching connections')
+    expect(query).to_be_focused()
+    query.fill('pr31')
+    assert 'pr31' not in page.url
+    expect(page.locator('.ec-range')).to_contain_text('1–1 of 1')
+    item = page.locator('.ec-point[data-id=file-87]')
+    item.focus()
+    page.keyboard.press('Enter')
+    expect(page.locator('.ec-card')).to_contain_text('Syria')
+    page.get_by_text('Back to selected row',exact=True).click()
+    expect(item).to_be_focused()
+    page.get_by_text('Graph view',exact=True).click()
+    expect(item).to_have_attribute('aria-pressed','true')
+    expect(switch).to_be_focused()
+    switch.click()
+    expect(item).to_be_in_viewport()
+    expect(query).to_have_value('')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
 
 def run_constellation_checks():
-    for check in (public, layout, local, recovery):
+    for check in (public, layout, local, recovery, provenance, pending_investigation, connection_search):
         with dashboard(False) as page:
             page.set_default_timeout(7000)
             check(page)

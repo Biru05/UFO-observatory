@@ -2,16 +2,25 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
-## Phase 12.5 · Evidence Constellation
+## Phase 12.6 · Reliable results and shared investigations
+
+- **Kaggle sample** associates the Overview, Archive and Atlas totals with the active filters. An interrupted calculation restarts on return. Timeline and score labels adapt to the width of the chart. Drag the timeline slider for exact values.
+- **Time Machine** keeps the Observed posting window in shared links. Try `#time-machine?clock=observed&state=US&year=2009&window=120` for 3,386 reports posted within 120 days. Reset returns to 30 days and 1,580 reports. Older links without a window use 30 days.
+- **Constellation** retains the requested investigation while assets load or retry. Open `#constellation?focus=issuer-department-of-war&links=sources&view=list` and search connections for PR31. Public lists show 20 connections per page. The graph still shows four or eight. The rule counts cover the full set. Search text stays off the URL. Select a row to share the record or switch to its graph page.
+- **Source review** covers Release 01 entries 159–161. September 2023 FBI serials 3, 4 and 5 point to filenames numbered 5, 3 and 4 respectively. The release browser and Constellation show warnings and link to the release index while the original paths remain in the snapshot. Verify each document heading before restoring direct links.
+- **Source pairing** follows the [Release 01 metadata mirror](https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv). The PDF Pairing field on PR20 names D12. The PDFs are separate. PR20 names Kuwait in the title and Iraq in its indexed location. The explicit pairing replaces one broad area comparison.
+- **Monthly shares** are checked against 81 state-month totals pinned from Time Machine. Run `python scripts/constellation.py --months` to regenerate the reference in `src/evidence-index.js` after a reviewed data update. A mismatch prevents display and offers a retry.
+
+## Evidence Constellation
 
 Open **Signal Lab → Constellation** or use `#constellation`. Start with **Syria · video & PDF**, then **Compare rules**. Six entries point to one mission PDF. Under Sources only you can reach 82 other records. Removing agency and catalogue links leaves five. The extra 77 come from a shared index. The graph cannot determine whether the witnesses or observations are independent.
 
 | Rule | What stays visible | Links | Separate groups |
 | --- | --- | ---: | ---: |
-| All links | Everything, including 448 dotted matches on indexed area and agency | 1,039 | 37 |
-| Focused (default) | Source links, 17 shared topics and 251 NUFORC pattern comparisons | 591 | 37 |
-| Sources only | 21 references, 28 pairs sharing a PDF, 106 monthly totals and 168 index memberships | 323 | 94 |
-| Sources without indexes (diagnostic) | Source links after removing the 168 index memberships | 155 | 247 |
+| All links | Everything, including 447 dotted matches on indexed area and agency | 1,039 | 37 |
+| Focused (default) | Source links, 17 shared topics and 251 NUFORC pattern comparisons | 592 | 37 |
+| Sources only | 21 references, one explicit pairing, 28 pairs sharing a PDF, 106 monthly totals and 168 index memberships | 324 | 94 |
+| Sources without indexes (diagnostic) | Source links after removing the 168 index memberships | 156 | 246 |
 
 - **Compare rules** counts each reachable entry once. Direct means one link from the centre. Indirect means the shortest path takes two or more links. Totals exclude the centre. Separate groups are connected components across the whole catalogue, including entries with no links. Removing a shortcut can make a direct neighbour indirect. An unchanged reach count can hide this change.
 - **Trace path** uses the fewest links under the selected rule. Try tracing Newfoundland to Tehran and switch to Sources only. A shared flight-crew topic is a research lead. Where a source path exists, the result checks whether it requires a shared index. A dotted link uses an area field that can cover a region as large as the Pacific Ocean.

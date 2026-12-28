@@ -262,3 +262,10 @@ body:has(.ec-local[open],.ec-pop[open]){overflow:hidden}
  .ec .ec-trail .ec-reset{max-width:none}
 }
 @media(prefers-reduced-motion:reduce){.ec .ec-dot{transition:none}}
+
+.ec .ec-neighbours{margin:0 0 10px;gap:7px}
+.ec .ec-neighbours[hidden]{display:none}
+.ec .ec-neighbours input{flex:1 1 140px;min-width:0}
+.ec-range{color:var(--mint);font-variant-numeric:tabular-nums;font-size:.85rem}
+.ec-list .ec-empty{position:static;padding:16px}
+@media(max-width:740px){.ec-range{flex-basis:100%}}

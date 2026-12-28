@@ -77,16 +77,26 @@ const atlasLaunch=btn('Atlas',openAtlas,nav,'atlas-launch');
 atlasLaunch.setAttribute('aria-haspopup','dialog');
 icon(atlasLaunch,'Map');
 nav.children[0].after(atlasLaunch);
+// A cancelled request may leave a valid result for a different set of controls.
+function sampleKey({country,shape,evidence,from,to}){
+ return JSON.stringify([country,shape,evidence,from,to]);
+}
+function sampleReady(){
+ return S.sampleState==='ready' && S.cache.key===sampleKey(S);
+}
 function sampleScope(){
+ const current=sampleReady()?S.cache:{};
  return {
    state:S.sampleState||'loading',retry:boot,
    source:'Kaggle sample',scope:[S.from+'–'+S.to,S.country==='All'?'All countries':S.country,S.shape==='All'?'All shapes':S.shape,S.evidence==='All'?'All flags':'Evidence '+S.evidence].join(' · '),
-   counts:(S.cache.locations||[]).map(r=>({name:r.Location,count:r.Reports})),
-   n:S.cache.totals?.Reports||0,filter:selectCountry
+   counts:(current.locations||[]).map(r=>({name:r.Location,count:r.Reports})),
+   n:current.totals?.Reports||0,filter:selectCountry
  };
 }
 function sampleState(state){
  S.sampleState=state;
+ // Redraw before suspending the new background globe under an already open Atlas.
+ if(state==='ready')draw();
  if(S.atlas&&S.source==='sample'){
    S.atlas.sync(sampleScope());
    scene.setVisible(false);
@@ -180,7 +190,7 @@ root.addEventListener('click',event=>{
  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  labOrigin=link;
- const resume=link.hash==='#constellation'&&lab?.querySelector('#constellation')?.viewHash;
+ const resume=link.hash==='#constellation'&&(lab?.querySelector('#constellation')?.requestedHash||lab?.querySelector('#constellation')?.viewHash);
  history.pushState({labVisit:true},'',resume||link.hash);
  routeLab();
 });
@@ -334,17 +344,59 @@ async function aggregate({country,shape,evidence,from,to}){
  return {totals,byShape:series(byShape,'Shape'),locations:series(locations,'Location'),
    years:series(years,'Period'),scores:series(scores,'Band'),evid:series(evid,'Evidence')};
 }
-async function refresh(){if(!S.ds)return;sampleState('loading');let v=++S.version;status.textContent='Reading the archive…';view.classList.add('loading');try{
-const result=await aggregate(S);
-if(v!==S.version)return;
-S.cache=result;stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;status.textContent='';draw();sampleState('ready');
-}catch(e){if(v===S.version){sampleState('failed');status.textContent='Unable to query the archive: '+(e.message||e);view.textContent='';btn('Retry',refresh,view)}}finally{if(v===S.version)view.classList.remove('loading')}}
+async function refresh(){
+ if(!S.ds||S.source!=='sample')return;
+ const v=++S.version,key=sampleKey(S);
+ sampleState('loading');
+ status.textContent='Reading the archive…';
+ view.classList.add('loading');
+ try{
+  const result=await aggregate(S);
+  if(v!==S.version||S.source!=='sample'||key!==sampleKey(S))return;
+  S.cache={...result,key};
+  stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
+  status.textContent='';
+  sampleState('ready');
+ }catch(e){
+  if(v!==S.version)return;
+  sampleState('failed');
+  status.textContent='Unable to query the archive: '+(e.message||e);
+  view.textContent='';
+  btn('Retry',refresh,view);
+ }finally{
+  if(v===S.version)view.classList.remove('loading');
+ }
+}
 function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}
 function titleMark(n,t){let s=svg('title',{},n);s.textContent=t}
 let chartId=0;
+// Replot in CSS pixels so a narrow panel never scales down a desktop axis.
+const plotSizes=new ResizeObserver(entries=>{
+ for(const {target,contentRect} of entries)if(target.isConnected)target.replot(contentRect.width);
+});
+function responsivePlot(parent,drawPlot){
+ const host=el('div','responsive-plot',undefined,parent);
+ let previous=0;
+ host.replot=available=>{
+  const width=Math.min(700,Math.floor(available));
+  if(!width||width===previous)return;
+  const slider=host.querySelector('.scrubber');
+  const focused=slider===document.activeElement;
+  previous=width;
+  host.replaceChildren();
+  drawPlot(host,width,slider?.valueAsNumber);
+  if(focused)host.querySelector('.scrubber')?.focus({preventScroll:true});
+ };
+ plotSizes.observe(host);
+ host.replot(host.clientWidth);
+}
 function line(p,rows,SCOPE=S,comparison=null){
+ const {from,to}=SCOPE;
+ responsivePlot(p,(host,width,index)=>linePlot(host,rows,{from,to},comparison,width,index));
+}
+function linePlot(p,rows,SCOPE,comparison,width,index){
  const monthly=SCOPE.from===SCOPE.to;
  const first=monthly?1:SCOPE.from,last=monthly?12:SCOPE.to;
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -357,13 +409,14 @@ function line(p,rows,SCOPE=S,comparison=null){
   el('span','metric-key second',comparison.name,legend);
  }
  const g=chartBase(p);
+ g.setAttribute('viewBox','0 0 '+width+' 230');
  accessible(g,(monthly?'Monthly reports in '+SCOPE.from:'Annual reports from '+SCOPE.from+' to '+SCOPE.to)+'. '+values.map((v,i)=>label(i+first)+' '+fmt(v)+(comparison?' '+comparison.primary+', '+fmt(comparison.values[i])+' '+comparison.name:'')).join(', '));
  const peak=Math.max(...values);
  const high=Math.max(1,peak,...(comparison?.values||[]));
  const floor=0;
  const step=Math.max(1,d3.tickStep(0,high*1.06,4)||1);
  const ceiling=Math.ceil(high*1.05/step)*step;
- const left=60,right=605,top=22,bottom=191;
+ const left=width<420?55:65,right=width-24,top=22,bottom=191;
  const x=i=>left+i/(values.length-1)*(right-left);
  const y=v=>bottom-(v-floor)/(ceiling-floor)*(bottom-top);
  const fillId='series-'+(++chartId);
@@ -384,7 +437,7 @@ function line(p,rows,SCOPE=S,comparison=null){
   const path=comparison.values.map((v,i)=>x(i)+','+y(v)).join(' ');
   svg('polyline',{points:path,stroke:'#ffd297','stroke-width':2,'stroke-dasharray':'6 4','stroke-linejoin':'round',fill:'none'},g);
  }
- const columns=Math.min(innerWidth<650?4:6,values.length);
+ const columns=Math.min(Math.max(2,Math.floor((right-left)/55)+1),6,values.length);
  for(let i=0;i<columns;i++){
   const index=Math.round(i*(values.length-1)/(columns-1));
   txt(g,x(index),219,label(index+first),{'text-anchor':'middle'});
@@ -424,11 +477,14 @@ function line(p,rows,SCOPE=S,comparison=null){
   const ratio=Math.max(0,Math.min(1,(pos.x-left)/(right-left)));
   inspect(Math.round(ratio*(values.length-1)));
  };
- inspect(values.indexOf(peak));
+ inspect(index??values.indexOf(peak));
 }
 function bars(p,rows,key,click){let data=rows.map(r=>({label:String(value(r,key)),v:num(r,'Reports')})).sort((a,b)=>b.v-a.v);let g=chartBase(p);accessible(g,data.map(d=>d.label+': '+fmt(d.v)).join('; '));if(!data.length){txt(g,230,100,'No reports in this selection');return}let max=Math.max(...data.map(d=>d.v),1),L=112,R=540,step=190/data.length;[0,.5,1].forEach(f=>{let x=L+(R-L)*f;svg('line',{x1:x,x2:x,y1:3,y2:200,stroke:'#ffffff12'},g);txt(g,x,218,fmt(max*f),{'text-anchor':'middle'})});data.forEach((d,i)=>{let y=10+i*step;txt(g,L-12,y+step*.36,d.label,{'text-anchor':'end'});let n=svg('rect',{x:L,y,width:(R-L)*d.v/max,height:Math.min(18,step*.55),rx:3,class:'mark',opacity:i?'.62':'1'},g);titleMark(n,d.label+': '+fmt(d.v));txt(g,L+(R-L)*d.v/max+8,y+step*.36,fmt(d.v));if(click){n.setAttribute('tabindex','0');n.setAttribute('role','button');n.setAttribute('aria-label','Filter '+d.label);n.onclick=()=>click(d.label);n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click(d.label)}}}})}
 
-function disposeGlobesWithin(parent){S.globes.forEach(c=>{if(parent.contains(c.host)){c.destroy();S.globes.delete(c)}})}
+function disposeVisualsWithin(parent){
+ parent.querySelectorAll('.responsive-plot').forEach(host=>plotSizes.unobserve(host));
+ S.globes.forEach(c=>{if(parent.contains(c.host)){c.destroy();S.globes.delete(c)}});
+}
 function selectCountry(v){S.country=v;controls.country.value=v;closeModal();refresh()}
 function globe(parent,rows,onFilter=selectCountry,shape=S.shape){
  const counts=rows.map(r=>({name:String(value(r,'Location')),count:num(r,'Reports')}));
@@ -439,26 +495,34 @@ function globe(parent,rows,onFilter=selectCountry,shape=S.shape){
  });
  S.globes.add(controller);
 }
-function histogram(p,rows){const counts=new Map(rows.map(r=>[num(r,'Band'),num(r,'Reports')]));
+function histogram(p,rows){
+ responsivePlot(p,(host,width)=>scorePlot(host,rows,width));
+}
+function scorePlot(p,rows,width){
+const counts=new Map(rows.map(r=>[num(r,'Band'),num(r,'Reports')]));
 const data=Array.from({length:9},(_,i)=>({x:i+1,y:counts.get(i+1)||0}));
 const g=chartBase(p);
 g.classList.add('score-chart');
+g.setAttribute('viewBox','0 0 '+width+' 230');
 const bandLabel=x=>x===9?'9–10':x+'–<'+(x+1);
 accessible(g,'Supplied score intervals. '+data.map(d=>bandLabel(d.x)+': '+fmt(d.y)+' reports').join(', '));
 const max=Math.max(...data.map(d=>d.y),1);
-const left=82,step=60;
+const compact=width<455;
+const left=compact?62:78,right=width-14,step=(right-left)/9;
 for(const fraction of [0,.5,1]){
  const yy=188-fraction*165;
- svg('line',{x1:left,x2:622,y1:yy,y2:yy,stroke:'#ffffff24'},g);
+ svg('line',{x1:left,x2:right,y1:yy,y2:yy,stroke:'#ffffff24'},g);
  txt(g,left-10,yy+5,fmt(max*fraction),{'text-anchor':'end'});
 }
 for(const d of data){
- const x=left+(d.x-1)*step+5;
+ const x=left+(d.x-1)*step;
  const height=d.y/max*165;
- const bar=svg('rect',{x,y:188-height,width:50,height,rx:4,fill:'#e6be88',opacity:.86},g);
+ const bar=svg('rect',{x:x+step*.08,y:188-height,width:step*.84,height,rx:4,fill:'#e6be88',opacity:.86},g);
  titleMark(bar,'Score '+bandLabel(d.x)+': '+fmt(d.y));
- txt(g,x+25,215,d.x+'–'+(d.x+1),{'text-anchor':'middle'});
+ if(!compact)txt(g,x+step/2,215,d.x+'–'+(d.x+1),{'text-anchor':'middle'});
 }
+// On phones, label each shared boundary once instead of squeezing two digits under each bar.
+if(compact)for(let i=0;i<=9;i++)txt(g,left+step*i,215,String(i+1),{'text-anchor':'middle'});
 el('p','band-note','Each band includes its lower limit. The final band also includes 10.',p);
 }
 function expandable(title,sub,renderer,rows,parent){
@@ -500,11 +564,12 @@ el('strong','',trails?'Archive trails':'PURSUE 01 · Greer · Archive trails',re
 el('span','pr-count',trails?'UK National Archives · Bemidji guide':'8 mapped places · 10 archival references',release);
 el('span','pr-link','Explore →',release);
 }
-function draw(){pageHeading();civil.sync();disposeGlobesWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
+function draw(){pageHeading();civil.sync();disposeVisualsWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
 if(S.page==='Classifications'){drawLibrary();return}
 if(S.source!=='sample'){civil.render();return}
 attribution.textContent='Kaggle sample · '+(S.rows?fmt(S.rows.length)+' rows · ':'')+'Unverified origin';
-if(S.page==='Archive'&&S.ds){drawArchive();return}if(!S.cache.totals)return;let c=S.cache,n=num(c.totals,'Reports');
+if(!sampleReady())return;
+if(S.page==='Archive'&&S.ds){drawArchive();return}let c=S.cache,n=num(c.totals,'Reports');
 if(!n)el('p','notice','No reports match these filters. Try Reset filters.',view);
 let ks=el('section','kpis',undefined,view);kpi(ks,'SAMPLE RECORDS',fmt(n),S.from===S.to?'Selected year · '+S.from:S.from+'–'+S.to);let yes=c.evid.filter(r=>String(value(r,'Evidence')).toLowerCase()==='yes').reduce((a,r)=>a+num(r,'Reports'),0);const base=c.evid.reduce((sum,r)=>sum+num(r,'Reports'),0);kpi(ks,'FLAGGED YES',pct(yes,base),fmt(yes)+' of '+fmt(base)+' marked Yes'+(S.evidence==='All'?'':' before evidence filter'));kpi(ks,'MEAN SCORE',n?(num(c.totals,'Score')/n).toFixed(2)+' / 10':'—','Supplied · Unverified');kpi(ks,'MEAN DURATION',n?(num(c.totals,'Duration')/n/60).toFixed(1)+' min':'—','Mean of selected rows');
 releaseBanner();
@@ -513,7 +578,7 @@ let section=panel('Reported shapes','Select a shape to inspect its reports',view
 let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape share','Selection vs full sample',(p,r)=>overviewUI.shapeBaseline(p,r,S.fileShapes,n,S.rows.length),c.byShape,lower);expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower);
 el('p','notice','The sample covers country-level records only. Compare the independent sources in Signal Lab to explore reporting patterns.',view)}
 function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);el('h2','',title,body);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
-function closeModal(){if(S.modal){disposeGlobesWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
+function closeModal(){if(S.modal){disposeVisualsWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
 async function focusShape(s){let body=modal(s+' / signature focus',p=>{signature(s,p);el('p','notice','Loading the selected shape within your country, evidence and year filters…',p)});try{const {totals:r,years:y,locations:loc}=await aggregate({...S,shape:s});if(!body.isConnected)return;body.querySelector('.notice').remove();let ks=el('div','kpis',undefined,body);kpi(ks,'REPORTS',fmt(num(r,'Reports')),s+' · '+S.from+'–'+S.to);kpi(ks,'MEAN SCORE',num(r,'Reports')?(r.Score/r.Reports).toFixed(2):'—','Supplied score / 10');kpi(ks,'MEAN DURATION',num(r,'Reports')?((r.Duration/r.Reports)/60).toFixed(1)+' min':'—','Reported duration');btn('Filter dashboard to '+s,()=>{S.shape=s;controls.shape.value=s;S.page='Overview';closeModal();refresh()},body);el('h3','',S.from===S.to?'Monthly reports':'Annual reports',body);line(body,y);el('h3','','Sample records by country',body);globe(body,loc,v=>{S.shape=s;controls.shape.value=s;S.page='Overview';selectCountry(v)},s);}catch(e){el('p','error',e.message||String(e),body)}}
 function drawLibrary(){let library=el('div','library',undefined,view);refs.forEach(([name,cl,description,id])=>{let b=btn('',()=>modal(name+' / '+cl,p=>{signature(name,p);el('p','sub',description,p);el('p','notice','Illustrative video reference. The source classifications are independent of the Observatory filters.',p);let a=el('a','','Open Skywatcher reference ↗',p);a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener noreferrer'}),library,'glass shape-card');el('div','ref',cl,b);signature(name,b);el('h3','',name,b);el('p','',description,b);el('span','tiny','View classification',b)})}
 async function drawArchive(){
@@ -572,7 +637,11 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
  change(){
   S.version++;S.archiveVersion=(S.archiveVersion||0)+1;
   status.textContent='';stamp.textContent='';view.classList.remove('loading');
-  if(S.source==='sample'&&!S.cache.totals){draw();boot();return}
+  if(S.source==='sample'&&!sampleReady()){
+    draw();
+    if(S.ds)refresh();else boot();
+    return;
+  }
   if(S.source==='sample')stamp.textContent='CSV snapshot · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
   draw();
  }
