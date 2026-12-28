@@ -42,3 +42,13 @@ jobs:
       - run: python -m pip install playwright==1.51.0
       - run: python -m playwright install --with-deps ${{ matrix.engine }}
       - run: python tests/test_production.py ${{ matrix.engine }}
+      - name: Check out the comparison revision
+        if: github.event_name == 'pull_request' && matrix.engine == 'chromium'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+      - name: Measure cold shared links against the pull request base
+        if: github.event_name == 'pull_request' && matrix.engine == 'chromium'
+        run: python tests/test_production.py --compare baseline

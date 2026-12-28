@@ -350,12 +350,13 @@ body:has(.overlook){overflow-x:clip}
  top:calc(-1 * var(--header-height));
  pointer-events:none;
  overflow:hidden;
- background-image:url("../assets/nocturne.webp");
+
  background-position:73% 84.9%;
  background-size:cover;
  background-repeat:no-repeat;
  background-color:#0a262a;
 }
+.hero-art.illustrated{background-image:url("../assets/nocturne.webp")}
 .night-sky,.hero-art:after{
  position:absolute;
  inset:0;

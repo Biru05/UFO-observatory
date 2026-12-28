@@ -585,7 +585,9 @@ el('strong','',trails?'Archive trails':'PURSUE 01 · Greer · Archive trails',re
 el('span','pr-count',trails?'UK National Archives · Bemidji guide':'8 mapped places · 10 archival references',release);
 el('span','pr-link','Explore →',release);
 }
-function draw(){pageHeading();civil.sync();disposeVisualsWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
+function draw(){
+ art.classList.add('illustrated');
+ pageHeading();civil.sync();disposeVisualsWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
 if(S.page==='Classifications'){drawLibrary();return}
 if(S.source!=='sample'){civil.render();return}
 attribution.textContent='Kaggle sample · '+(S.rows?fmt(S.rows.length)+' rows · ':'')+'Unverified origin';

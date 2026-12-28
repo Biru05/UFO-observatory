@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import sys
+from statistics import median
 from urllib.parse import urlsplit
 
 from test_observatory import dashboard, expect
@@ -10,20 +11,18 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGES = {"nocturne.webp", "regions.png", "relief.webp"}
 
 
-def cold_launch(engine, directory=ROOT, baseline=False):
+def cold_launch(engine):
     # First load on a new origin, before any interactions. Count requests, not
-    # cache estimates. Durations describe this local server and CI worker only.
-    with dashboard(False, engine=engine, start="#signal-lab", directory=directory) as page:
+    # cache estimates. All traffic is local to the test runner.
+    with dashboard(False, engine=engine, start="#signal-lab") as page:
         expect(page.locator("#ratio")).to_have_text("6.87×", timeout=15000)
         resources = page.evaluate("""() => performance.getEntriesByType('resource').map(e=>e.name)""")
         names = {Path(urlsplit(item).path).name for item in resources}
         images = names & IMAGES
         assert 'ufo_sightings_1900_2024.csv' not in names
         assert 'cities.bin' not in names
-        print('BENCH',engine,'base' if baseline else 'candidate','Night Shift',sorted(images),
-              'image_bytes',sum((directory/'assets'/name).stat().st_size for name in images))
-        if baseline:
-            return
+        print('BENCH',engine,'Night Shift',sorted(images),
+              'image_bytes',sum((ROOT/'assets'/name).stat().st_size for name in images))
         assert not images, images
         expect(page.locator("#app .kpi")).to_have_count(0)
         page.locator("#home").click()
@@ -34,6 +33,42 @@ def cold_launch(engine, directory=ROOT, baseline=False):
         page.locator("#home").click()
         expect(page.locator(".kpi")).to_have_count(4)
         expect(page.locator(".night-sky")).to_have_count(1)
+
+
+def benchmark(directory, label):
+    """Five fresh local navigations on one runner, timed inside the page.
+    An early observer records when the first comparison is available in the DOM.
+    This is not a measure of paint time or a mobile network benchmark.
+    """
+    with dashboard(False, directory=directory, start='Signal-Lab.html') as page:
+        origin=page.url.rsplit('/',1)[0]+'/'
+        page.add_init_script("""() => {
+          const watch=new MutationObserver(()=>{
+            if(document.querySelector('#ratio')?.textContent==='6.87×'){
+              window.comparisonAt=performance.now()
+              watch.disconnect()
+            }
+          })
+          watch.observe(document,{childList:true,subtree:true,characterData:true})
+        }""")
+        # Routing disables the HTTP cache. The runner still has a warm browser.
+        page.route('**/*',lambda request:request.continue_())
+        times=[]
+        images=set()
+        for i in range(5):
+            requested=[]
+            def record(request):
+                requested.append(Path(urlsplit(request.url).path).name)
+            page.on('request',record)
+            page.goto(origin+'?trial='+str(i)+'#signal-lab')
+            page.wait_for_function('Number.isFinite(window.comparisonAt)')
+            times.append(round(page.evaluate('window.comparisonAt')))
+            page.remove_listener('request',record)
+            images.update(set(requested)&IMAGES)
+        print('BENCH',label,'comparison_ms',times,'median_ms',median(times),
+              'images',sorted(images),'image_bytes',sum((directory/'assets'/name).stat().st_size for name in images))
+        if label=='candidate':
+            assert not images,images
 
 
 def smoke(engine):
@@ -179,4 +214,8 @@ def run_production_checks(engine='chromium'):
 
 
 if __name__=='__main__':
-    run_production_checks(sys.argv[1] if len(sys.argv)>1 else 'chromium')
+    if len(sys.argv)==3 and sys.argv[1]=='--compare':
+        benchmark(Path(sys.argv[2]).resolve(), 'base')
+        benchmark(ROOT, 'candidate')
+    else:
+        run_production_checks(sys.argv[1] if len(sys.argv)>1 else 'chromium')

@@ -44,11 +44,6 @@ const ObservatoryRuntime=(()=>{
     note.querySelector('a').onclick=event=>{event.preventDefault();location.reload()};
     window.addEventListener('error',onError,true);
     document.addEventListener('DOMContentLoaded',fail,{once:true});
-    if(document.getElementById('app')&&!location.hash&&location.protocol!=='file:'){
-      const image=document.createElement('link');
-      image.rel='preload';image.as='image';image.href='assets/nocturne.webp';
-      document.head.append(image);
-    }
   }
   function ready(){
     window.removeEventListener('error',onError,true);
