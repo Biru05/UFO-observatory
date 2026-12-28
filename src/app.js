@@ -33,7 +33,8 @@ else if(kind==='Blob'||kind==='Bright Star'){path('M90 18 Q112 8 125 35 Q148 42 
 else {path('M62 39 Q64 14 93 17 Q129 18 126 46 Q125 62 95 69 L95 80');svg('circle',{cx:95,cy:99,r:2,...a},g)}return outer}
 const shell=el('main','shell overlook',undefined,root);
 const head=el('header','masthead',undefined,shell);
-el('div','brand','UFO Observatory',head);
+const brand=el('div','brand','UFO Observatory',head);
+const guideButton=window.FieldGuide?.add(brand,'start',true);
 const icons={
  Map:'M12 21C10 19 5 13 5 9a7 7 0 1 1 14 0c0 4-5 10-7 12z M12 6.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5',
  Gap:'M9 3a9 9 0 0 0-6 6 M3 15a9 9 0 0 0 6 6 M15 21a9 9 0 0 0 6-6 M21 9a9 9 0 0 0-6-6 M10 10a2.2 2.2 0 1 1 3 2l-1 2 M12 17v.2',
@@ -260,6 +261,7 @@ function pageHeading(){
  // Compact view belongs to Overview. It must never hide another page's title.
  shell.classList.toggle('fold-scene',overview&&folded);
  hero.dataset.page=S.page;
+ if(guideButton)window.FieldGuide.topic(guideButton,gallery?'gallery':overview?'start':'archive');
  hero.classList.toggle('compact',!overview);
  filters.hidden=gallery||S.source!=='sample';
  sourceBox.hidden=filters.hidden;
@@ -393,7 +395,7 @@ async function refresh(){
   if(v===S.version){view.classList.remove('loading');view.removeAttribute('aria-busy')}
  }
 }
-function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);return {p,hdr}}
+function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);window.FieldGuide?.panel(hdr,title);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}
 function titleMark(n,t){let s=svg('title',{},n);s.textContent=t}
@@ -563,6 +565,7 @@ function kpi(parent,label,value,note){
  const title=el('div','tiny',label,tile);
  const kind=label==='MAPPED'?'Map':label==='UNMAPPED'?'Gap':label==='PEAK YEAR'?'Peak':label.includes('SCORE')?'Score':label.includes('DURATION')?'Duration':label.includes('FLAGGED')?'Evidence':'Reports';
  icon(title,kind);
+ if(parent.tagName==='SECTION'&&(label==='REPORTS'||label==='SAMPLE RECORDS'))window.FieldGuide?.add(title,label==='REPORTS'?'counts':'sample');
  const amount=el('strong','',value,tile);
  const match=value.match(/^([0-9.,]+) (.+)$/);
  if(match){

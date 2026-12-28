@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from test_observatory import dashboard, expect
 import test_phase171
+import test_guide
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = {"nocturne.webp", "regions.png", "relief.webp"}
@@ -208,6 +209,8 @@ def missing_script(page):
 def run_production_checks(engine='chromium'):
     cold_launch(engine)
     smoke(engine)
+    with dashboard(False, engine=engine) as page:
+        test_guide.run(page, expect)
     with dashboard(False, engine=engine) as page:
         test_phase171.night(page, expect)
     if engine=='chromium':

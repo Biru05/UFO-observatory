@@ -112,6 +112,7 @@ Object.entries(sourceNames).forEach(([key,name])=>{
 const civilian=document.createElement('li')
 civilian.textContent=data.civilian.usableRows.toLocaleString()+' US reports had usable times in 2000–2013. '+data.civilian.excludedRows+' US rows were excluded for invalid dates or times during preprocessing.'
 $('source-list').append(civilian)
+window.FieldGuide?.lab(host)
 nav.hidden=false
 $('source-panel').hidden=false
 const tabs=[...host.querySelectorAll('nav button')]

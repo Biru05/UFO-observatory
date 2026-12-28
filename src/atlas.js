@@ -202,6 +202,7 @@ const EarthAtlas=(()=>{
       camera.setMotion(value);
     }
     const view=el('div','at-controls',undefined,main);
+    window.FieldGuide?.add(view,'atlas');
     const levels=el('div','at-levels',undefined,view);
     const orbit=btn('Globe',()=>{clearStreet();camera.reset()},levels);
     const region=btn('Region',()=>focusLevel(50),levels);
