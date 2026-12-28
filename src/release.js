@@ -97,6 +97,7 @@ const ReleaseAtlas=(()=>{
         'COMETA · section '+p.section+' · Independent report in the NASA collection';
       related.replaceChildren();
       link(related,fbi?'FBI memo':'Read the report',root+(fbi?files[30][4]:book));
+      if(level===3)link(related,'© OpenStreetMap contributors · ODbL','https://www.openstreetmap.org/copyright');
       link(related,'Street map','https://www.openstreetmap.org/#map=12/'+p.lat+'/'+p.lon);
       zoomCity.textContent=level>=2?'Back to globe':'Zoom to town';
       zooms.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===level)));

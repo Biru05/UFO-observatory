@@ -103,12 +103,21 @@ async function retryReleases(){
 $('vault-retry').onclick=$('tm-retry').onclick=retryReleases
 displayReleases()
 const nav=host.querySelector('nav')
-const sourceNames={nuforc:'NUFORC snapshot',pursue:'PURSUE Release 01 CSV mirror',disclosure:'Disclosure Archives'}
+const sourceNames={nuforc:'NUFORC terms',pursue:'PURSUE Release 01 CSV mirror',disclosure:'Disclosure Archives · UAP Event Dataset'}
 Object.entries(sourceNames).forEach(([key,name])=>{
  const source=data.sources[key],item=document.createElement('li'),link=document.createElement('a')
- link.href=source.url;link.target='_blank';link.rel='noopener noreferrer'
+ link.href=key==='nuforc'?'https://nuforc.org/terms/':source.url;link.target='_blank';link.rel='noopener noreferrer'
  link.textContent=name
  item.append(link,' · '+source.inputRows.toLocaleString()+' source rows · retrieved '+source.retrieved)
+ if(key==='disclosure'){
+  const licence=document.createElement('a')
+  licence.href='https://creativecommons.org/licenses/by/4.0/'
+  licence.textContent='CC BY 4.0'
+  licence.target='_blank'
+  licence.rel='noopener noreferrer'
+  item.append(' · Nine release totals selected · ',licence)
+ }
+ if(key==='nuforc')item.append(' · Historical summaries. Permission for redistribution is unconfirmed.')
  $('source-list').append(item)
 })
 const civilian=document.createElement('li')

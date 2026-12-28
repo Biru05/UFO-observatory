@@ -2,6 +2,12 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Credits, resources and acknowledgements
+
+[Open the credits page](credits.html) from the bottom of any main view or either Signal Lab entry point. The directory is static and uses native disclosure controls. Search runs on the page. Opening it in a new tab preserves the dashboard. For the audit and publication decisions, see [ATTRIBUTION.md](ATTRIBUTION.md). This independent, non-commercial portfolio project is for education, experimentation and technical exploration. No commercial exploitation is intended.
+
+**Rights review pending.** The practice CSV lacks documented redistribution terms. NUFORC restricts redistribution and the applicability to the derived files needs written clarification. Do not redistribute this build until the open items have been resolved or the affected materials replaced. The credit page does not clear any rights.
+
 ## Guided analytics and contextual help
 
 Select **Guide** on the dashboard or in Signal Lab for an optional tour of the current view. Hover over an information icon or tab to it for a short explanation. Tap it or press Enter for reading instructions and a small experiment. Expand **What to keep in mind** for a worked example or a limitation.
@@ -257,6 +263,8 @@ Given authorised access to the matching file outside this repository, run `pytho
 
 ## Publish with GitHub Pages
 
+Only after resolving the [rights review](ATTRIBUTION.md), preserve credits.html, src/vendor/NOTICE.txt and src/vendor/SOFTWARE.txt in every release. Include the notices inline when packaging a single file.
+
 1. Create a public repository named `ufo-observatory`.
 2. Extract the ZIP locally. Upload its CONTENTS, keeping the `src`, `assets` and `data` folders intact. `index.html` must be at repository root. Do not upload the ZIP itself.
 3. Commit the upload to the `main` branch.
@@ -294,7 +302,7 @@ Third-party notices are in `src/vendor/NOTICE.txt`.
 
 Open **Data checks** above the filters in Overview or Archive. Counts use the full loaded CSV even when dashboard filters change. The sample is flagged as likely synthetic when at least 1,000 rows share one trimmed description and no dates fall after day 28. This is a screening heuristic. It cannot establish origin, and absence of the flag does not establish authenticity. The current file has 100,000 distinct IDs, one description and zero dates on days 29–31. IDs identify rows, not independent events.
 
-The loader requires nonblank descriptions, unique trimmed IDs and valid YYYY-MM-DD calendar dates within 1900–2024. It checks score bounds, nonnegative durations and supported categories. The footer gives the local session opening time, not an update date. The public CSV download contains all rows.
+The loader requires nonblank descriptions, unique trimmed IDs and valid YYYY-MM-DD calendar dates within 1900–2024. It checks score bounds, nonnegative durations and supported categories. The footer gives the local session opening time, not an update date. The practice view still fetches the whole CSV. Removing its download shortcut does not prevent access to the file.
 
 ## Data sources and interpretation
 
