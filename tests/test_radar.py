@@ -167,3 +167,6 @@ if __name__ == '__main__':
 
     from test_constellation import run_constellation_checks
     run_constellation_checks()
+
+    from test_counterfactual import run_counterfactual_checks
+    run_counterfactual_checks()

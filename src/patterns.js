@@ -10,7 +10,7 @@ const radarNames = Object.freeze({
   UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'
 })
 /* The radar consumes only the aggregate snapshot built by scripts/patterns.py. */
-const mountPatterns = (() => {
+const PatternRadar = (() => {
  const names={...radarNames}
  const states=Object.keys(names)
  names.US='All 50 states'
@@ -351,12 +351,8 @@ const mountPatterns = (() => {
   })
   panel.restoreView()
  }
- return async(panel,hash)=>{
-  if(panel.dataset.started)return
-  panel.dataset.started='yes'
-  const status=panel.querySelector('#rad-load')
-  status.textContent='Preparing monthly counts…'
-  try{
+ // Both monthly experiments use the same pinned counts and peak-date rules.
+ async function readSnapshot(hash){
    // Fetch checks the published bytes before any values reach the charts.
    async function read(name,digest){
     const response=await fetch('./data/'+name+'.json',{integrity:'sha256-'+digest})
@@ -368,7 +364,16 @@ const mountPatterns = (() => {
     read('persistence','JUH6O221LIlxzvgFupjQnVIl2yIfxSxeSSJ4JosBftA=')
    ])
    const data=validate(snapshot,hash)
-   install(panel,data,validateHistory(historyFile,data,hash))
+   return {groups:data,bands:validateHistory(historyFile,data,hash)}
+ }
+ async function mount(panel,hash){
+  if(panel.dataset.started)return
+  panel.dataset.started='yes'
+  const status=panel.querySelector('#rad-load')
+  status.textContent='Preparing monthly counts…'
+  try{
+   const {groups,bands}=await readSnapshot(hash)
+   install(panel,groups,bands)
    panel.querySelector('#rad-ready').hidden=false
    status.hidden=true
   }catch{
@@ -376,8 +381,9 @@ const mountPatterns = (() => {
    status.textContent='The monthly data could not be verified. '
    const retry=document.createElement('button')
    retry.textContent='Retry radar'
-   retry.onclick=()=>mountPatterns(panel,hash)
+   retry.onclick=()=>mount(panel,hash)
    status.append(retry)
   }
  }
+ return {mount,readSnapshot}
 })()

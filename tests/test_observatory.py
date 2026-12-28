@@ -25,7 +25,7 @@ def dashboard(sample=True):
                     page.get_by_role("button", name="Kaggle sample").click()
                     expect(page.get_by_text("100,000", exact=True).first).to_be_visible(timeout=15000)
                 yield page
-                assert not errors
+                assert not errors, errors
             finally:
                 browser.close()
                 server.shutdown()

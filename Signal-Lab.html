@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Lab · UFO Observatory</title>
-<link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/patterns.css"><link rel="stylesheet" href="src/time-machine.css"><link rel="stylesheet" href="src/constellation.css">
+<link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/patterns.css"><link rel="stylesheet" href="src/time-machine.css"><link rel="stylesheet" href="src/constellation.css"><link rel="stylesheet" href="src/counterfactual.css">
 <body>
 <main class="lab">
 <header><span class="brand">UFO Observatory</span><a id="home" href="./index.html">Back to Observatory</a></header>
@@ -9,7 +9,7 @@
 <p>Explore reporting patterns, trace document releases or predict what investigators found.</p>
 </div>
 <p id="load-status" role="status">Loading the Signal Lab snapshot…</p>
-<nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button><button id="tm-tab">Time Machine</button><button id="ec-tab">Constellation</button></nav>
+<nav hidden aria-label="Experiments"><button>Night shift</button><button>Time vault</button><button>Closed cases</button><button id="radar-tab">Pattern radar</button><button id="tm-tab">Time Machine</button><button id="ec-tab">Constellation</button><button id="cf-tab">What if?</button></nav>
 <section class="panel" hidden><small>NUFORC · US reports · 2000–2013</small><h2>Do reports spike on holidays?</h2>
 <p class="lab-scope">50,530 US reports have usable clock times. The Overview includes another 319 US rows. Night Shift excludes 24:00. Pattern Radar and Time Machine use 50,835 reports across the 50 states, including 24:00. Dashboard filters and local files stay separate.</p>
 <p>Compare a date with the same weekday one week before and after. Remove the evening hours. Does the spike survive?</p>
@@ -196,9 +196,98 @@
  </div>
 </section>
 <section id="constellation" class="panel" aria-label="Evidence Constellation" hidden></section>
+<section id="counterfactual" class="panel" aria-labelledby="cf-title" hidden>
+ <header class="cf-top">
+  <div>
+   <div class="cf-kicker">Signal Lab &nbsp; / &nbsp; 07 &nbsp; · &nbsp; NUFORC &nbsp; 2000–2013</div>
+   <h2 id="cf-title">Counterfactual <em>Observatory</em></h2>
+  </div>
+  <div class="cf-actions">
+   <button id="cf-reset" disabled>Clear exclusions</button>
+   <button id="cf-share" disabled>Copy scenario link</button>
+  </div>
+ </header>
+ <div id="cf-status" role="status">Checking historical counts…</div>
+ <input id="cf-link" aria-label="Scenario link" readonly hidden>
+ <div id="cf-ready" hidden>
+  <div class="cf-controls">
+   <label>Location<select id="cf-place"></select></label>
+   <label>Month in focus<select id="cf-month"></select></label>
+   <div class="cf-examples" role="group" aria-label="Try an investigation">
+    <button id="cf-july">July across the US</button>
+    <button id="cf-illinois">Illinois in October</button>
+   </div>
+  </div>
+  <div class="cf-assumptions" role="group" aria-label="What should we exclude?">
+   <button id="cf-holiday" aria-pressed="false">
+    <span>Exclude July 4<small>Every year from 2000 to 2013</small></span><i aria-hidden="true"></i>
+   </button>
+   <button id="cf-evening" aria-pressed="false">
+    <span>Exclude evenings<small>20:00–23:59 as recorded</small></span><i aria-hidden="true"></i>
+   </button>
+   <button id="cf-peaks" aria-pressed="false">
+    <span>Exclude peak dates<small>Busiest day per state and month · 2+ reports</small></span><i aria-hidden="true"></i>
+   </button>
+  </div>
+  <div class="cf-layout">
+   <div class="cf-story">
+    <div class="cf-kicker" id="cf-scope"></div>
+    <div class="cf-metrics">
+     <div><span class="cf-key">Original</span><strong id="cf-original"></strong><small id="cf-rank-before"></small></div>
+     <div><span class="cf-key cf-mint">Adjusted</span><strong id="cf-adjusted"></strong><small id="cf-rank-after"></small></div>
+    </div>
+    <h3 id="cf-outcome"></h3>
+    <p id="cf-result"></p>
+    <div class="cf-plot-head"><span>Monthly reports</span><span id="cf-scale"></span></div>
+    <div id="cf-bars" role="group" aria-label="Select a month to inspect. Use arrow keys to move between months."></div>
+    <p id="cf-year"></p>
+   </div>
+   <div class="cf-map">
+    <div class="cf-map-title"><h3 id="cf-map-title"></h3><span class="cf-key">Original</span><span class="cf-key cf-mint">Adjusted</span></div>
+    <div class="cf-space">
+     <canvas id="cf-earth" role="img" aria-label="Draggable globe showing state reports. Use the location selector or the state table for the same counts."></canvas>
+     <div id="cf-hover" hidden></div>
+     <div id="cf-map-note"></div>
+    </div>
+    <div class="tm-camera">
+     <button id="cf-orbit" aria-pressed="false">Orbit</button>
+     <button id="cf-out" aria-label="Zoom comparison globe out">−</button>
+     <button id="cf-in" aria-label="Zoom comparison globe in">+</button>
+     <button id="cf-fit" title="Show all 50 states">Fit 50</button>
+     <button id="cf-home">Recenter</button>
+    </div>
+   </div>
+  </div>
+  <div class="cf-steps">
+   <div class="cf-breakdown"><h3 id="cf-step-title"></h3><span>Each report counts once.</span></div>
+   <ol id="cf-flow"></ol>
+   <p id="cf-peak-info"></p>
+  </div>
+  <div class="cf-sr" id="cf-announce" role="status" aria-atomic="true"></div>
+  <details id="cf-compare">
+   <summary>Compare all eight scenarios</summary>
+   <p id="cf-caption"></p>
+   <div id="cf-options"></div>
+  </details>
+  <details id="cf-states">
+   <summary>Inspect all 50 states and their peak dates</summary>
+   <p id="cf-table-note"></p>
+   <div class="cf-scroll" tabindex="0" role="region" aria-label="State reports">
+    <table><thead><tr><th scope="col">State</th><th scope="col">Original</th><th scope="col">Adjusted</th><th scope="col">Removed</th><th scope="col">Peak date</th><th scope="col">On date</th></tr></thead><tbody id="cf-rows"></tbody></table>
+   </div>
+  </details>
+  <details>
+   <summary>How the exclusions work</summary>
+   <p>This experiment starts with 50,835 NUFORC reports across the 50 US states, grouped by recorded observation date in 2000–2013. Each month combines 14 years. Overview filters, the Kaggle sample and local files stay separate.</p>
+   <p>We first remove every July 4 if selected, then evening reports still present. A recorded time of 24:00 stays outside the evening window. We then find the busiest remaining individual date for each state in each calendar month and remove it if it has at least two reports. If dates tie, we take only the earliest. States can lose different dates. The national result sums the 50 state results. For example, October in Illinois has 14 Octobers to choose from, and the peak rule removes just one date across them.</p>
+   <p>Rank starts at one plus the number of months with more reports. Equal counts share a rank. Counts use the same zero baseline before and after exclusions. Globe circles use approximate state locations. Their areas share a fixed scale across months and assumptions.</p>
+   <p>This shows how the results depend on which reports we include. It cannot tell us what would have happened without a holiday or what anyone saw. Counts can include multiple accounts of one event and vary with month length, population and reporting habits.</p>
+  </details>
+ </div>
+</section>
 <details id="source-panel" hidden><summary>Sources and snapshot quality</summary>
-<p>Each experiment uses its own population. Pattern radar covers the 50 states, including 24:00 outside the evening band. Night shift uses US reports from the same historical snapshot as the NUFORC overview. The separate Kaggle sample is likely synthetic. Local CSV files do not enter these experiments.</p>
+<p>Each experiment uses its own population. Pattern radar and the Counterfactual Observatory cover the 50 states, including 24:00 outside the evening band. Night shift uses US reports from the same historical snapshot as the NUFORC overview. The separate Kaggle sample is likely synthetic. Local CSV files do not enter these experiments.</p>
 <ul id="source-list"></ul></details>
 </main>
-<script defer src="src/patterns.js"></script><script defer src="src/earth.js"></script><script defer src="src/time-machine.js"></script><script defer src="src/release-data.js"></script><script defer src="src/reading-room.js"></script><script defer src="src/evidence-loader.js"></script><script defer src="src/signal-lab.js"></script>
+<script defer src="src/patterns.js"></script><script defer src="src/earth.js"></script><script defer src="src/report-globe.js"></script><script defer src="src/time-machine.js"></script><script defer src="src/counterfactual.js"></script><script defer src="src/release-data.js"></script><script defer src="src/reading-room.js"></script><script defer src="src/evidence-loader.js"></script><script defer src="src/signal-lab.js"></script>
 </body></html>

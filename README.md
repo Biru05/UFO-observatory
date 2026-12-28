@@ -2,6 +2,23 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 13 · Counterfactual Observatory
+
+Open **Signal Lab → What if?** from either entry point, or go directly to `#counterfactual`. The starting question is whether July still leads after removing July 4 and evenings. The experiment uses the same 50,835 NUFORC reports, 50 states and 2000–2013 observation dates as Pattern radar. Dashboard filters, uploaded reports and the Kaggle sample stay separate.
+
+| US selection | July reports | July rank | Leading month |
+| --- | ---: | ---: | --- |
+| Original | 6,014 | 1 | July · 6,014 |
+| Without July 4 | 5,066 | 3 | August · 5,459 |
+| Without evenings | 2,231 | 7 | November · 2,929 |
+| Without July 4 and evenings | 2,099 | 7 | November · 2,929 |
+
+- **Combine exclusions.** July 4 removes every occurrence of that calendar date. Evening removes remaining reports recorded from 20:00 through 23:59, leaving 24:00 outside that window. Of the 3,783 July evening reports, 816 occurred on July 4. Removing 948 July 4 reports and then 2,967 remaining evening reports avoids double counting.
+- **Test concentrated dates.** For each state and calendar month, remove the single busiest remaining observation date across all 14 years if it has at least two reports. Only the earliest tied date is removed. This uses the peak matching the active time band and holiday rule. National totals sum the 50 state results, so the dates can differ by state. Try `#counterfactual?state=IL&month=10&omit=peaks`. October in Illinois falls from 249 to 182 after removing 67 reports on 31 October 2004. Excluding evenings first changes the peak to 1 October 2005.
+- **Explore.** Select a month with the chart, arrow keys or month menu. The original outline and adjusted fill use the same zero baseline. Select a state on the globe, in the location menu or in the accessible table. Circle area represents reports on a fixed scale. Orbit is opt-in. System reduced motion disables automatic transitions. Select any of the eight scenarios or clear all exclusions. Copy scenario link saves only public settings.
+- **Interpretation.** Each rank is one plus the number of months with more reports. Counts pool 14 years and do not adjust for month length or exposure. These comparisons describe sensitivity to exclusions. They cannot attribute reports to fireworks, establish a cause, identify objects or count distinct events.
+- **Verification.** The calculator reuses the digest-checked Pattern radar monthly and peak aggregates. Run `python tests/test_counterfactual.py` with Playwright Chromium. The Signal Lab suite also runs these checks, including 4,896 independent comparisons of state and national results, late loads, link restoration, map failure, ties, keyboard selection and compact layouts.
+
 ## Phase 12.6 · Reliable results and shared investigations
 
 - **Kaggle sample** associates the Overview, Archive and Atlas totals with the active filters. An interrupted calculation restarts on return. Timeline and score labels adapt to the width of the chart. Drag the timeline slider for exact values.
