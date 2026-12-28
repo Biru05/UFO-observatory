@@ -74,18 +74,24 @@ $('source-list').append(civilian)
 nav.hidden=false
 $('source-panel').hidden=false
 const tabs=[...host.querySelectorAll('nav button')]
-const routes=['#signal-lab','#signal-lab?tab=time-vault','#signal-lab?tab=closed-cases','#pattern-radar','#time-machine','#constellation']
+const routes=['#signal-lab','#signal-lab?tab=time-vault','#signal-lab?tab=closed-cases','#pattern-radar','#time-machine','#constellation','#counterfactual']
 function openTab(i,restore=false){
- const radar=$('radar'),machine=$('machine'),sky=$('constellation')
+ const radar=$('radar'),machine=$('machine'),sky=$('constellation'),scenario=$('counterfactual')
  machine.pause?.()
+ scenario.stopOrbit?.()
  if(!restore){
-  const route=(i===3&&radar.requestedHash)||(i===4&&machine.requestedHash)||(i===5&&(sky.requestedHash||sky.viewHash))||routes[i]
+  const route=(i===3&&radar.requestedHash)||(i===4&&machine.requestedHash)||(i===5&&(sky.requestedHash||sky.viewHash))||(i===6&&scenario.requestedHash)||routes[i]
   history.replaceState(history.state,'',route)
  }
  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  host.querySelectorAll(':scope > section.panel').forEach((s,j)=>s.hidden=i!==j)
  const isRadar=tabs[i].id==='radar-tab'
- host.classList.toggle('rad-open',isRadar||i===4||i===5)
+ host.classList.toggle('rad-open',isRadar||i===4||i===5||i===6)
+ if(i===6){
+  scenario.requestedHash=location.hash
+  if(scenario.restoreView)scenario.restoreView()
+  else Counterfactual.mount(scenario,data.sources.nuforc.sha256)
+ }
  if(i===5){
   sky.requestedHash=location.hash
   EvidenceBundle.open(sky,hash=>{machine.requestedHash=hash;openTab(4);$('tm-tab').focus()})
@@ -98,13 +104,13 @@ function openTab(i,restore=false){
  if(isRadar){
   radar.requestedHash=location.hash
   if(radar.restoreView)radar.restoreView()
-  else mountPatterns(radar,data.sources.nuforc.sha256)
+  else PatternRadar.mount(radar,data.sources.nuforc.sha256)
  }
 }
 tabs.forEach((b,i)=>b.onclick=()=>openTab(i))
 host.restoreTab=()=>{
  const hash=location.hash.split('?')[0]
- const i=hash==='#pattern-radar'?3:hash==='#time-machine'?4:hash==='#constellation'?5:routes.indexOf(location.hash)
+ const i=hash==='#pattern-radar'?3:hash==='#time-machine'?4:hash==='#constellation'?5:hash==='#counterfactual'?6:routes.indexOf(location.hash)
  openTab(Math.max(i,0),true)
 }
 if(!document.getElementById('app'))window.addEventListener('hashchange',host.restoreTab)

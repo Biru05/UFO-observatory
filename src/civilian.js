@@ -280,11 +280,18 @@ const CivilianExplorer = (()=>{
         el('p','origin-copy','Without a supported country code, a report stays in the timeline and archive. Choose another country or reset filters to restore Earth.',gap.p);
       }
       if(!archive&&!s.local){
-        const link=el('a','glass radar-link',undefined,view);
+        const labCards=el('div','cf-invitations',undefined,view);
+        const scenario=el('a','glass cf-launch',undefined,labCards);
+        scenario.href='#counterfactual';
+        const intro=el('div','',undefined,scenario);
+        el('span','tiny','What if? · 50 US states · 2000–2013',intro);
+        el('strong','','Would July still lead without July 4 and evenings?',intro);
+        el('span','cf-enter','Open Counterfactual Observatory →',intro);
+        const link=el('a','glass radar-link',undefined,labCards);
         link.href='#pattern-radar';
         const copy=el('div','',undefined,link);
         el('span','tiny','Signal Lab · 50 US states · 2000–2013',copy);
-        el('strong','','Does the July peak survive without evenings?',copy);
+        el('strong','','Which months stand out against the expected pattern?',copy);
         el('span','radar-go','Open pattern radar →',link);
       }
       if(!archive){releaseBanner();if(!s.local)leaders();else localShapes(d)}
