@@ -33,6 +33,8 @@ def inventory():
     urls.update('https://www.youtube.com/watch?v=' + s for s in clips)
     if not (records and entries and clips):
         raise ValueError('Source formats changed. Inspect the link inventory.')
+    # Cite the listing for provenance. Do not request the unverified raw mirror.
+    urls = {u.removesuffix('/blob/main/scrubbed.csv') if u.startswith('https://huggingface.co/') else u for u in urls}
     by_host = defaultdict(list)
     for url in sorted(urls):
         by_host[urlsplit(url).hostname].append(url)

@@ -1448,3 +1448,9 @@ body:has(.overlook){overflow-x:clip}
 @container (max-width:454px){
  .responsive-plot .chart svg text{font-size:13px}
 }
+
+/* Credits load only on request. The original tab keeps its filters and position. */
+.credits-bar{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;margin:20px 0 8px;padding:12px 0;border-top:1px solid var(--line);color:var(--muted);font: .82rem/1.5 system-ui,sans-serif}
+body a.credits-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;box-sizing:border-box;padding:9px 16px;border-radius:22px;background:#90efd211;border:1px solid #90efd253;color:#acfae4;text-decoration:none;font:600 .85rem/1.4 system-ui,sans-serif;white-space:normal}
+body a.credits-link:hover{background:#90efd224}
+body a.credits-link:focus-visible{outline:3px solid #ffd894;outline-offset:3px}

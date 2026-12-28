@@ -211,7 +211,47 @@ def missing_script(page):
     print("PASS static fallback and reload on both entry points")
 
 
+def credits(engine):
+    with dashboard(False, engine=engine) as page:
+        base = page.url
+        expect(page.locator('.kpi strong').first).to_have_text('62,566')
+        page.locator('.civil-filters select').first.select_option('UK')
+        link = page.locator('.credits-bar a')
+        assert page.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.endsWith('credits.html'))")
+        with page.expect_popup() as popup:
+            link.click()
+        credit = popup.value
+        expect(credit.locator('h1')).to_contain_text('acknowledgements')
+        assert credit.evaluate("window.opener===null")
+        query = credit.get_by_role('searchbox')
+        for width, height in [(320,740),(390,844),(844,390),(1280,900)]:
+            credit.set_viewport_size({'width':width,'height':height})
+            query.fill('Skywatcher')
+            expect(credit.locator('#links li:visible')).to_have_count(4)
+            query.fill('1006119')
+            expect(credit.locator('#links li:visible')).to_contain_text('Gemini')
+            query.fill('no-such-record')
+            expect(credit.locator('#total')).to_contain_text('No matches')
+            query.press('Tab')
+            credit.keyboard.press('Enter')
+            expect(query).to_be_focused()
+            expect(query).to_have_value('')
+            credit.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
+            assert credit.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        assert credit.evaluate("performance.getEntriesByType('resource').every(r=>new URL(r.name).origin===location.origin)")
+        credit.close()
+        expect(page.locator('.civil-filters select').first).to_have_value('UK')
+        page.get_by_role('button', name='Classifications', exact=True).click()
+        expect(link).to_be_visible()
+        page.locator('.signal-link').click()
+        expect(page.locator('.lab .credits-link')).to_have_attribute('href','./credits.html')
+        page.goto(base+'Signal-Lab.html')
+        expect(page.locator('.lab .credits-link')).to_be_visible()
+        print('PASS credits navigation, search, keyboard, no third-party fetch, layouts and filter retention')
+
+
 def run_production_checks(engine='chromium'):
+    credits(engine)
     cold_launch(engine)
     smoke(engine)
     with dashboard(False, engine=engine) as page:

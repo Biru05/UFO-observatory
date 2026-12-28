@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Credits, resources &amp; acknowledgements · UFO Observatory</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#eff8f7;--soft:#bdd4d6;--mint:#9ff1d7;--gold:#ffd49d;--edge:#aee7e334;background:#07181e;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse 70% 470px at 80% 5%,#27766965,transparent),radial-gradient(ellipse 100% 700px at 0 0,#27355780,transparent),linear-gradient(160deg,#06171b,#0c2028 60%,#08151f);min-height:100vh;overflow-wrap:anywhere}
+main,header,footer{width:min(1060px,91%);margin:auto}
+header,footer,nav,.search{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 18px}
+header,footer{padding:18px 0;border-bottom:1px solid var(--edge);font-size:.85rem;color:var(--soft)}
+header strong,small,.eyebrow{font:600 .76rem/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--mint)}
+header strong:before{content:"";display:inline-block;width:24px;height:10px;border:1.5px solid currentColor;border-radius:100%;transform:rotate(-24deg);margin-right:12px;box-shadow:0 0 12px #92ffe44a}
+.hero{position:relative;isolation:isolate;padding:clamp(25px,5vw,64px) 0 20px}
+svg{position:absolute;width:37%;right:0;top:8%;z-index:-1;opacity:.9}
+h1,h2,h3,p{margin:0 0 .65em}h1,h2,h3{font-weight:510;letter-spacing:-.035em;line-height:1.12}
+h1{font-size:clamp(1.8rem,5vw,3.9rem);margin:.25em 0 .4em}
+em{font-family:Georgia,serif;font-weight:400;color:var(--mint)}
+h2{font-size:clamp(1.5rem,3vw,2rem)}h3{font-size:1.19rem;letter-spacing:-.015em;line-height:1.35}
+p{color:var(--soft);max-width:77ch}b,strong{color:var(--ink)}
+.hero p{max-width:min(65%,66ch)}
+a{color:var(--mint);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:white}a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+nav{justify-content:flex-start;padding:6px 0;border-block:1px solid var(--edge)}
+nav a,footer a,header a{display:inline-flex;align-items:center;min-height:44px;font-size:.91rem}
+nav a{text-decoration:none;padding:0 5px}
+section{margin:34px 0 46px;scroll-margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article,details,.callout{background:linear-gradient(120deg,#30545660,#112c34ab);border:1px solid var(--edge);border-radius:20px;box-shadow:inset 0 1px #e2fffc0a,0 12px 30px #030d111f}
+article,.callout{padding:clamp(16px,2.2vw,26px)}
+article p,details p,.callout p,footer{font-size:.94rem}
+article p:last-child,.callout p:last-child{margin-bottom:0}
+small{display:block;margin-bottom:10px;letter-spacing:.07em}
+.warn, .warn small{color:var(--gold)}
+.warn{border-color:#f8c78863;background:linear-gradient(135deg,#85512938,#1e3034b5)}
+:target{outline:2px solid var(--gold);outline-offset:5px}
+details{margin:12px 0;padding:0 clamp(15px,2.2vw,26px)}
+summary{padding:18px 0;cursor:pointer;font-weight:600;color:var(--ink)}
+summary::marker{color:var(--mint)}
+details p:last-child{margin-bottom:20px}
+.search{justify-content:flex-start;margin:16px 0 8px}
+input,button{font:inherit;color:var(--ink);background:#061b23aa;border:1px solid #95c1bc98;padding:10px 14px;min-height:46px;border-radius:14px}
+input{flex:1;min-width:0;width:100%}button{cursor:pointer;color:var(--mint)}
+ul{padding:0;list-style:none}li{border-top:1px solid var(--edge)}
+li a{display:block;padding:11px 0;min-height:46px;font-size:.92rem}
+li span{display:block;font-size:.79rem;color:var(--soft)}
+[hidden]{display:none!important}
+footer{border-block:1px solid var(--edge);margin-bottom:24px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85rem}
+@media(max-width:720px){svg{right:0;top:0;width:160px;opacity:.23}.hero p{max-width:none}h1{font-size:clamp(1.62rem,7vw,2.9rem)}.grid{grid-template-columns:1fr}nav{gap:3px 12px}.search{gap:8px}.search label{width:100%}section{margin:28px 0}header{padding:10px 0}article a{line-height:1.85}}
+@media print{*{color:black!important;background:white!important;box-shadow:none!important}svg,nav,.search,button{display:none}article,li{break-inside:avoid}.grid{display:block}a[href^=https]:after{content:" (" attr(href) ")";font-size:9pt}}
+</style>
+</head>
+<body id="top">
+<header><strong>UFO Observatory</strong><a href="https://github.com/Biru05/UFO-observatory">Project repository ↗</a></header>
+<main>
+<div class="hero">
+<svg viewBox="0 0 400 320" fill="none" aria-hidden="true">
+<defs><radialGradient id="halo" cx=".28" cy=".22" r=".8"><stop stop-color="#9affdc" stop-opacity=".44"/><stop offset=".68" stop-color="#307b72" stop-opacity=".18"/><stop offset="1" stop-color="#0a222d"/></radialGradient></defs>
+<g stroke="#a9f2dc" stroke-width=".9" transform="translate(205 155) rotate(-25)">
+<circle r="143" stroke-dasharray="1 8"/><circle r="128" stroke-opacity=".3"/><circle r="97" fill="url(#halo)"/>
+<g stroke-opacity=".36"><ellipse rx="97" ry="36"/><ellipse rx="41" ry="97"/><ellipse rx="78" ry="97"/><path d="M-97 0H97M0 -97V97"/></g>
+<path d="M-90 -33C-263 -28 -237 45 0 42S263 -28 90 -33" stroke="#ffd399" stroke-width="1.6"/>
+<circle cx="141" cy="29" r="5" fill="#ffd399" stroke="none"/><circle cy="-128" r="3" fill="#a9f2dc"/>
+</g><path d="M338 48v24m-12-12h24M59 225v14m-7-7h14" stroke="#f9d8aa"/></svg>
+<span class="eyebrow">Project notes &nbsp; / &nbsp; 28 December 2026</span>
+<h1>Credits, resources<br><em>&amp; acknowledgements</em></h1>
+<p>Thank you to the people who submitted reports, preserved records, documented places and built the tools behind this Observatory.</p>
+<p><strong>Independent and non-commercial.</strong> This project is for education, experimentation, technical exploration and portfolio demonstration. There is no intention to exploit it commercially.</p>
+</div>
+<nav aria-label="Credits sections"><a href="#rights">Reuse limits</a><a href="#data">Data</a><a href="#maps">Maps</a><a href="#media">Media &amp; research</a><a href="#tools">Technology</a><a href="#directory">Source directory ↓</a></nav>
+<section id="rights">
+<div class="callout warn">
+<small>Before you reuse this work</small>
+<h2>Some permissions are unresolved</h2>
+<p>Credit and educational intent do not grant permission. The <a href="#nuforc">historical summaries</a> and <a href="#practice">practice CSV</a> need particular attention. Avoid copying or republishing them until permission is documented or the material is replaced. The existing dashboard already serves these files.</p>
+<p>Creators and rights holders retain their rights in their work, names and trademarks. The project has no official affiliation or endorsement. A licence for one component applies only to that component. Follow the original terms for each item.</p>
+</div></section>
+<section id="data">
+<h2>01 &nbsp; Reports and datasets</h2>
+<div class="grid">
+<article class="warn" id="nuforc"><small>Restricted source · Review required</small>
+<h3>National UFO Reporting Center</h3>
+<p>NUFORC and its contributors supplied the historical reports. The project used an 80,332-row snapshot indexed by jason1966 on Hugging Face. Overview summarises 62,566 reports from 2000–2013. Signal Lab uses selected US counts, including groups by date, state and shape.</p>
+<p>NUFORC restricts redistribution of collections and substantial portions, including transformed versions. The mirror’s licence is unknown. Permission for these particular summaries remains unconfirmed. Witness narratives are excluded.</p>
+<p><a href="https://nuforc.org/">NUFORC</a> · <a href="https://nuforc.org/terms/">Terms</a> · <a href="https://huggingface.co/datasets/jason1966/NUFORC_ufo-sightings">Mirror metadata</a></p></article>
+<article class="warn" id="practice"><small>Original licence unknown</small>
+<h3>Practice sample · 1900–2024</h3>
+<p>The supplied <b>ufo_sightings_1900_2024.csv</b> contains 100,000 rows. The uploader identified <a href="https://www.kaggle.com/datasets">Kaggle</a> as the platform. The dataset page, author and redistribution grant have yet to be verified.</p>
+<p>One repeated description and no dates past the 28th suggest synthetic data. Use the sample to learn the controls. Its scores and evidence flags do not verify sightings.</p>
+<p>Local CSVs are supplied by each visitor and processed in their browser. Use files you have permission to analyse.</p></article>
+<article><small>CC BY 4.0 · Selection and aggregation</small>
+<h3>Disclosure Archives</h3>
+<p><a href="https://disclosurearchives.com/data">UAP Event Dataset (CSV/JSON)</a>, retrieved 25 December 2026. The project selected nine PURSUE releases from 210 event rows and calculated batch and running totals. The directory links to each event.</p>
+<p><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a> covers the dataset structure and editorial text. Linked primary documents retain separate terms.</p></article>
+<article><small class="warn">Metadata · Check each source</small>
+<h3>PURSUE and AARO</h3>
+<p>The <a href="https://www.war.gov/UFO/release/01/">official Release 01</a> and <a href="https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv">DenisSergeevitch’s CSV mirror</a> inform the index, maps and age calculations. The mirror has 162 entries. Disclosure Archives lists 158 files. The mirror’s reuse terms remain unclear.</p>
+<p>The US All-domain Anomaly Resolution Office supplied the <a href="https://www.aaro.mil/Portals/136/Images/UAP%20Reporting%20Trends/AARO_Trends_1996_2024_508.pdf">historical chart</a>. Closed Cases transcribes its percentages through 10 October 2024. Check individual document rights before reuse.</p></article>
+</div></section>
+<section id="maps"><h2>02 &nbsp; Earth and Atlas</h2>
+<details open><summary>Country boundaries, relief and city positions</summary>
+<p><b>Made with Natural Earth.</b> <a href="https://www.naturalearthdata.com/about/">Public-domain geography</a> supplies land, roads, water and boundaries. The project rasterised <a href="https://github.com/topojson/world-atlas">World Atlas</a> 1:50m boundaries into regions.png. The repository also retains 1:110m land geometry.</p>
+<p><b>© GeoNames.</b> <a href="https://download.geonames.org/export/dump/cities15000.zip">cities15000</a> and <a href="https://download.geonames.org/export/dump/admin1CodesASCII.txt">administrative names</a>, accessed 26 December 2026. The project joined names, sorted by population and rounded coordinates for cities.bin. Selected towns from <a href="https://github.com/lutangar/cities.json">cities.json 1.1.67</a> became local offsets. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<p><b>C. Amante and B. W. Eakins, NOAA NGDC, 2009.</b> <a href="https://doi.org/10.7289/V5C8276M">ETOPO1</a> via <a href="https://matplotlib.org/basemap/stable/users/geography.html">Basemap data 2.0.0</a>. The project reduced etopo1.jpg to a 2560 × 1280 greyscale globe texture (relief.webp). Confirm the packaged image’s terms separately before reusing it.</p></details>
+<details><summary>Terrain providers and online street maps</summary>
+<p>Eight local WebP maps combine projected Natural Earth features with shaded relief derived from <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrarium tiles</a>. <a href="https://github.com/tilezen/joerd/blob/master/docs/data-sources.md">Provider terms vary</a>. Review the <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">attribution guidance</a> and the full <a href="src/vendor/NOTICE.txt">terrain notices</a> before redistribution.</p>
+<p>Thanks to ArcticDEM, DigitalGlobe, NSF, Geoscience Australia, offene Daten Österreichs, Canada, Copernicus EU-DEM, NOAA, INEGI, Land Information New Zealand, Kartverket, the UK Environment Agency and USGS. The full notices identify applicable acknowledgements and funding awards.</p>
+<p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> for map data. Choosing Streets contacts OpenStreetMap for an embedded public area. Its service terms also apply. The local atlas images come from separate providers.</p></details></section>
+<section id="media"><h2>03 &nbsp; Media and research</h2>
+<div class="grid">
+<article><small>Art direction · Project illustration</small><h3>The night scene</h3>
+<p>The mountain lake in nocturne.webp is an AI-generated illustration. The generation tool, original terms and complete visual-reference trail remain unconfirmed. Verify provenance before republishing the artwork separately.</p>
+<p>The dashboard draws the craft, light, reflections, animated signatures and interface icons with Canvas and SVG. The translucent panels and night palette reflect the project’s astronomy theme. Earlier video references for the palette could not be reliably identified.</p></article>
+<article><small>External media · Links only</small><h3>Skywatcher and DVIDS</h3>
+<p><a href="https://skywatcher.ai/research/tetra">Skywatcher</a> inspired the seven classification cards. The directory links to four YouTube references. Individual upload credits and licences remain unverified.</p>
+<p>The Release 01 index links to 28 DVIDS media items, including <a href="https://www.dvidshub.net/video/1006119">NASA Gemini VII audio</a>. No video, audio track or recording is bundled. Check <a href="https://www.dvidshub.net/about/copyright">DVIDS guidance</a> and the named creator on each item before reuse.</p></article></div>
+<details><summary>Independent research, witnesses and government records</summary>
+<p><a href="https://drstevengreer.com/document-library/">Dr. Steven Greer’s document library</a> supplied category and ID references for 150 listings. The Reading Room links to the <a href="https://www.dpiarchive.com/">Disclosure Project Intelligence Archive</a> and accounts including Graham Bethune, A. L. Jones, Fred Kingdon and Charles Halt. The site does not reproduce the archive’s document bodies. Permission to reuse its catalogue as a collection is unverified.</p>
+<p>The release map draws on <a href="https://www.war.gov/medialink/ufo/release_1/255_413270_ufo%27s_and_defense_what_should_we_prepare_for.pdf">COMETA’s independent report</a> in the NASA collection and an <a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-101634279_100-de-18221_serial_844.pdf">FBI memorandum</a>. The <a href="https://www.fbi.gov/news/stories/ufos-and-the-guy-hottel-memo">FBI’s Hottel explanation</a> provides additional context. Repository or agency custody alone does not establish authorship or grant rights.</p></details>
+<details><summary>Public archives and university collections</summary>
+<p>Thanks to <a href="https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/postwar/ufo-reports/">The National Archives, UK</a>, for its research guides and <a href="https://cdn.nationalarchives.gov.uk/documents/ufo-transcript-aug-09.pdf">transcript</a>, and <a href="https://libguides.bemidjistate.edu/ufoarchives">Bemidji State University</a> for its archive guide.</p>
+<p>Finding aids cover <a href="https://lib.arizona.edu/special-collections/collections/james-e-mcdonald-papers">James E. McDonald at Arizona</a>, <a href="https://library.osu.edu/collections/SPEC.RARE.0018/inventory">William E. Jones at Ohio State</a>, Richard F. Haines at <a href="https://archiveswest.orbiscascade.org/ark:/80444/xv847688">Wyoming via Archives West</a> and <a href="https://archives.library.rice.edu/repositories/2/resources/1404">Rice</a>, and <a href="https://library.unh.edu/find/archives/collections/betty-barney-hill-papers-1961-2006">Betty and Barney Hill at New Hampshire</a>. Each institution sets access conditions. Seek permission for reproductions from the appropriate rights holder.</p></details></section>
+<section id="tools"><h2>04 &nbsp; Technology and methods</h2>
+<details open><summary>Visualisation libraries and software notices</summary>
+<p><a href="https://github.com/d3/d3/tree/v7.9.0">D3 7.9.0</a> by Mike Bostock and contributors supports geographic projection, charts and analysis. <a href="https://github.com/topojson/topojson-client/tree/v3.1.0">TopoJSON Client 3.1.0</a> and <a href="https://github.com/topojson/world-atlas/tree/v2.0.2">World Atlas 2</a> by Michael Bostock are retained for geography. The current entry pages load D3. These projects use ISC terms for their software.</p>
+<p>Additional notices cover Observable, Mapbox, Robert Penner’s easing work, Charles Karney’s GeographicLib and ColorBrewer by Cynthia Brewer, Mark Harrower and The Pennsylvania State University. Preserve the applicable ISC, BSD, MIT, Apache 2.0 and other terms.</p>
+<p><a href="src/vendor/SOFTWARE.txt">Full software licences and acknowledgements</a> · <a href="src/vendor/NOTICE.txt">Map and terrain notices</a></p></details>
+<details><summary>Design, typography, development and hosting</summary>
+<p>Project direction and portfolio by <a href="https://github.com/Biru05">Biru05</a>, with AI-assisted development and testing using <a href="https://openai.com/codex/">OpenAI Codex</a>. The application uses native HTML, CSS, JavaScript, SVG and Canvas. Georgia, system UI, sans-serif and monospace families resolve on the visitor’s device. No font files or external icon packs are bundled.</p>
+<p>Browser APIs handle local files, compressed data, integrity checks and rendering. There is no live sightings API or required BI server. <a href="https://pages.github.com/">GitHub Pages</a> hosts the project. <a href="https://github.com/features/actions">GitHub Actions</a> runs the checks with <a href="https://playwright.dev/python/">Microsoft Playwright</a> and Chromium, Firefox and WebKit. These development services are separate from the browser bundle.</p></details>
+<details><summary>How the statistical checks work</summary>
+<p><a href="https://www.python.org/">Python</a> scripts prepare the snapshots. The <a href="https://scipy.org/">SciPy</a> community supplies the <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html">exact binomial test</a> and <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.fisher_exact.html">Fisher’s exact test</a>. Pattern Radar uses <a href="https://doi.org/10.1080/01621459.1927.10502953">Edwin B. Wilson’s interval</a> and <a href="https://www.jstor.org/stable/4615733">Sture Holm’s correction</a> for multiple comparisons. These references explain the methods. The results describe reports and cannot establish their cause.</p></details>
+</section>
+<section id="directory"><h2>05 &nbsp; Source directory</h2>
+<p>Find the source behind a chart, document or recording. A listing records where the project points. It does not verify current availability, ownership or accuracy. External sites have their own terms.</p>
+<div class="search" hidden><label for="query">Search links</label><input type="search" id="query" placeholder="Try NASA, Haines or Skywatcher"><button type="button" id="clear">Clear</button></div>
+<p id="total" role="status"></p>
+<div id="links">
+<!-- directory start -->
+<details><summary>DVIDS video and audio · <span>28</span></summary><ul>
+<li><a href="https://www.dvidshub.net/video/1006056">Department of War · DOW-UAP-PR19, Unresolved UAP Report, Middle East, May 2022 · 1006056<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006059">Department of War · DOW-UAP-PR21, Unresolved UAP Report, Iraq, May 2022 · 1006059<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006060">Department of War · DOW-UAP-PR22, Unresolved UAP Report, Syria, July 2022 · 1006060<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006062">Department of War · DOW-UAP-PR23, Unresolved UAP Report, Iraq, December 2022 · 1006062<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006063">Department of War · DOW-UAP-PR26, Unresolved UAP Report, United Arab Emirates, October 2023 · 1006063<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006067">Department of War · DOW-UAP-PR27, Unresolved UAP Report, United Arab Emirates, October 2023 · 1006067<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006073">Department of War · DOW-UAP-PR28, Unresolved UAP Report, Greece, January 2024 · 1006073<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006074">Department of War · DOW-UAP-PR29, Unresolved UAP Report, United Arab Emirates, June 2024 · 1006074<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006076">Department of War · DOW-UAP-PR31, Unresolved UAP Report, Syria, October 2024 · 1006076<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006078">Department of War · DOW-UAP-PR32, Unresolved UAP Report, Syria, October 2024 · 1006078<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006079">Department of War · DOW-UAP-PR33, Unresolved UAP Report, Syria, October 2024 · 1006079<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006080">Department of War · DOW-UAP-PR34, Unresolved UAP Report, Greece, October 2023 · 1006080<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006082">Department of War · DOW-UAP-PR35, Unresolved UAP Report, Greece, October 2023 · 1006082<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006083">Department of War · DOW-UAP-PR36, Unresolved UAP Report, Middle East, May 2020 · 1006083<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006087">Department of War · DOW-UAP-PR37, Unresolved UAP Report, Middle East, 2020 · 1006087<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006088">Department of War · DOW-UAP-PR38, Unresolved UAP Report, Middle East, 2013 · 1006088<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006089">Department of War · DOW-UAP-PR39, Unresolved UAP Report, Middle East, 2020 · 1006089<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006093">Department of War · DOW-UAP-PR40, Unresolved UAP Report, Middle East, 2020 · 1006093<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006094">Department of War · DOW-UAP-PR41, Unresolved UAP Report, Middle East, 2020 · 1006094<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006097">Department of War · DOW-UAP-PR42, Unresolved UAP Report, Middle East, 2020 · 1006097<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006104">Department of War · DOW-UAP-PR44, Unresolved UAP Report, Middle East, 2020 · 1006104<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006105">Department of War · DOW-UAP-PR45, Unresolved UAP Report, Middle East, 2020 · 1006105<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006106">Department of War · DOW-UAP-PR46, Unresolved UAP Report, INDOPACOM, 2024 · 1006106<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006107">Department of War · DOW-UAP-PR47, Unresolved UAP Report, INDOPACOM, 2023 · 1006107<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006110">Department of War · DOW-UAP-PR48, Unresolved UAP Report, INDOPACOM, 2024 · 1006110<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006111">Department of War · DOW-UAP-PR49, Unresolved UAP Report, Department of the Army, 2026 · 1006111<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006119">NASA · NASA audio · Gemini VII, December 1965 · 1006119<span>www.dvidshub.net</span></a></li>
+<li><a href="https://www.dvidshub.net/video/1006159">Department of War · DOW-UAP-PR43, Unresolved UAP Report, Africa, 2025 · 1006159<span>www.dvidshub.net</span></a></li>
+</ul></details>
+<details><summary>Disclosure Archives releases and data · <span>10</span></summary><ul>
+<li><a href="https://disclosurearchives.com/data">data<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-01-may-2026">pursue release 01 may 2026<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-02-may-2026">pursue release 02 may 2026<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-03-june-2026">pursue release 03 june 2026<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-04-july-2026">pursue release 04 july 2026<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-05-august-2026">pursue release 05 august 2026<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-06-september-2026">pursue release 06 september 2026<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-07-october-2026">pursue release 07 october 2026<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-08-november-2026">pursue release 08 november 2026<span>disclosurearchives.com</span></a></li>
+<li><a href="https://disclosurearchives.com/events/pursue-release-09-december-2026">pursue release 09 december 2026<span>disclosurearchives.com</span></a></li>
+</ul></details>
+<details><summary>Greer library and records · <span>23</span></summary><ul>
+<li><a href="https://drstevengreer.com/document-category/disclosure-documents/">disclosure documents<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/dr-greer-papers/">dr greer papers<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/interviews-with-dr-greer/">interviews with dr greer<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/letters-and-briefings/">letters and briefings<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/new-energy/">new energy<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/nro-documents/">nro documents<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/presidential-briefings/">presidential briefings<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/press-releases-and-newsletters/">press releases and newsletters<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/related-papers/">related papers<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/unidentified-incidents/malmstrom-air-force-base-incident-march-16-1967/">malmstrom air force base incident march 16 1967<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/unidentified-incidents/rendlesham-forest-incident-december-27-1980/">rendlesham forest incident december 27 1980<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-category/unidentified-incidents/sighting-of-ufo-off-the-newfoundland-coast-february-10-1951/">sighting of ufo off the newfoundland coast february 10 1951<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document-library/">document library<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document/air-force-summary/">air force summary<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document/commander-a-l-jones-witness-report/">commander a l jones witness report<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document/diagram-of-encounter/">diagram of encounter<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document/maelstrom-norad-log/">maelstrom norad log<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document/maelstrom-report/">maelstrom report<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document/pilot-graham-bethune-statement/">pilot graham bethune statement<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document/rendlesham-forest-halt-memo/">rendlesham forest halt memo<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/document/second-commander-fred-kingdon-report/">second commander fred kingdon report<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/evidence-docs/witness-testimony/">witness testimony<span>drstevengreer.com</span></a></li>
+<li><a href="https://drstevengreer.com/photos/">photos<span>drstevengreer.com</span></a></li>
+</ul></details>
+<details><summary>Institutions, terms and research · <span>22</span></summary><ul>
+<li><a href="https://archives.library.rice.edu/repositories/2/resources/1404">Haines · Rice University<span>archives.library.rice.edu</span></a></li>
+<li><a href="https://archiveswest.orbiscascade.org/ark:/80444/xv847688">Haines · University of Wyoming<span>archiveswest.orbiscascade.org</span></a></li>
+<li><a href="https://cdn.nationalarchives.gov.uk/documents/ufo-transcript-aug-09.pdf">ufo transcript aug 09.pdf<span>cdn.nationalarchives.gov.uk</span></a></li>
+<li><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0<span>creativecommons.org</span></a></li>
+<li><a href="https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv">uap csv.csv<span>github.com</span></a></li>
+<li><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">attribution.md<span>github.com</span></a></li>
+<li><a href="https://huggingface.co/datasets/jason1966/NUFORC_ufo-sightings">NUFORC ufo sightings<span>huggingface.co</span></a></li>
+<li><a href="https://lib.arizona.edu/special-collections/collections/james-e-mcdonald-papers">McDonald · University of Arizona<span>lib.arizona.edu</span></a></li>
+<li><a href="https://libguides.bemidjistate.edu/ufoarchives">Bemidji State University · archive guide<span>libguides.bemidjistate.edu</span></a></li>
+<li><a href="https://library.osu.edu/collections/SPEC.RARE.0018/inventory">Jones · Ohio State University<span>library.osu.edu</span></a></li>
+<li><a href="https://library.unh.edu/find/archives/collections/betty-barney-hill-papers-1961-2006">betty barney hill papers 1961 2006<span>library.unh.edu</span></a></li>
+<li><a href="https://library.unh.edu/find/archives/collections/using-materials/using-betty-barney-hill-collection">using betty barney hill collection<span>library.unh.edu</span></a></li>
+<li><a href="https://nuforc.org/">nuforc.org<span>nuforc.org</span></a></li>
+<li><a href="https://nuforc.org/terms/">terms<span>nuforc.org</span></a></li>
+<li><a href="https://www.aaro.mil/Portals/136/Images/UAP%20Reporting%20Trends/AARO_Trends_1996_2024_508.pdf">AARO · reporting trends through October 2024<span>www.aaro.mil</span></a></li>
+<li><a href="https://www.dpiarchive.com/">Disclosure Project Intelligence Archive<span>www.dpiarchive.com</span></a></li>
+<li><a href="https://www.fbi.gov/news/stories/ufos-and-the-guy-hottel-memo">ufos and the guy hottel memo<span>www.fbi.gov</span></a></li>
+<li><a href="https://www.geonames.org/">GeoNames<span>www.geonames.org</span></a></li>
+<li><a href="https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/postwar/ufo-reports/">ufo reports<span>www.nationalarchives.gov.uk</span></a></li>
+<li><a href="https://www.naturalearthdata.com/">Natural Earth<span>www.naturalearthdata.com</span></a></li>
+<li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · copyright<span>www.openstreetmap.org</span></a></li>
+<li><a href="https://wyominghistoryday.org/index.php/theme-topics/collections/richard-f-haines">richard f haines<span>wyominghistoryday.org</span></a></li>
+</ul></details>
+<details><summary>PURSUE documents and images · <span>133</span></summary><ul>
+<li><a href="https://www.war.gov/News/Releases/Release/Article/4499305/department-of-war-publishes-second-release-of-unidentified-anomalous-phenomena/">department of war publishes second release of unidentified anomalous phenomena<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/UFO/release/01/">Release 01 · official portal<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/059uap00011.pdf">Department of State · State Department UAP Cable 3, Tbilisi, Georgia, October 30, 2001<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/059uap00012.pdf">Department of State · State Department UAP Cable 4, Ashgabat, Turkmenistan, November 5, 2004<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/059uap00013.pdf">Department of State · State Department UAP Cable 5, Mexico, September 16, 2003<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/18_100754_%20general%201946-7_vol_2.pdf">Department of War · 18 100754 General 1946-7 Vol 2<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/18_6369445_general_1948_vol_1.pdf">Department of War · 18 6369445 General 1948 Vol 1<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/2024-04-30-composite-sketch.pdf">FBI · FBI September 2023 Sighting - Composite Sketch<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/255_413270_ufo%27s_and_defense_what_should_we_prepare_for.pdf">NASA · UFOs and Defense · COMETA report<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/255_t_763_r1b_transcripts.pdf">NASA · 255 t 763 r1b transcripts<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/331_120752_numeric_files_1944%E2%80%931945_37153_german_armament_equipment_documents.pdf">Department of War · 331 120752 Numeric Files 1944–1945 37153 German Armament Equipment Documents<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/341_110448_records_relating_to_the_collection_and_dissemination_of_intelligence_1948-1955-ts_cont_no.2_2-5300-2-5399.pdf">Department of War · 341 110448 Records Relating to the Collection and Dissemination of Intelligence 1948-1955-TS CONT No.2 2-5300-2-5399<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/341_110677_numerical_file_5-2500.pdf">Department of War · 341 110677 Numerical File, 5-2500<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/342_hs1-416511228_box186_319.1-flying-discs-1949.pdf">Department of War · 342 HS1-416511228 319.1 Flying Discs 1949<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/38_143685_box7_incident_summaries_1-100.pdf">Department of War · 38 143685 box7 Incident Summaries 1-100<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/38_143685_box7_incident_summaries_101-172.pdf">Department of War · 38 143685 box Incident Summaries 101-172<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/38_143685_box7_incident_summaries_173-233.pdf">Department of War · 38 143685 box Incident Summaries 173-233<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/59_214434_sp_16_%5B7.18.1963%5D.pdf">Department of State · 59 214434 SP 16 [7.18.1963]<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/59_214434_sp_16_7.18.1963.pdf">Department of State · 59 64634 711.5612[7-2852<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-101634279_100-de-18221_serial_844.pdf">FBI · 65 HS1-101634279 100-DE-18221 Serial 844<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-101634279_100-de-26505.pdf">FBI · 65 HS1-101634279 100-DE-26505<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_1.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 1<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_10.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 10<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_2.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 2<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_3.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 3<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_4.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 4<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_5.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 5<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_6.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 6<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_7.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 7<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_8.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 8<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_section_9.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Section 9<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_serial_130.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Serial 130<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_serial_164.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Serial 164<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_serial_220.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Serial 220<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_serial_403.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Serial 403<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_serial_438.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Serial 438<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_serial_449.pdf">FBI · 65 HS1-834228961 62-HQ-83894 Serial 449<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/65_hs1-834228961_62-hq-83894_sub_a.pdf">FBI · 65 HS1-834228961 62-HQ-83894 SUB A<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dos-uap-d1-cable-1-papua-new-guinea-january-1985.pdf">Department of State · State Department UAP Cable 1, Papua New Guinea, January 28, 1985<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dos-uap-d2-cable-2-kazakhstan-january-1994.pdf">Department of State · State Department UAP Cable 2, Kazakhstan, January 31, 1994<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d10-mission-report-middle-east-may-2022.pdf">Department of War · DOW-UAP-D10, Mission Report, Middle East, May 2022 / Department of War · DOW-UAP-PR19, Unresolved UAP Report, Middle East, May 2022<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d12-mission-report-iraq-may-2022.pdf">Department of War · DOW-UAP-D12, Mission Report, Iraq, May 2022<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d14-mission-report-iraq-may-2022.pdf">Department of War · DOW-UAP-D14, Mission Report, Iraq, May 2022 / Department of War · DOW-UAP-PR21, Unresolved UAP Report, Iraq, May 2022<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d16-mission-report-syria-july-2022.pdf">Department of War · DOW-UAP-D16, Mission Report, Syria, July 2022 / Department of War · DOW-UAP-PR22, Unresolved UAP Report, Syria, July 2022<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d18-mission-report-iraq-december-2022.pdf">Department of War · DOW-UAP-D18, Mission Report, Iraq, December 2022 / Department of War · DOW-UAP-PR23, Unresolved UAP Report, Iraq, December 2022<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d19-mission-report-syria-february-21-2023.pdf">Department of War · DOW-UAP-D19, Mission Report, Syria, February 21, 2023<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d20-mission-report-southern-united-states-2020.pdf">Department of War · DOW-UAP-D20, Mission Report, Southern United States, 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d23-mission-report-united-arab-emirates-october-2023.pdf">Department of War · DOW-UAP-D23, Mission Report, United Arab Emirates, October 2023 / Department of War · DOW-UAP-PR26, Unresolved UAP Report, United Arab Emirates, October 2023 / Department of War · DOW-UAP-PR27, Unresolved UAP Report, United Arab Emirates, October 2023<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d25-mission-report-greece-january-2024.pdf">Department of War · DOW-UAP-D25, Mission Report, Greece, January 2024<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d27-mission-report-united-arab-emirates-october-2023.pdf">Department of War · DOW-UAP-D27, Mission Report, United Arab Emirates, October 2023<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d28-mission-report-east-china-sea-2024.pdf">Department of War · DOW-UAP-D28, Mission Report, Iraq, September 2024<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d3-mission-report-arabian-gulf-2020.pdf">Department of War · DOW-UAP-D3, Mission Report, Arabian Gulf, 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d32-mission-report%2C-syria-october-2024.pdf">Department of War · DOW-UAP-D32, Mission Report, Syria, October 2024 / Department of War · DOW-UAP-PR31, Unresolved UAP Report, Syria, October 2024 / Department of War · DOW-UAP-PR32, Unresolved UAP Report, Syria, October 2024 / Department of War · DOW-UAP-PR33, Unresolved UAP Report, Syria, October 2024<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d33-mission-report-greece-october-2023.pdf">Department of War · DOW-UAP-D33, Mission Report, Greece, October 2023 / Department of War · DOW-UAP-PR34, Unresolved UAP Report, Greece, October 2023<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d35-mission-report-greece-october-2023.pdf">Department of War · DOW-UAP-D35, Mission Report, Greece, October 2023 / Department of War · DOW-UAP-PR35, Unresolved UAP Report, Greece, October 2023<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d38-range-fouler-debrief-middle-east-may-2020.pdf">Department of War · DOW-UAP-D38, Range Fouler Debrief, Middle East, May 2020 / Department of War · DOW-UAP-PR36, Unresolved UAP Report, Middle East, May 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d4-mission-report-arabian-gulf-2020.pdf">Department of War · DOW-UAP-D4, Mission Report, Arabian Gulf, 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d42-range-fouler-debrief-japan-2023.pdf">Department of War · DOW-UAP-D42, Range Fouler Debrief, Japan, 2023<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d44-range-fouler-arabian-sea-october-2020.pdf">Department of War · DOW-UAP-D44, Range Fouler Reporting Form, Gulf of Aden, October 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d48-report-september-1996.pdf">Department of War · DOW-UAP-D48, Department of the Air Force Report, 1996<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d49-launch-summary-february-2000.pdf">Department of War · DOW-UAP-D49, Launch Summary, Vandenberg AFB, 2000<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d5-mission-report-arabian-gulf-2020.pdf">Department of War · DOW-UAP-D5, Mission Report, Arabian Gulf, 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d50-email-correspondence-indopacom-april-2025.pdf">Department of War · DOW-UAP-D50, Email Correspondence, INDOPACOM, April 2025<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d51-email-correspondence-pacific-time-zone-march-2023.pdf">Department of War · DOW-UAP-D51, Email Correspondence, Pacific Time Zone, March 2023<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d52-email-correspondance-na-august-2024.pdf">Department of War · DOW-UAP-D52, Email Correspondance, NA, August 2024<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d54-mission-report-mediterranean-sea-na.pdf">Department of War · DOW-UAP-D54, Mission Report, Mediterranean Sea, NA<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d55-mission-report-syria-november-2016.pdf">Department of War · DOW-UAP-D55, Mission Report, Syria, November 2016<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d56-range-fouler-debrief-arabian-sea-august-2020.pdf">Department of War · DOW-UAP-D56, Range Fouler Debrief, Arabian Sea, August 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d57-mission-report-gulf-of-aden-september-2020.pdf">Department of War · DOW-UAP-D57, Range Fouler Reporting Form, Gulf of Aden, September 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d58-range-fouler-debrief-na-october-2020.pdf">Department of War · DOW-UAP-D58, Range Fouler Debrief, NA, October 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d6-mission-report-arabian-gulf-2020.pdf">Department of War · DOW-UAP-D6, Mission Report, Arabian Gulf, 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d60-mission-report-persian-gulf-august-2020.pdf">Department of War · DOW-UAP-D60, Mission Report, Persian Gulf, August 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d61-mission-report-persian-gulf-august-2020.pdf">Department of War · DOW-UAP-D61, Mission Report, Persian Gulf, August 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d62-mission-report-strait-of-hormuz-september-2020.pdf">Department of War · DOW-UAP-D62, Mission Report, Strait of Hormuz, September 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d63-mission-report-strait-of-hormuz-october-2020.pdf">Department of War · DOW-UAP-D63, Mission Report, Strait of Hormuz, October 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d64-mission-report-iran-november-2020.pdf">Department of War · DOW-UAP-D64, Mission Report, Iran, November 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d65-mission-report-persian-gulf-july-2020.pdf">Department of War · DOW-UAP-D65, Mission Report, Persian Gulf, July 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d7-mission-report-arabian-gulf-2020.pdf">Department of War · DOW-UAP-D7, Mission Report, Arabian Gulf, 2020<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d74-mission-report-syria-november-2023.pdf">Department of War · DOW-UAP-D74, Mission Report, Syria, November 2023<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d75-mission-report-gulf-of-aden-july-2024.pdf">Department of War · DOW-UAP-D75, Mission Report, Gulf of Aden, July 2024<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-d8-mission-report-djibouti-2025.pdf">Department of War · DOW-UAP-D8, Mission Report, Djibouti, 2025<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/dow-uap-pr20.pdf">Department of War · DOW-UAP-PR20, Unresolved UAP Report, Kuwait, May 2022<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-a1.png">FBI · FBI Photo A1<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-a2.png">FBI · FBI Photo A2<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-a3.png">FBI · FBI Photo A3<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-a4.png">FBI · FBI Photo A4<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-a5.png">FBI · FBI Photo A5<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-a6.png">FBI · FBI Photo A6<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-a7.png">FBI · FBI Photo A7<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-a8.png">FBI · FBI Photo A8<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b1.pdf">FBI · FBI Photo B1<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b10.pdf">FBI · FBI Photo B10<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b11.pdf">FBI · FBI Photo B11<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b12.pdf">FBI · FBI Photo B12<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b13.pdf">FBI · FBI Photo B13<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b14.pdf">FBI · FBI Photo B14<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b15.pdf">FBI · FBI Photo B15<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b16.pdf">FBI · FBI Photo B16<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b17.pdf">FBI · FBI Photo B17<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b18.pdf">FBI · FBI Photo B18<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b19.pdf">FBI · FBI Photo B19<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b2.pdf">FBI · FBI Photo B2<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b20.pdf">FBI · FBI Photo B20<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b21.pdf">FBI · FBI Photo B21<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b22.pdf">FBI · FBI Photo B22<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b23.pdf">FBI · FBI Photo B23<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b24.pdf">FBI · FBI Photo B24<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b3.pdf">FBI · FBI Photo B3<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b4.pdf">FBI · FBI Photo B4<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b5.pdf">FBI · FBI Photo B5<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b6.pdf">FBI · FBI Photo B6<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b7.pdf">FBI · FBI Photo B7<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b8.pdf">FBI · FBI Photo B8<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/fbi-photo-b9.pdf">FBI · FBI Photo B9<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-d1-apollo-12-transcript-1969.pdf">NASA · NASA-UAP-D1, Apollo 12 Transcript, 1969<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-d2-apollo-17-transcript-1972.pdf">NASA · NASA-UAP-D2, Apollo 17 Transcript, 1972<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-d3-gemini-7-transcript-1965.pdf">NASA · NASA-UAP-D3, Gemini 7 Transcript, 1965<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-d4-apollo-11-technical-crew-debriefing-1969.pdf">Agency unlisted · NASA-UAP-D4, Apollo 11 Technical Crew Debriefing, 1969<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-d5-apollo-17-crew-debriefing-for-science-1973.pdf">Agency unlisted · NASA-UAP-D5, Apollo 17 Crew Debriefing for Science, 1973<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-d6-apollo-17-technical-crew-debriefing-1973.pdf">Agency unlisted · NASA-UAP-D6, Apollo 17 Technical Crew Debriefing, 1973<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-d7-skylab-technical-crew-debriefing-1973.pdf">Agency unlisted · NASA-UAP-D7, Skylab Techincal Crew Debriefing 1973<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-vm1-apollo-12-1969.jpg">NASA · NASA-UAP-VM1, Apollo 12, 1969<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-vm2-apollo-12-1969.jpg">NASA · NASA-UAP-VM2, Apollo 12, 1969<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-vm3-apollo-12-1969.jpg">NASA · NASA-UAP-VM3, Apollo 12, 1969<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-vm4-apollo-12-1969.jpg">NASA · NASA-UAP-VM4, Apollo 12, 1969<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-vm5-apollo-12-1969.jpg">NASA · NASA-UAP-VM5, Apollo 12, 1969<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/nasa-uap-vm6-apollo-17-1972.jpg">NASA · NASA-UAP-VM6, Apollo 17, 1972<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/serial%205%20redacted_redacted.pdf">FBI · FBI September 2023 Sighting - Serial 3<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/serial-3_redacted.pdf">FBI · FBI September 2023 Sighting - Serial 4<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/serial-4-redacted_redacted.pdf">FBI · FBI September 2023 Sighting - Serial 5<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/usper-statement-redacted.pdf">Department of State · USPER Statement about UAP Sighting<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/medialink/ufo/release_1/western_us_event_slides_5.08.2026.pdf">Department of War · Western US Event<span>www.war.gov</span></a></li>
+<li><a href="https://www.war.gov/serve-from-netstorage/News/Releases/Release/Article/4480582/department-of-war-releases-unidentified-anomalous-phenomena-files-in-historic-t/index.html">Release 01 · announcement<span>www.war.gov</span></a></li>
+</ul></details>
+<details><summary>YouTube references · <span>4</span></summary><ul>
+<li><a href="https://www.youtube.com/watch?v=2VN3omlVqxk">Skywatcher · Tetra, Blob and Bright Star<span>www.youtube.com</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=3IBIJk2Pirk">Skywatcher · Tic Tac and Beam<span>www.youtube.com</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=735HfB84O54">Skywatcher · Cylinder<span>www.youtube.com</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=aPYUrXe8kzk">Skywatcher · Manta Ray<span>www.youtube.com</span></a></li>
+</ul></details>
+<!-- directory end -->
+</div></section>
+<section id="contact"><h2>Corrections and permissions</h2>
+<p>Know the original creator or have a concern about a credit? Contact the <a href="https://github.com/Biru05">project maintainer</a> with the item, its source and any public licence information. Avoid posting private witness details or confidential agreements. The maintainer can correct, replace or remove an item after review.</p></section>
+</main>
+<footer><span>UFO Observatory · Independent portfolio project</span><a href="#top">Back to top ↑</a></footer>
+<script>
+const query=document.querySelector('#query')
+const groups=Array.from(document.querySelectorAll('#links details'))
+const rows=groups.map(group=>Array.from(group.querySelectorAll('li'),item=>({
+ item,search:(item.textContent+' '+item.querySelector('a').href+' '+group.querySelector('summary').textContent).toLowerCase()
+})))
+function filter(){
+ const term=query.value.trim().toLowerCase()
+ let count=0
+ groups.forEach((group,i)=>{
+  let shown=0
+  for(const {item,search} of rows[i]){
+   item.hidden=!search.includes(term)
+   if(!item.hidden)shown++
+  }
+  group.hidden=!shown
+  group.open=!!term&&!!shown
+  group.querySelector('summary span').textContent=shown
+  count+=shown
+ })
+ document.querySelector('#total').textContent=count?count+(count===1?' source link':' source links'):'No matches. Try a shorter name or clear the search.'
+}
+query.oninput=filter
+document.querySelector('#clear').onclick=()=>{query.value='';filter();query.focus()}
+document.querySelector('.search').hidden=false
+filter()
+</script>
+</body></html>

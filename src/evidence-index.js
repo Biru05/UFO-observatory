@@ -139,7 +139,7 @@ const EvidenceIndex=(()=>{
   theme(['malmstrom','place-4'],'Both entries involve military records. This is a topic comparison only.')
   theme(['rendlesham','place-4'],'Both cases involve a UK military site, decades apart.')
   theme(['rendlesham','place-0'],'Both accounts describe lights and a military response.')
-  const source='https://huggingface.co/datasets/jason1966/NUFORC_ufo-sightings/blob/main/scrubbed.csv'
+  const source='https://nuforc.org/terms/'
   const clusters=reportGroups.map(([state,date,shape,n,monthTotal])=>{
    const period=state+'-'+date.slice(0,7)
    const key=slug(state+'-'+date+'-'+shape),parent='month-'+period.toLowerCase()
@@ -149,11 +149,11 @@ const EvidenceIndex=(()=>{
    const info='NUFORC · '+stamp
    const m=date.slice(0,7)
    const node=add(key,title,label,'shape','Report group',info,
-    n+' reports carry this state, date and shape. They account for '+(100*n/monthTotal).toFixed(1)+'% of the '+monthTotal+' reports in this state that month. Several people may have reported the same event.',[['Source snapshot',source]])
+    n+' reports carry this state, date and shape. They account for '+(100*n/monthTotal).toFixed(1)+'% of the '+monthTotal+' reports in this state that month. Several people may have reported the same event.',[['NUFORC terms',source]])
    node.tag=stamp;node.month={state,date};node.shape=shape
    if(!nodes.has(parent)){
     const month=add(parent,radarNames[state]+' · '+m,state+' · '+m,'calendar','Month','NUFORC · All shapes',
-     monthTotal+' reports by observation date. Only groups with four or more reports for one shape on one day appear here.',[['Source snapshot',source]])
+     monthTotal+' reports by observation date. Only groups with four or more reports for one shape on one day appear here.',[['NUFORC terms',source]])
     month.month=node.month
    }
    join(key,parent,'The '+n+' reports are part of this state’s '+monthTotal+' reports for '+m+'. The month is the denominator, not an additional observation.','month')
