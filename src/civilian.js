@@ -1,5 +1,5 @@
 /* The public adapter holds statistical results only. The local adapter reads an
-   authorised CSV entirely in memory. Neither enters the Kaggle query cache. */
+   authorised CSV entirely in memory. Neither enters the practice query cache. */
 const CivilianExplorer = (()=>{
   const codeNames = new Map(Object.entries({us:'USA',ca:'Canada',gb:'UK',de:'Germany',in:'India',br:'Brazil',cn:'China',au:'Australia'}));
   const unplaced = 'Unspecified';
@@ -54,19 +54,34 @@ const CivilianExplorer = (()=>{
     const tabs=el('div','origin-tabs',undefined,row);
     tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Data source');
     const nu=btn('NUFORC',()=>choose('public'),tabs);
-    const sample=btn('Kaggle sample',()=>choose('sample'),tabs);
+    const sample=btn('Practice CSV',()=>{
+      if(S.rows){choose('sample');return}
+      modal('Open a practice CSV',p=>{
+        p.classList.add('practice-import');
+        el('p','origin-copy','Choose an authorised copy of the original 100,000-row sample. The site does not supply this file.',p);
+        el('code','practice-name','ufo_sightings_1900_2024.csv',p);
+        el('p','origin-copy','The file is verified on this device. It stays in this tab until you forget it or reload. You can explore the historical charts without a file.',p);
+        btn('Choose practice CSV',()=>{ui.closeModal();file.click()},p,'origin-open');
+        ui.creditLink(p,'Practice data and permissions ↗','#practice');
+      },null,'Local import · Practice data');
+    },tabs);
     const own=btn('Local CSV',()=>choose('local'),tabs);
     const file=el('input','',undefined,row);file.type='file';file.accept='.csv,text/csv';file.hidden=true;
-    file.setAttribute('aria-label','Authorised NUFORC CSV');
+    file.setAttribute('aria-label','Authorised NUFORC or original practice CSV');
     const actions=el('div','origin-actions',undefined,row);
     const info=btn('About this data',about,actions,'origin-info');
     info.setAttribute('aria-label','About this data');
     const load=btn('Open CSV',()=>file.click(),actions,'origin-open');
-    load.title='Open an authorised NUFORC-format file on this device';
+    load.title='Open an authorised NUFORC-format file or the original practice CSV on this device';
     load.setAttribute('aria-describedby','csv-purpose');
     const purpose=el('span','',load.title,actions);purpose.id='csv-purpose';purpose.hidden=true;
     const remove=btn('Forget CSV',()=>{
       version++;local=null;file.value='';choose('public');
+    },actions);
+    const forgetSample=btn('Forget practice CSV',()=>{
+      ui.forgetPractice();
+      choose('public');
+      nu.focus();
     },actions);
     const foldFilters=btn('',()=>{
       foldFilters.setAttribute('aria-expanded',String(foldFilters.getAttribute('aria-expanded')!=='true'));
@@ -91,6 +106,18 @@ const CivilianExplorer = (()=>{
       try{
         if(f.size>40*1024*1024)throw Error('Choose a file under 40 MiB.');
         status.textContent='Reading a local file on this device…';
+        const header=(await f.slice(0,2048).text()).split(/[\r\n]/,1)[0];
+        if(request!==version)return;
+        if(header.split(',').some(k=>k.trim().replaceAll('"','').toLowerCase()==='sighting_id')){
+          const parsed=await CsvEngine.read(f,{countries:ui.countries,shapes:ui.shapes},message=>{
+            if(request===version)status.textContent=message;
+          });
+          if(request!==version)return;
+          if(S.atlas){status.textContent='Close Atlas and reopen your file to change sources.';return}
+          if(!S.rows)ui.acceptPractice(parsed);
+          choose('sample');
+          return;
+        }
         const parsed=await CsvEngine.read(f,{local:true,codes:[...codeNames],unplaced},message=>{
           if(request===version)status.textContent=message;
         });
@@ -122,9 +149,12 @@ const CivilianExplorer = (()=>{
           note('The National UFO Reporting Center collects civilian reports. A report does not establish the identity of an object. Reporting patterns can reflect population, awareness and access.');
           note('These statistical summaries cover 62,566 reports dated 2000–2013 from the same 80,332-row historical snapshot used by Signal Lab. This window excludes earlier sparse years and partial 2014. Signal Lab’s holiday comparison uses only the US subset.');
           note('We group by recorded year and country code. The globe shows five coded countries. The 7,156 reports without a country remain in totals and can be inspected separately. Evening means 20:00–23:59 as recorded. No time-zone conversion is applied. A 24:00 entry stays on its original date outside that window. The Overview counts 50,849 US reports. Night Shift excludes 319 entries at 24:00 and uses 50,530 reports. Pattern Radar and Time Machine keep those entries but exclude 7 DC and 7 Puerto Rico reports, leaving 50,835 across the 50 states.');
-          note('The Archive shows annual summaries here. Open an authorised CSV to browse individual rows. Kaggle, PURSUE and the Greer catalogue are separate collections.');
+          note('Permission to redistribute these historical summaries remains unconfirmed. Check the source terms before reuse.');
+          note('The Archive shows annual summaries here. Open an authorised CSV to browse individual rows. The practice sample, PURSUE and the Greer catalogue are separate collections.');
         }
+        note('Practice CSV opens a separate 100,000-row sample from your device. An unchanged, authorised copy is required. The original listing and licence remain unverified.');
         note('Open CSV accepts an authorised scrubbed-format file with datetime (M/D/YYYY HH:MM), country, city, state, shape and duration (seconds). Local country markers support US, CA, GB, AU, DE, IN, BR and CN. City markers use separate location checks. Data stays in this page until forgotten or reloaded. No report text is published.');
+        ui.creditLink(p,'Credits, resources & acknowledgements ↗');
         for(const [label,url] of [['NUFORC reporting centre','https://nuforc.org/'],['Terms of use','https://nuforc.org/terms/']]){
           const a=el('a','civil-link',label+' ↗',p);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
         }
@@ -133,8 +163,13 @@ const CivilianExplorer = (()=>{
     function sync(){
       area.hidden=S.page==='Classifications';
       own.hidden=!local;
-      remove.hidden=!local;
+      sample.setAttribute('aria-label',S.rows?'Practice CSV':'Practice CSV · Open a local file');
+      if(S.rows)sample.removeAttribute('aria-haspopup');
+      else sample.setAttribute('aria-haspopup','dialog');
+      forgetSample.hidden=S.source!=='sample';
+      remove.hidden=!local||S.source==='sample';
       info.hidden=S.source==='sample';
+      load.hidden=S.source==='sample';
       load.textContent=local?'Replace CSV':'Open CSV';
       for(const [node,id] of [[nu,'public'],[sample,'sample'],[own,'local']])
         node.setAttribute('aria-pressed',String(S.source===id));
@@ -237,7 +272,7 @@ const CivilianExplorer = (()=>{
         });
       }
       const ks=el('section','kpis',undefined,stage);
-      kpi(ks,'REPORTS',fmt(n),s.band+' · '+range,'counts');
+      kpi(ks,'REPORTS',fmt(n),s.band+' · '+range,s.local?'localCounts':'counts');
       kpi(ks,'MAPPED',fmt(n-missing),pct(n-missing,n)+' with a country marker');
       kpi(ks,'UNMAPPED',fmt(missing),'Missing or unsupported country');
       if(s.local){

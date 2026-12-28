@@ -1,4 +1,6 @@
 """Browser regressions for contextual help. Run from test_production.py or directly."""
+import practice_fixture as practice
+
 def run(page, expect):
     base = page.url
     stage = 'start'
@@ -64,6 +66,29 @@ def run(page, expect):
         expect(guide).to_be_focused()
         check('timeline')
         expect(page.locator('.kpi strong').first).to_have_text('62,566')
+
+    # Reflow during a tour must preserve the guide step and keyboard focus.
+    stage = 'large text reflow'
+    scale = page.add_style_tag(content='html{font-size:200%!important}')
+    for width in (320,360,390,412,768,1280):
+        page.set_viewport_size({'width':width,'height':800})
+        page.evaluate('() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+        assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth + 1 &&
+            [...document.querySelectorAll('.masthead button,.masthead a')].every(b=>{
+               const r=b.getBoundingClientRect()
+               return r.width>0 && r.left>=-1 && r.right<=innerWidth+1
+            })"""), (stage,width)
+    scale.evaluate("s=>s.remove()")
+    for width in (390,1280):
+        stage = f'open tour resize to {width}'
+        guide.click()
+        sheet.locator('.fg-next').click()
+        page.set_viewport_size({'width':width,'height':900})
+        expect(sheet).to_contain_text('mint ring')
+        fits()
+        key('Escape')
+        expect(topic('evening')).to_be_focused()
+    print('PASS navigation with enlarged text and tour resizing')
 
     guide.hover()
     expect(tip).to_contain_text('Each report')
@@ -148,7 +173,7 @@ def run(page, expect):
     page.locator('#home').click()
     expect(page.locator('.civil-filters select').first).to_have_value('Canada')
     page.get_by_role('button',name='Overview',exact=True).click()
-    page.get_by_role('button',name='Kaggle sample').click()
+    practice.submit(page)
     expect(page.locator('.baseline-row')).to_have_count(5,timeout=20000)
     filters = page.locator('.filters select')
     # A tour inside a detail dialog should never navigate the dashboard underneath.
@@ -185,7 +210,7 @@ def run(page, expect):
     expect(page.locator('.kpi strong').first).to_have_text('100,000')
     filters.nth(0).select_option('India')
     filters.nth(1).select_option('Disc')
-    expect(page.locator('.kpi strong').first).to_have_text('2,491')
+    expect(page.locator('.kpi strong').first).to_have_text('2,534')
     for name in ('sample','shapes','share','scores'):
         check(name)
     page.get_by_role('button',name='Archive',exact=True).click()
@@ -203,6 +228,17 @@ def run(page, expect):
     page.locator('input[type=file]').set_input_files(
         {'name':'example.csv','mimeType':'text/csv','buffer':local.encode()})
     expect(page.locator('.kpi strong').first).to_have_text('2')
+    topic('localCounts').click()
+    expect(sheet).to_contain_text('Median duration')
+    expect(sheet).not_to_contain_text('Peak year')
+    expect(sheet.locator('.fg-example')).to_contain_text('1.5 min median')
+    sheet.locator('summary').click()
+    expect(sheet).to_contain_text('non-positive')
+    key('Escape')
+    page.get_by_role('button',name='NUFORC',exact=True).click()
+    suggestion('counts','Peak year')
+    page.get_by_role('button',name='Local CSV',exact=True).click()
+    check('localCounts')
     page.locator('.civil-filters select').first.select_option('Canada')
     check('timeline')
     check('shapes')
@@ -287,5 +323,5 @@ def run(page, expect):
 
 if __name__ == '__main__':
     from test_observatory import dashboard, expect
-    with dashboard(False) as page:
+    with dashboard(False,fixture=True) as page:
         run(page, expect)

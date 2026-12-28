@@ -164,8 +164,7 @@ const ReleaseAtlas=(()=>{
       dot(x,y,6,'#fff0d8','#ffc277');
       label(p.name,x,y-22,'#ffe0ab',650);
     }
-    const resizer=new ResizeObserver(()=>draw());
-    resizer.observe(stage);
+    const resizer=ObservatoryRuntime.observeSize(stage,draw);
     ObservatoryEarth.maps().then(m=>{map=m;draw()}).catch(()=>{
       if(!closed){zooms[0].disabled=true;if(!level){level=1;show();legend.textContent='Globe unavailable. Showing nearby towns.'}}
     });
@@ -210,7 +209,7 @@ const ReleaseAtlas=(()=>{
     }
     const room=readingRoom(dlg,{node,button,link});
     const footer=node('div','pr-sources','',dlg);
-    node('span','','Release 01 index · Separate from Kaggle',footer);
+    node('span','','Release 01 index · Separate from practice data',footer);
     link(footer,'First release article',releaseArticles[0]);
     link(footer,'Follow-up article',releaseArticles[1]);
     link(footer,'Index mirror','https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv');

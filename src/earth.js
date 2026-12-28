@@ -269,7 +269,7 @@ const ObservatoryEarth = (() => {
     const readout=el('span','globe-readout',undefined,selection);
     readout.setAttribute('aria-live','polite');
     const apply=btn('',()=>{if(selected){const name=selected;if(expanded){dialog.close();restore()}onFilter(name)}},selection,'globe-filter');
-    el('div','earth-note',scope.note||'Unverified sample · Markers represent countries. Exact sighting locations are unavailable.',host);
+    el('div','earth-note',scope.note||'Local practice CSV · Markers represent countries. Exact sighting locations are unavailable.',host);
     const spacer=document.createElement('div');
     const anchor=document.createComment('Earth explorer');
     parent.insertBefore(anchor,host);
@@ -722,8 +722,7 @@ const ObservatoryEarth = (() => {
     function resync(){
       cancelAnimationFrame(raf);raf=0;previous=0;invalidate();
     }
-    const resize=new ResizeObserver(size);
-    resize.observe(stage);
+    const resize=ObservatoryRuntime.observeSize(stage,size);
     const observer=new IntersectionObserver(entries=>{
       visible=entries[entries.length-1].isIntersecting;resync();
     });

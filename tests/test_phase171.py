@@ -1,7 +1,6 @@
 """Regression cases from the independent review of the Phase 17 release."""
-import base64
+import practice_fixture as practice
 from copy import deepcopy
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -104,28 +103,25 @@ def night(page, expect):
 
 
 def sample_and_shapes(page, expect):
-    data = (ROOT / 'data/ufo_sightings_1900_2024.csv').read_bytes()
-    digest = 'sha256-' + base64.b64encode(hashlib.sha256(data).digest()).decode()
-    assert page.evaluate('CsvEngine.sample.integrity') == digest
-    endpoint = '**/*.csv'
+    assert not list((ROOT / 'data').glob('*.csv'))
+    assert page.evaluate('CsvEngine.sample.integrity') == 'sha256-1ydcAwb0h2DcFrIseYbItgEETjzxbIjX5pHtmfFJqTQ='
+    # No substitute file may pass the actual production digest.
+    data = practice.data()
+    practice.submit(page, data)
+    error = page.locator('.status').first
+    expect(error).to_contain_text('unchanged file')
+    expect(page.locator('.kpi strong').first).to_have_text('62,566')
+    practice.install(page)
+    page.reload()
     short = b''.join(data.splitlines(keepends=True)[:1001])
-    page.route(endpoint, lambda route: route.fulfill(body=short))
-    page.get_by_role('button', name='Kaggle sample').click()
-    retry = page.get_by_role('button', name='Retry loading', exact=True)
-    expect(retry).to_have_count(1)
-    expect(page.locator('.kpi')).to_have_count(0)
-    page.unroute(endpoint)
-    # A valid row count alone cannot detect a changed score.
     altered = data.replace(b'9.95', b'8.95', 1)
     assert altered != data
-    page.route(endpoint, lambda route: route.fulfill(body=altered))
-    retry.click()
-    expect(retry).to_have_count(1, timeout=15000)
-    expect(page.locator('.kpi')).to_have_count(0)
-    page.unroute(endpoint)
-    retry.click()
+    for bad in (short, altered):
+        practice.submit(page, bad)
+        expect(error).to_contain_text('unchanged file')
+        expect(page.locator('.kpi strong').first).to_have_text('62,566')
+    practice.submit(page)
     expect(page.locator('.kpi strong').first).to_have_text('100,000', timeout=20000)
-    expect(retry).to_have_count(0)
     # Force each aggregation to yield at its first time check.
     page.evaluate("""() => {
       let clock=performance.now();

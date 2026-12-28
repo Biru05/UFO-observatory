@@ -1,6 +1,6 @@
 """Run with python tests/test_phase96.py from the project root."""
 import json
-from test_observatory import dashboard, expect, test_atlas_pending_retry_and_live_totals
+from test_observatory import dashboard, expect, test_atlas_pending_local_totals
 
 def public_grid(p):
  s=json.JSONDecoder().raw_decode(open('src/civilian-summary.js').read().split(' = ',1)[1])[0]
@@ -78,6 +78,6 @@ if __name__=='__main__':
    check(page)
   print('PASS',check.__name__)
  for i in range(10):
-  with dashboard(False) as page:
-   test_atlas_pending_retry_and_live_totals(page)
-  print('PASS retry',i+1)
+  with dashboard(False,fixture=True) as page:
+   test_atlas_pending_local_totals(page)
+  print('PASS local calculation',i+1)

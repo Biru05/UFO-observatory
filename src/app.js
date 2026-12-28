@@ -1,7 +1,7 @@
 (function(){'use strict';
 if(typeof ObservatoryRuntime==='undefined'||ObservatoryRuntime.failed)return;
 const root=document.getElementById('app'),NS='http://www.w3.org/2000/svg';
-const S={source:'public',page:'Overview',shape:'All',country:'All',evidence:'All',from:1900,to:2024,ds:null,version:0,cache:{},modal:null};
+const S={source:'public',page:'Overview',shape:'All',country:'All',evidence:'All',from:1900,to:2024,rows:null,version:0,cache:{},modal:null};
 S.globes=new Set();S.motion=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('motion-off',!S.motion);
 const shapes=['Triangle','Disc','Orb','Cylinder','Unknown'];
 const countries=['Australia','Brazil','Canada','China','Germany','India','UK','USA'];
@@ -89,8 +89,8 @@ function sampleReady(){
 function sampleScope(){
  const current=sampleReady()?S.cache:{};
  return {
-   state:S.sampleState||'loading',retry:boot,
-   source:'Kaggle sample',scope:[S.from+'–'+S.to,S.country==='All'?'All countries':S.country,S.shape==='All'?'All shapes':S.shape,S.evidence==='All'?'All flags':'Evidence '+S.evidence].join(' · '),
+   state:S.sampleState||'loading',retry:refresh,
+   source:'Practice CSV',scope:[S.from+'–'+S.to,S.country==='All'?'All countries':S.country,S.shape==='All'?'All shapes':S.shape,S.evidence==='All'?'All flags':'Evidence '+S.evidence].join(' · '),
    counts:(current.locations||[]).map(r=>({name:r.Location,count:r.Reports})),
    n:current.totals?.Reports||0,filter:selectCountry
  };
@@ -281,7 +281,7 @@ const area=el('section','source-area',undefined,shell);
 area.setAttribute('aria-label','Source and reporting controls');
 const sourceBox=el('details','source-check',undefined,shell);
 const sourceToggle=el('summary','',undefined,sourceBox);
-el('strong','','Kaggle sample',sourceToggle);
+el('strong','','Practice CSV',sourceToggle);
 const sourceWarning=el('span','','Unverified records',sourceToggle);
 el('span','source-more','Data checks',sourceToggle);
 const profile=el('div','source-profile',undefined,sourceBox);
@@ -305,7 +305,7 @@ function showProfile(rows,ids,descriptions,lateDays,places,first,last){
  }
  el('p','',places.size+' countries · '+first+' to '+last+'. '+(suspect?
  'One repeated description and no dates after the 28th suggest generated data. The origin remains unconfirmed.':''),profile);
- el('p','','The uploader identified Kaggle as the source. The listing, creator and collection method remain unverified. Counts describe rows in this file. They cannot establish real-world sighting rates.',profile);
+ el('p','','This copy stays in the current tab. The uploader identified Kaggle as the source. The listing, creator and collection method remain unverified. Counts describe rows in this file. They cannot establish real-world sighting rates.',profile);
  el('p','','“Yes” is a supplied flag. No supporting media or scoring method accompanies these rows. The score cannot establish whether a report is true.',profile);
  el('p','','Signal Lab, PURSUE and the Greer catalogue use separate sources. Their records are excluded from these totals.',profile);
  el('p','','Redistribution rights are unverified. Please check the original licence before sharing this sample.',profile);
@@ -317,7 +317,7 @@ function select(label,prop,opts){let l=el('label','',label,filters),s=el('select
 const controls={};controls.country=select('Country','country',['All',...countries]);controls.shape=select('Shape','shape',['All',...shapes]);controls.evidence=select('Evidence','evidence',['All','Yes','No']);
 ['from','to'].forEach((k,i)=>{let l=el('label','',i?'To':'From',filters),n=el('input','',undefined,l);n.type='number';n.min='1900';n.max='2024';n.value=S[k];n.setAttribute('aria-label',i?'End year':'Start year');controls[k]=n;n.onchange=()=>{let v=Number(n.value);if(!Number.isInteger(v)||v<1900||v>2024||(k==='from'&&v>S.to)||(k==='to'&&v<S.from)){n.value=S[k];status.textContent='Choose years between 1900 and 2024, with start before end.';return}S[k]=v;refresh()}});
 icon(btn('Reset filters',()=>{S.archivePosition=null;Object.assign(S,{country:'All',shape:'All',evidence:'All',from:1900,to:2024});Object.keys(controls).forEach(k=>controls[k].value=S[k]);refresh()},filters,'reset'),'Reset');
-let status=el('div','status','',shell);status.setAttribute('role','status');status.setAttribute('aria-live','polite');let view=el('div','',undefined,shell);let foot=el('footer','',undefined,shell);const attribution=el('span','','Kaggle sample · Unverified origin',foot);let stamp=el('span','','',foot);
+let status=el('div','status','',shell);status.setAttribute('role','status');status.setAttribute('aria-live','polite');let view=el('div','',undefined,shell);let foot=el('footer','',undefined,shell);const attribution=el('span','','Practice CSV · Local file · Unverified origin',foot);let stamp=el('span','','',foot);
 function creditLink(parent,label,fragment=''){
  const a=el('a','credits-link',label,parent);
  a.href='./credits.html'+fragment;
@@ -328,29 +328,24 @@ function creditLink(parent,label,fragment=''){
 const creditBar=el('div','credits-bar',undefined,shell);
 el('span','','Independent educational project · Non-commercial',creditBar);
 creditLink(creditBar,'Credits, resources & acknowledgements ↗');
-let readerPromise=null;
 function rowYear(v){if(v instanceof Date)return v.getUTCFullYear();if(typeof v==='number'){if(v>=1900&&v<=2024)return v;return new Date(v).getUTCFullYear()}return Number(String(v).slice(0,4))}
-async function readWorkbookRows(){
- if(S.rows)return S.rows;
- if(readerPromise)return readerPromise;
- readerPromise=(async()=>{
-  status.textContent='Loading the sightings dataset…';
-  const path=new URL('./data/ufo_sightings_1900_2024.csv',document.baseURI);
-  const file=await ObservatoryRuntime.read(path,'blob',{integrity:CsvEngine.sample.integrity},90000)
-    .catch(error=>{
-      if(error instanceof TypeError)throw Error('The full sample could not be downloaded and verified. Please retry.');
-      throw error;
-    });
-  const {rows,fileShapes,profile}=await CsvEngine.read(file,{countries,shapes},message=>{
-    if(S.source==='sample')status.textContent=message;
-  });
-  S.fileShapes=fileShapes;
-  showProfile(rows,...profile);
-  S.loadedAt=new Date().toLocaleString();
-  if(S.source==='sample')attribution.textContent='Kaggle sample · '+fmt(rows.length)+' rows · Unverified origin';
-  S.rows=rows;S.dataMode='CSV snapshot';return rows;
- })().catch(e=>{readerPromise=null;throw e});
- return readerPromise;
+// Imported practice rows remain in this tab. Switching sources retains filters.
+function forgetPractice(){
+ S.version++;
+ S.archiveVersion=(S.archiveVersion||0)+1;
+ Object.assign(S,{rows:null,fileShapes:null,loadedAt:null,sampleState:null,cache:{},archivePosition:null,
+                  country:'All',shape:'All',evidence:'All',from:1900,to:2024});
+ for(const k of Object.keys(controls))controls[k].value=S[k];
+ profile.replaceChildren();
+ sourceBox.open=false;
+ sourceWarning.textContent='Local file only';
+}
+function acceptPractice({rows,fileShapes,profile}){
+ forgetPractice();
+ S.rows=rows;
+ S.fileShapes=fileShapes;
+ showProfile(rows,...profile);
+ S.loadedAt=new Date().toLocaleString();
 }
 // Count the evidence baseline before the evidence filter. All other measures
 // share one pass over the same selection, with a yield on slower devices.
@@ -379,7 +374,7 @@ async function aggregate({country,shape,evidence,from,to},version){
    years:series(years,'Period'),scores:series(scores,'Band'),evid:series(evid,'Evidence')};
 }
 async function refresh(){
- if(!S.ds||S.source!=='sample')return;
+ if(!S.rows||S.source!=='sample')return;
  const v=++S.version,key=sampleKey(S);
  sampleState('loading');
  status.textContent='Reading the archive…';
@@ -391,7 +386,7 @@ async function refresh(){
   const result=await aggregate(S,v);
   if(v!==S.version||S.source!=='sample'||key!==sampleKey(S))return;
   S.cache={...result,key};
-  stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
+  stamp.textContent='Local practice CSV · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
   status.textContent='';
   sampleState('ready');
  }catch(e){
@@ -611,12 +606,12 @@ function draw(){
  pageHeading();civil.sync();disposeVisualsWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
 if(S.page==='Classifications'){drawLibrary();return}
 if(S.source!=='sample'){civil.render();return}
-attribution.textContent='Kaggle sample · '+(S.rows?fmt(S.rows.length)+' rows · ':'')+'Unverified origin';
+attribution.textContent='Practice CSV · '+(S.rows?fmt(S.rows.length)+' rows · ':'')+'Local file · Unverified origin';
 if(!sampleReady()){
- if(S.sampleState==='failed')btn('Retry loading',boot,view,'sample-retry');
+ if(S.sampleState==='failed')btn('Retry',refresh,view,'sample-retry');
  return;
 }
-if(S.page==='Archive'&&S.ds){drawArchive();return}let c=S.cache,n=num(c.totals,'Reports');
+if(S.page==='Archive'&&S.rows){drawArchive();return}let c=S.cache,n=num(c.totals,'Reports');
 if(!n)el('p','notice','No reports match these filters. Try Reset filters.',view);
 let ks=el('section','kpis',undefined,view);kpi(ks,'SAMPLE RECORDS',fmt(n),S.from===S.to?'Selected year · '+S.from:S.from+'–'+S.to,'sample');let yes=c.evid.filter(r=>String(value(r,'Evidence')).toLowerCase()==='yes').reduce((a,r)=>a+num(r,'Reports'),0);const base=c.evid.reduce((sum,r)=>sum+num(r,'Reports'),0);kpi(ks,'FLAGGED YES',pct(yes,base),fmt(yes)+' of '+fmt(base)+' marked Yes'+(S.evidence==='All'?'':' before evidence filter'));kpi(ks,'MEAN SCORE',n?(num(c.totals,'Score')/n).toFixed(2)+' / 10':'—','Supplied · Unverified');kpi(ks,'MEAN DURATION',n?(num(c.totals,'Duration')/n/60).toFixed(1)+' min':'—','Mean of selected rows');
 releaseBanner();
@@ -624,7 +619,7 @@ let grid=el('div','grid primary',undefined,view);expandable('Sample records over
 let section=panel('Reported shapes','Select a shape to inspect its reports',view,'shapes');let cards=el('div','cards',undefined,section.p);shapes.forEach((s,i)=>{let r=c.byShape.find(r=>value(r,'Shape')===s),v=r?num(r,'Reports'):0;let b=btn('',()=>focusShape(s),cards,'glass shape-card');signature(s,b);el('h3','',s,b);el('strong','',fmt(v),b);let track=el('div','mini-track',undefined,b);el('span','',undefined,track).style.width=(n?v/n*100:0)+'%';el('p','',pct(v,n)+' of filtered reports',b);b.disabled=S.shape!=='All'&&S.shape!==s;el('span','tiny',b.disabled?'EXCLUDED BY SHAPE FILTER':'Inspect shape',b)});
 let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape share','Selection vs full sample',(p,r)=>overviewUI.shapeBaseline(p,r,S.fileShapes,n,S.rows.length),c.byShape,lower,'share');expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower,'scores');
 el('p','notice','The sample covers country-level records only. Compare the independent sources in Signal Lab to explore reporting patterns.',view)}
-function modal(title,render,topic){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);const heading=el('h2','',title,body);window.FieldGuide?.add(heading,topic);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
+function modal(title,render,topic,sourceLabel){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',sourceLabel||(S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports'),body);const heading=el('h2','',title,body);window.FieldGuide?.add(heading,topic);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
 function closeModal(){if(S.modal){disposeVisualsWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
 async function focusShape(s){
  const version=S.version;
@@ -665,7 +660,7 @@ async function focusShape(s){
    el('p','error','This shape could not be loaded. Close this view and try again.',body);
  }
 }
-function drawLibrary(){let library=el('div','library',undefined,view);refs.forEach(([name,cl,description,id])=>{let b=btn('',()=>modal(name+' / '+cl,p=>{signature(name,p);el('p','sub',description,p);el('p','notice','Illustrative video reference. The source classifications are independent of the Observatory filters.',p);let a=el('a','','Open Skywatcher reference ↗',p);a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener noreferrer'}),library,'glass shape-card');el('div','ref',cl,b);signature(name,b);el('h3','',name,b);el('p','',description,b);el('span','tiny','View classification',b)})}
+function drawLibrary(){let library=el('div','library',undefined,view);refs.forEach(([name,cl,description,id])=>{let b=btn('',()=>modal(name+' / '+cl,p=>{signature(name,p);el('p','sub',description,p);el('p','notice','Illustrative video reference. The source classifications are independent of the Observatory filters.',p);let a=el('a','','Open Skywatcher reference ↗',p);a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener noreferrer'}),library,'glass shape-card');el('div','ref',cl,b);signature(name,b);el('h2','',name,b);el('p','',description,b);el('span','tiny','View classification',b)})}
 async function drawArchive(){
  const key=(S.archiveVersion||0)+1;S.archiveVersion=key;
  const scope={country:S.country,shape:S.shape,evidence:S.evidence,from:S.from,to:S.to};
@@ -677,14 +672,14 @@ async function drawArchive(){
  const host=el('div','table-wrap',undefined,p);host.setAttribute('aria-label','Sighting records');host.tabIndex=0;host.setAttribute('role','region');
  const mapPanel=panel('Archive around the world','DRAG TO ROTATE · SELECT A COUNTRY',layout,'globe');
  const current=()=>host.isConnected&&S.archiveVersion===key&&S.page==='Archive';
- if(!S.ds){msg.textContent='The sightings dataset is still loading.';btn('Retry records',()=>{if(S.ds)draw();else boot()},p);return}
+ if(!S.rows||!current())return;
  try{
-  const all=S.rows||await readWorkbookRows();if(!current())return;
+  const all=S.rows;
   const rows=all.filter(r=>{
    const year=rowYear(r.date);
    return (scope.country==='All'||r.location===scope.country)&&(scope.shape==='All'||r.shape===scope.shape)&&(scope.evidence==='All'||r.evidence===scope.evidence)&&year>=scope.from&&year<=scope.to;
   });
-  status.textContent='';stamp.textContent='CSV snapshot · Opened '+S.loadedAt+' · '+scope.from+'–'+scope.to;
+  status.textContent='';stamp.textContent='Local practice CSV · Opened '+S.loadedAt+' · '+scope.from+'–'+scope.to;
   const counts=new Map();rows.forEach(r=>counts.set(r.location,(counts.get(r.location)||0)+1));
   try{globe(mapPanel.p,Array.from(counts,([Location,Reports])=>({Location,Reports})))}catch(e){el('p','notice','Country globe unavailable: '+(e.message||e),mapPanel.p)}
   const scopeKey=JSON.stringify(scope);
@@ -718,35 +713,19 @@ async function drawArchive(){
 
 window.addEventListener('error',e=>{status.textContent='App error: '+e.message});window.addEventListener('unhandledrejection',e=>{status.textContent='App error: '+(e.reason?.message||e.reason)});
 const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,modal,panel,line,expandable,
- releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,summary,overviewUI,folded:()=>folded,
+ releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,creditLink,closeModal,countries,shapes,acceptPractice,forgetPractice,summary,overviewUI,folded:()=>folded,
  change(){
   S.version++;S.archiveVersion=(S.archiveVersion||0)+1;
   status.textContent='';stamp.textContent='';view.classList.remove('loading');view.removeAttribute('aria-busy');
   if(S.source==='sample'&&!sampleReady()){
     draw();
-    if(S.ds)refresh();else boot();
+    refresh();
     return;
   }
-  if(S.source==='sample')stamp.textContent='CSV snapshot · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
+  if(S.source==='sample')stamp.textContent='Local practice CSV · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
   draw();
  }
 });
-async function boot(){
- const v=++S.version;
- sampleState('loading');
- view.querySelector('.sample-retry')?.remove();
- try{
-  await readWorkbookRows();
-  if(v!==S.version||S.source!=='sample')return;
-  S.ds={name:'UFO Sightings CSV'};
-  await refresh();
- }catch(e){
-  if(v!==S.version||S.source!=='sample')return;
-  sampleState('failed');
-  status.textContent='Cannot load the dataset: '+(e.message||e);
-  if(S.page!=='Classifications')btn('Retry loading',boot,view,'sample-retry');
- }
-}
 // A cold shared link must not construct an invisible globe, decode its maps
 // or start background animation. Build Overview once on the first return.
 overviewPending=labRoutes.includes(location.hash.split('?')[0]);

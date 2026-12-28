@@ -1,3 +1,4 @@
+import practice_fixture as practice
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -10,7 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 @contextmanager
-def dashboard(sample=True, *, engine="chromium", start="", directory=None):
+def dashboard(sample=True, *, engine="chromium", start="", directory=None, fixture=False):
     handler = partial(SimpleHTTPRequestHandler, directory=directory or Path(__file__).resolve().parents[1])
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -21,9 +22,11 @@ def dashboard(sample=True, *, engine="chromium", start="", directory=None):
             page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
             page.on("pageerror", lambda error: errors.append(str(error)))
             try:
+                if sample or fixture:
+                    practice.install(page)
                 page.goto(f"http://127.0.0.1:{server.server_port}/{start}")
                 if sample:
-                    page.get_by_role("button", name="Kaggle sample").click()
+                    practice.submit(page)
                     expect(page.get_by_text("100,000", exact=True).first).to_be_visible(timeout=15000)
                 yield page
                 assert not errors, errors
@@ -36,17 +39,17 @@ def test_shape_filters_and_archive_position(dashboard):
     page = dashboard
     page.locator("select").nth(0).select_option("India")
     page.locator("select").nth(1).select_option("Disc")
-    expect(page.locator(".kpi").first).to_contain_text("2,491")
+    expect(page.locator(".kpi").first).to_contain_text("2,534")
     expect(page.get_by_role("button", name="Triangle", exact=False).first).to_be_disabled()
     page.locator(".shape-card").filter(has=page.get_by_role("heading", name="Disc", exact=True)).click()
-    expect(page.get_by_role("dialog")).to_contain_text("2,491")
+    expect(page.get_by_role("dialog")).to_contain_text("2,534")
     page.keyboard.press("Escape")
     page.get_by_role("button", name="Archive", exact=True).click()
     page.get_by_role("button", name="Next →").click()
-    expect(page.get_by_text("Showing 41–80 of 2,491 matching records.")).to_be_visible()
+    expect(page.get_by_text("Showing 41–80 of 2,534 matching records.")).to_be_visible()
     page.get_by_role("button", name="Overview", exact=True).click()
     page.get_by_role("button", name="Archive", exact=True).click()
-    expect(page.get_by_text("Showing 41–80 of 2,491 matching records.")).to_be_visible()
+    expect(page.get_by_text("Showing 41–80 of 2,534 matching records.")).to_be_visible()
     page.get_by_role("button", name="Reset filters").click()
     expect(page.get_by_text("Showing 1–40 of 100,000 matching records.")).to_be_visible()
 
@@ -65,7 +68,7 @@ def test_globe_marker_click_and_drag(dashboard):
     page.mouse.up()
     assert marker.get_attribute("transform") != transform
     page.get_by_role("button", name="Filter to India", exact=True).click()
-    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(page.locator(".kpi").first).to_contain_text("12,576")
 
 
 def test_monthly_chart_evidence_baseline_and_score_bands(dashboard):
@@ -98,11 +101,11 @@ def test_monthly_chart_evidence_baseline_and_score_bands(dashboard):
     start_year = page.get_by_role("spinbutton", name="Start year")
     start_year.fill("2024")
     start_year.press("Tab")
-    expect(page.locator(".kpi").first).to_contain_text("829")
+    expect(page.locator(".kpi").first).to_contain_text("820")
     expect(page.get_by_role("img", name="Monthly reports in 2024", exact=False)).to_be_visible()
     page.locator("select").nth(2).select_option("Yes")
-    expect(page.locator(".kpi").first).to_contain_text("413")
-    expect(page.locator(".kpi").nth(1)).to_contain_text("49.8%")
+    expect(page.locator(".kpi").first).to_contain_text("414")
+    expect(page.locator(".kpi").nth(1)).to_contain_text("50.5%")
 
 
 def test_mobile_navigation_to_signal_lab(dashboard):
@@ -142,7 +145,7 @@ def test_night_scene_and_motion(dashboard):
     expect(toggle).to_have_attribute("aria-pressed", "false")
     expect(canvas).to_be_visible()
     page.locator("select").nth(0).select_option("India")
-    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(page.locator(".kpi").first).to_contain_text("12,576")
     page.emulate_media(reduced_motion="no-preference")
     launch.click()
     expect(dialog).to_be_visible()
@@ -162,7 +165,7 @@ def test_night_scene_and_motion(dashboard):
     page.emulate_media(reduced_motion="reduce")
     expect(toggle).to_have_attribute("aria-pressed", "false")
     expect(page.locator(".hero .night-sky")).to_have_count(1)
-    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(page.locator(".kpi").first).to_contain_text("12,576")
     page.set_viewport_size({"width": 320, "height": 800})
     launch.click()
     expect(dialog.locator(".exit-scene")).to_be_in_viewport()
@@ -175,7 +178,7 @@ def test_night_scene_and_motion(dashboard):
         expect(launch).to_be_hidden()
     page.get_by_role("button", name="Overview", exact=True).click()
     expect(canvas).to_be_visible()
-    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(page.locator(".kpi").first).to_contain_text("12,576")
     assert page.evaluate("document.documentElement.scrollWidth") <= 320
 
 
@@ -189,13 +192,13 @@ def test_earth_comparison_and_timeline(page):
     second = dialog.get_by_label("Second country")
     first.select_option("India")
     second.select_option("USA")
-    expect(dialog.locator(".earth-delta")).to_have_text("India has 59 more reports than USA.")
+    expect(dialog.locator(".earth-delta")).to_have_text("India has 112 more reports than USA.")
     first.select_option("USA")
     expect(second).to_have_value("India")
     dialog.locator(".earth-track").press("End")
     expect(dialog.locator(".earth-period")).to_have_text("2024")
-    expect(dialog.locator(".earth-time-head")).to_contain_text("829 reports")
-    expect(dialog.locator(".earth-delta")).to_have_text("India has 18 more reports than USA.")
+    expect(dialog.locator(".earth-time-head")).to_contain_text("820 reports")
+    expect(dialog.locator(".earth-delta")).to_have_text("USA has 19 more reports than India.")
     dialog.locator(".earth-play").click()
     expect(dialog.locator(".earth-period")).to_have_text("1901", timeout=3500)
     dialog.locator(".earth-play").click()
@@ -226,26 +229,26 @@ def test_earth_archive_and_shape_filters(page):
     start.fill("2024")
     start.press("Tab")
     page.locator(".filters select").nth(2).select_option("Yes")
-    expect(page.locator(".kpi").first).to_contain_text("413")
+    expect(page.locator(".kpi").first).to_contain_text("414")
     page.locator(".shape-card").filter(has=page.get_by_role("heading", name="Disc", exact=True)).click()
     page.locator(".modal .earth-launch").click()
     dialog = page.locator(".earth-dialog[open]")
-    expect(dialog.locator(".earth-time-head")).to_contain_text("67 reports")
+    expect(dialog.locator(".earth-time-head")).to_contain_text("85 reports")
     dialog.get_by_label("First country").select_option("India")
     dialog.get_by_label("Second country").select_option("UK")
     dialog.locator(".earth-track").press("Home")
     expect(dialog.locator(".earth-period")).to_have_text("Jan 2024")
     expect(dialog.locator(".earth-time-head")).to_contain_text("9 reports")
-    expect(dialog.locator(".earth-tile strong")).to_have_text(["0", "3"])
+    expect(dialog.locator(".earth-tile strong")).to_have_text(["1", "2"])
     dialog.locator(".earth-all").click()
-    expect(dialog.locator(".earth-tile strong")).to_have_text(["6", "11"])
+    expect(dialog.locator(".earth-tile strong")).to_have_text(["9", "7"])
     dialog.get_by_role("button", name="Filter to India").click()
-    expect(page.locator(".kpi").first.locator("strong")).to_have_text("6")
+    expect(page.locator(".kpi").first.locator("strong")).to_have_text("9")
     expect(page.locator(".earth-dialog")).to_have_count(1)
     page.get_by_role("button", name="Archive", exact=True).click()
-    expect(page.locator(".archive-records tbody tr")).to_have_count(6)
+    expect(page.locator(".archive-records tbody tr")).to_have_count(9)
     page.locator(".earth-launch").click()
-    expect(dialog.locator(".earth-time-head")).to_contain_text("6 reports")
+    expect(dialog.locator(".earth-time-head")).to_contain_text("9 reports")
     expect(dialog.locator(".earth-fit")).to_be_hidden()
     expect(dialog.get_by_label("First country")).to_have_value("India")
     page.keyboard.press("Escape")
@@ -293,19 +296,19 @@ def test_earth_without_map_assets(page):
     page.get_by_label("First country").select_option("Canada")
     expect(page.locator(".earth-tile strong").first).to_have_text("2,456")
     page.keyboard.press("Escape")
-    page.get_by_role("button",name="Kaggle sample").click()
+    practice.submit(page)
     expect(page.locator(".kpi strong").first).to_have_text("100,000",timeout=15000)
     expect(page.locator(".earth-loading")).to_contain_text("Map unavailable")
     page.locator(".earth-launch").click()
     page.get_by_label("First country").select_option("Canada")
-    expect(page.locator(".earth-tile strong").first).to_have_text("12,558")
+    expect(page.locator(".earth-tile strong").first).to_have_text("12,546")
     page.get_by_role("button", name="Filter to Canada").click()
-    expect(page.locator(".kpi").first).to_contain_text("12,558")
+    expect(page.locator(".kpi").first).to_contain_text("12,546")
 
 
 def test_pursue_places_and_isolation(page):
     page.locator(".filters select").first.select_option("India")
-    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(page.locator(".kpi").first).to_contain_text("12,576")
     page.set_viewport_size({"width": 320, "height": 765})
     page.locator(".pr-banner").click()
     modal = page.locator(".pursue")
@@ -328,7 +331,7 @@ def test_pursue_places_and_isolation(page):
     assert modal.evaluate("d=>d.scrollWidth<=d.clientWidth")
     page.keyboard.press("Escape")
     expect(page.locator(".pr-banner")).to_be_focused()
-    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(page.locator(".kpi").first).to_contain_text("12,576")
 
 
 def test_pursue_media_and_search(page):
@@ -366,13 +369,13 @@ def test_pursue_media_and_search(page):
 
 def test_source_context(page):
     box = page.locator(".source-check")
-    expect(box).to_contain_text("Likely synthetic")
+    expect(box).to_contain_text("Unverified")
     page.set_viewport_size({"width": 320, "height": 740})
     box.locator("summary").click()
-    expect(box.locator("dd")).to_have_text(["100,000 of 100,000", "1", "0 records", "12,322–12,614"])
+    expect(box.locator("dd")).to_have_text(["100,000 of 100,000", "4", "7,947 records", "12,416–12,576"])
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.locator("select").nth(0).select_option("India")
-    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(page.locator(".kpi").first).to_contain_text("12,576")
     expect(box.locator("dd").first).to_have_text("100,000 of 100,000")
     page.get_by_role("button", name="Archive", exact=True).click()
     expect(box).to_be_visible()
@@ -397,10 +400,8 @@ def test_csv_validation(page):
         assert fixture != engine
         page.unroute(engine_path)
         page.route(engine_path, lambda route: route.fulfill(body=fixture, content_type="text/javascript"))
-        page.unroute("**/*.csv")
-        page.route("**/*.csv", lambda route: route.fulfill(body=payload))
         page.reload()
-        page.get_by_role("button", name="Kaggle sample").click()
+        practice.submit(page, payload)
     load(rows)
     expect(page.locator(".kpi strong").first).to_have_text("2")
     expect(page.locator(".source-check summary")).not_to_contain_text("Likely synthetic")
@@ -412,7 +413,7 @@ def test_csv_validation(page):
     for invalid in [rows.replace("2024-02-29","2023-02-29"), rows.replace("2,2024-", "1,2024-"), rows.replace("First", " ")]:
         load(invalid)
         expect(page.locator(".status").first).to_contain_text("Invalid record")
-        expect(page.locator(".kpi")).to_have_count(0)
+        expect(page.locator(".kpi strong").first).to_have_text("62,566")
 
 
 def test_archive_trails(page):
@@ -526,12 +527,12 @@ def test_compact_overview(page):
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.get_by_role("button", name="Show scene").click()
     expect(page.locator(".hero-art")).to_be_visible()
-    page.get_by_role("button", name="Kaggle sample").click()
+    practice.submit(page)
     expect(page.locator(".baseline-row")).to_have_count(5,timeout=15000)
     expect(page.locator(".baseline-row").first).to_contain_text("0.0 pp")
     page.locator(".filters select").nth(1).select_option("Disc")
-    expect(page.locator(".baseline-row").nth(1)).to_contain_text("100.0% vs 20.2%")
-    expect(page.locator(".baseline-row").nth(1)).to_contain_text("+79.8 pp")
+    expect(page.locator(".baseline-row").filter(has_text="Disc")).to_contain_text("100.0% vs 20.0%")
+    expect(page.locator(".baseline-row").filter(has_text="Disc")).to_contain_text("+80.0 pp")
 
 
 def test_public_rollups(page):
@@ -558,13 +559,13 @@ def test_public_rollups(page):
     page.keyboard.press("Escape")
     page.locator(".civil-filters select").last.select_option("2007–2013")
     expect(page.locator(".kpi strong").first).to_have_text("37,414")
-    page.get_by_role("button",name="Kaggle sample").click()
+    practice.submit(page)
     expect(page.locator(".kpi strong").first).to_have_text("100,000",timeout=15000)
     page.locator(".filters select").first.select_option("India")
     page.get_by_role("button",name="NUFORC",exact=True).click()
     expect(page.locator(".kpi strong").first).to_have_text("37,414")
-    page.get_by_role("button",name="Kaggle sample").click()
-    expect(page.locator(".kpi strong").first).to_have_text("12,543")
+    page.get_by_role("button",name="Practice CSV",exact=True).click()
+    expect(page.locator(".kpi strong").first).to_have_text("12,576")
 
 
 def test_private_import(page):
@@ -880,16 +881,16 @@ def test_atlas_sample(page):
             sample.click()
         }finally{delete performance.now}
     }""")
-    expect(page.locator('.kpi strong').first).to_have_text('12,543')
+    expect(page.locator('.kpi strong').first).to_have_text('12,576')
     page.get_by_role('button', name='Archive', exact=True).click()
-    expect(page.locator('.archive-records .status')).to_contain_text('12,543 matching records')
+    expect(page.locator('.archive-records .status')).to_contain_text('12,576 matching records')
     page.get_by_role('button', name='Overview', exact=True).click()
-    expect(page.locator(".kpi").first).to_contain_text("12,543")
+    expect(page.locator(".kpi").first).to_contain_text("12,576")
     page.get_by_role("button", name="Atlas", exact=True).click()
     modal = page.locator(".atlas")
     modal.get_by_role("button", name="Reports", exact=True).click()
     expect(modal.locator(".at-location h3")).to_have_text("India")
-    expect(modal.locator(".at-sub")).to_contain_text("12,543 mapped · 0")
+    expect(modal.locator(".at-sub")).to_contain_text("12,576 mapped · 0")
     expect(modal.locator(".at-entry")).to_have_count(1)
     page.keyboard.press("Escape")
     expect(page.locator(".filters select").first).to_have_value("India")
@@ -925,30 +926,32 @@ def test_atlas_motion_and_fallback(page):
 
 
 
-def test_atlas_pending_retry_and_live_totals(page):
-    pending = []
-
-    def intercepted():
-        for _ in range(500):
-            if pending:
-                return pending.pop()
-            page.wait_for_timeout(10)
-        raise AssertionError("Sample route was not intercepted within five seconds")
-
-    page.route("**/data/ufo_sightings_1900_2024.csv", lambda route: pending.append(route))
-    with page.expect_request("**/data/ufo_sightings_1900_2024.csv"):
-        page.get_by_role("button", name="Kaggle sample").click()
+def test_atlas_pending_local_totals(page):
+    practice.submit(page)
+    expect(page.locator('.kpi strong').first).to_have_text('100,000', timeout=20000)
+    # Hold one yield in the local calculation while opening Reports in Atlas.
+    page.evaluate("""() => {
+      const later=window.setTimeout
+      let clock=performance.now()
+      performance.now=()=>clock+=20
+      window.setTimeout=(fn,ms,...args)=>{
+        if(ms!==0)return later(fn,ms,...args)
+        window.setTimeout=later
+        window.finishFilter=fn
+      }
+      const country=document.querySelector('.filters select')
+      country.value='India'
+      country.dispatchEvent(new Event('change'))
+      delete performance.now
+    }""")
     page.get_by_role("button", name="Atlas", exact=True).click()
     atlas = page.locator(".atlas")
     atlas.get_by_role("button", name="Reports", exact=True).click()
     expect(atlas.locator(".at-location")).to_contain_text("Loading reports")
     expect(atlas.locator(".at-search")).to_be_disabled()
-    intercepted().abort()
-    with page.expect_request("**/data/ufo_sightings_1900_2024.csv"):
-        atlas.get_by_role("button", name="Retry sample").click()
-    intercepted().continue_()
-    expect(atlas.locator(".at-sub")).to_contain_text("100,000 mapped", timeout=20000)
-    expect(atlas.locator(".at-entry")).to_have_count(8)
+    page.evaluate('window.finishFilter()')
+    expect(atlas.locator(".at-sub")).to_contain_text("12,576 mapped", timeout=20000)
+    expect(atlas.locator(".at-entry")).to_have_count(1)
     expect(atlas.locator(".at-search")).to_be_enabled()
 
 
@@ -1075,12 +1078,12 @@ def test_lab_retains_local_archive(page):
 def test_worker_and_fallback(page):
     launched = []
     page.on("worker",lambda worker: launched.append(worker.url))
-    page.get_by_role("button",name="Kaggle sample").click()
+    practice.submit(page)
     expect(page.locator(".kpi strong").first).to_have_text("100,000", timeout=18000)
     assert launched
     page.add_init_script("window.Worker = undefined")
     page.reload()
-    page.get_by_role("button",name="Kaggle sample").click()
+    practice.submit(page)
     expect(page.locator(".kpi strong").first).to_have_text("100,000", timeout=18000)
 
 
@@ -1100,11 +1103,11 @@ if __name__ == "__main__":
     for check in (test_atlas_render_quality, test_atlas_worker_unavailable, test_atlas_mobile_shortcuts,
                   test_atlas_zoom_continuity, test_atlas_flight_and_interruption,
                   test_atlas_mobile_zoom_and_motion_preference, test_geo_identity_and_regions, test_lab_retains_investigation, test_lab_retains_local_archive,
-                  test_worker_and_fallback, test_mobile_metrics_and_standalone_lab, test_atlas_pending_retry_and_live_totals, test_city_identity_navigation_and_focus,
+                  test_worker_and_fallback, test_mobile_metrics_and_standalone_lab, test_atlas_pending_local_totals, test_city_identity_navigation_and_focus,
                   test_location_sanity_and_archive, test_atlas_motion_and_fallback, test_atlas_immediate_pan, test_atlas_terrain_and_source,
                   test_atlas_coverage_and_cities, test_atlas_local_mobile,
                   test_findings, test_compact_overview, test_public_rollups, test_private_import, test_archive_trails):
-        with dashboard(sample=False) as page:
+        with dashboard(sample=False, fixture=check in (test_worker_and_fallback, test_compact_overview, test_public_rollups, test_atlas_pending_local_totals)) as page:
             check(page)
         print(f"PASS {check.__name__}")
     for check in (
