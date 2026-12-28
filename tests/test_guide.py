@@ -1,6 +1,10 @@
 """Browser regressions for contextual help. Run from test_production.py or directly."""
 def run(page, expect):
     base = page.url
+    stage = 'start'
+    def report(error):
+        print('Browser error during', stage, page.url, error, flush=True)
+    page.on('pageerror', report)
     sheet = page.locator('.fg-sheet')
     tip = page.get_by_role('tooltip')
     key = page.keyboard.press
@@ -17,6 +21,8 @@ def run(page, expect):
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
 
     def check(name):
+        nonlocal stage
+        stage = name
         button = topic(name)
         expect(button).to_have_count(1, timeout=15000)
         expect(button).to_have_attribute('aria-haspopup', 'dialog')
@@ -31,6 +37,7 @@ def run(page, expect):
         expect(button).to_be_focused()
 
     for width, height in [(320,740),(390,844),(844,390),(1280,900)]:
+        stage = f'tour {width} x {height}'
         page.set_viewport_size({'width':width,'height':height})
         expect(page.locator('.kpi strong').first).to_have_text('62,566')
         guide.focus()
@@ -68,7 +75,21 @@ def run(page, expect):
         assert sheet.evaluate("e=>e.contains(document.activeElement)")
     key('Escape')
 
+    page.get_by_role('button',name='Explore Earth').click()
+    earth = page.locator('.earth-dialog[open]')
+    earth.get_by_label('First country').select_option('Canada')
+    earth.locator('.earth-track').press('End')
+    check('pair')
+    check('earthTime')
+    expect(earth.locator('.earth-period')).to_have_text('2013')
+    expect(earth.get_by_label('First country')).to_have_value('Canada')
+    key('Escape')
+    page.locator('.civil-filters select').first.select_option('Unspecified')
+    check('gap')
     page.locator('.civil-filters select').first.select_option('Canada')
+    page.get_by_role('button',name='Explore Earth').click()
+    check('country')
+    key('Escape')
     expect(page.locator('.kpi strong').first).to_have_text('2,456')
     for name in ('counts','globe','changes'):
         check(name)
@@ -120,6 +141,18 @@ def run(page, expect):
     expect(filters.nth(1)).to_have_value('Disc')
     page.get_by_role('button',name='Classifications',exact=True).click()
     check('gallery')
+    page.get_by_role('button',name='Overview',exact=True).click()
+    local = ('datetime,city,state,country,shape,duration (seconds)\n'
+             '1/1/2010 21:00,Alpha,TX,us,light,60\n'
+             '1/2/2010 19:00,Beta,BC,ca,circle,120\n')
+    page.locator('input[type=file]').set_input_files(
+        {'name':'example.csv','mimeType':'text/csv','buffer':local.encode()})
+    expect(page.locator('.kpi strong').first).to_have_text('2')
+    page.locator('.civil-filters select').first.select_option('Canada')
+    check('timeline')
+    check('shapes')
+    expect(page.locator('.kpi strong').first).to_have_text('1')
+    expect(page.locator('.civil-filters select').first).to_have_value('Canada')
     print('PASS guide keyboard, dialogs, tour, filters, archive position and mobile layouts')
 
     for route,width in (('#signal-lab',360),('Signal-Lab.html',1280)):

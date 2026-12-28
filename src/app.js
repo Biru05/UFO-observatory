@@ -395,14 +395,18 @@ async function refresh(){
   if(v===S.version){view.classList.remove('loading');view.removeAttribute('aria-busy')}
  }
 }
-function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);const heading=el('h2','',title,t);el('div','tiny',subtitle,t);window.FieldGuide?.panel(heading,title);return {p,hdr}}
+function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);const heading=el('h2','',title,t);el('div','tiny',subtitle,t);window.FieldGuide?.panel(heading,title,subtitle);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}
 function titleMark(n,t){let s=svg('title',{},n);s.textContent=t}
 let chartId=0;
 // Replot in CSS pixels so a narrow panel never scales down a desktop axis.
 const plotSizes=new ResizeObserver(entries=>{
- for(const {target,contentRect} of entries)if(target.isConnected)target.replot(contentRect.width);
+ // Redrawing a narrow chart can also change its height. Leave the observer
+ // delivery cycle before writing layout, especially when a dialog resizes.
+ requestAnimationFrame(()=>{
+  for(const {target} of entries)if(target.isConnected)target.replot(target.clientWidth);
+ });
 });
 function responsivePlot(parent,drawPlot){
  const host=el('div','responsive-plot',undefined,parent);

@@ -221,7 +221,8 @@ const ObservatoryEarth = (() => {
     const top=el('div','earth-heading',undefined,host);
     const heading=el('div','',undefined,top);
     el('div','eyebrow','UFO Observatory  /  Geography',heading);
-    el('h2','','Earth explorer',heading);
+    const earthTitle=el('h2','','Earth explorer',heading);
+    window.FieldGuide?.add(earthTitle,selectedOnly?'country':'pair');
     const status=el('p','earth-scope',undefined,heading);
     status.textContent=[fullRange,scope.country==='All'?'All countries':scope.country,
       scope.shape==='All'?'All shapes':scope.shape,
@@ -420,6 +421,7 @@ const ObservatoryEarth = (() => {
     const all=btn('All years',()=>{
       period=-1;playing=false;updatePlayback();updateCounts();invalidate();
     },timeHead,'earth-all');
+    window.FieldGuide?.add(timeHead,'earthTime');
     const graph=svg('svg',{class:'earth-graph',role:'img',viewBox:'0 0 700 108',preserveAspectRatio:'none'},time);
     const track=el('input','earth-track',undefined,time);
     track.type='range';track.min='0';track.step='1';
