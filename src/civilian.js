@@ -237,7 +237,7 @@ const CivilianExplorer = (()=>{
         });
       }
       const ks=el('section','kpis',undefined,stage);
-      kpi(ks,'REPORTS',fmt(n),s.band+' · '+range);
+      kpi(ks,'REPORTS',fmt(n),s.band+' · '+range,'counts');
       kpi(ks,'MAPPED',fmt(n-missing),pct(n-missing,n)+' with a country marker');
       kpi(ks,'UNMAPPED',fmt(missing),'Missing or unsupported country');
       if(s.local){
@@ -253,7 +253,7 @@ const CivilianExplorer = (()=>{
       if(!n)el('p','notice','No matching reports. Reset filters to see the full selection.',view);
       if(archive&&!s.local)releaseBanner(true);
       const layout=el('div',archive?'archive-layout':'grid primary civil-grid',undefined,view);
-      const left=panel(archive?(s.local?'Matching reports':'Reports by year'):'Reporting timeline',archive?(s.local?'Original row numbers · local file':'Evening share uses all hours'):(s.from===s.to?'Reports by month':'Reports by year'),layout);
+      const left=panel(archive?(s.local?'Matching reports':'Reports by year'):'Reporting timeline',archive?(s.local?'Original row numbers · local file':'Evening share uses all hours'):(s.from===s.to?'Reports by month':'Reports by year'),layout,archive?(s.local?'rows':'archive'):'timeline');
       if(archive)table(left.p,s,d);
       else{
         const comparison={primary:s.band===other?'Without evenings':s.band,name:s.band===day?'Without evenings':'All hours',
@@ -266,7 +266,7 @@ const CivilianExplorer = (()=>{
             el('span','',fmt(late)+' out of '+fmt(base)+' across all hours',note);
           }else ui.overviewUI.compare(p,series);
         };
-        const expand=btn('',()=>modal('Reporting timeline',renderLine),left.hdr,'expand');
+        const expand=btn('',()=>modal('Reporting timeline',renderLine,'timeline'),left.hdr,'expand');
         expand.setAttribute('aria-label','Expand reporting timeline');icon(expand,'Expand');
         renderLine(left.p);
         if(!s.local){
@@ -274,9 +274,9 @@ const CivilianExplorer = (()=>{
           replay.href='#time-machine';
         }
       }
-      if(d.counts.length)expandable('Country coverage','Drag to rotate · Select a country',p=>geo(p,s,d),[],layout);
+      if(d.counts.length)expandable('Country coverage','Drag to rotate · Select a country',p=>geo(p,s,d),[],layout,'globe');
       else{
-        const gap=panel('Country coverage','No mapped reports',layout);
+        const gap=panel('Country coverage','No mapped reports',layout,'gap');
         el('p','origin-copy','Without a supported country code, a report stays in the timeline and archive. Choose another country or reset filters to restore Earth.',gap.p);
       }
       if(!archive&&!s.local){
@@ -339,7 +339,7 @@ const CivilianExplorer = (()=>{
     }
     function leaders(){
       const {leaders,totals}=CivilianSummary;
-      const {p}=panel('How did shape descriptions change?','Five leading labels · Fixed comparison across all countries and hours',view);
+      const {p}=panel('How did shape descriptions change?','Five leading labels · Fixed comparison across all countries and hours',view,'changes');
       p.classList.add('shape-story');
       el('p','compare-note','Compare shares in 2000–06 and 2007–13. Each bar uses a 0–25% scale. Changes are shown in percentage points (pp).',p);
       const cards=el('div','cards',undefined,p);
@@ -360,7 +360,7 @@ const CivilianExplorer = (()=>{
       }
     }
     function localShapes(d){
-      const {p}=panel('Reported shapes','Filter this local selection',view);
+      const {p}=panel('Reported shapes','Filter this local selection',view,'shapes');
       const list=el('div','local-shapes',undefined,p);
       for(const [name,n] of d3.rollups(d.selected,v=>v.length,r=>r.shape).sort((a,b)=>b[1]-a[1])){
         const b=btn('',()=>{active.shape=active.shape===name?'':name;active.page=0;build();draw()},list);

@@ -395,7 +395,7 @@ async function refresh(){
   if(v===S.version){view.classList.remove('loading');view.removeAttribute('aria-busy')}
  }
 }
-function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);const heading=el('h2','',title,t);el('div','tiny',subtitle,t);window.FieldGuide?.panel(heading,title,subtitle);return {p,hdr}}
+function panel(title,subtitle,parent,topic){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);const heading=el('h2','',title,t);el('div','tiny',subtitle,t);window.FieldGuide?.add(heading,topic);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}
 function titleMark(n,t){let s=svg('title',{},n);s.textContent=t}
@@ -557,19 +557,19 @@ for(const d of data){
 if(compact)for(let i=0;i<=9;i++)txt(g,left+step*i,215,String(i+1),{'text-anchor':'middle'});
 el('p','band-note','Each band includes its lower limit. The final band also includes 10.',p);
 }
-function expandable(title,sub,renderer,rows,parent){
- const {p,hdr}=panel(title,sub,parent);
- const expand=btn('',()=>modal(title,body=>renderer(body,rows)),hdr,'expand');
+function expandable(title,sub,renderer,rows,parent,topic){
+ const {p,hdr}=panel(title,sub,parent,topic);
+ const expand=btn('',()=>modal(title,body=>renderer(body,rows),topic),hdr,'expand');
  icon(expand,'Expand');
  expand.setAttribute('aria-label','Expand '+title);
  renderer(p,rows);
 }
-function kpi(parent,label,value,note){
+function kpi(parent,label,value,note,topic){
  const tile=el('div','glass kpi',undefined,parent);
  const title=el('div','tiny',label,tile);
  const kind=label==='MAPPED'?'Map':label==='UNMAPPED'?'Gap':label==='PEAK YEAR'?'Peak':label.includes('SCORE')?'Score':label.includes('DURATION')?'Duration':label.includes('FLAGGED')?'Evidence':'Reports';
  icon(title,kind);
- if(parent.tagName==='SECTION'&&(label==='REPORTS'||label==='SAMPLE RECORDS'))window.FieldGuide?.add(title,label==='REPORTS'?'counts':'sample');
+ if(topic)window.FieldGuide?.add(title,topic);
  const amount=el('strong','',value,tile);
  const match=value.match(/^([0-9.,]+) (.+)$/);
  if(match){
@@ -609,13 +609,13 @@ if(!sampleReady()){
 }
 if(S.page==='Archive'&&S.ds){drawArchive();return}let c=S.cache,n=num(c.totals,'Reports');
 if(!n)el('p','notice','No reports match these filters. Try Reset filters.',view);
-let ks=el('section','kpis',undefined,view);kpi(ks,'SAMPLE RECORDS',fmt(n),S.from===S.to?'Selected year · '+S.from:S.from+'–'+S.to);let yes=c.evid.filter(r=>String(value(r,'Evidence')).toLowerCase()==='yes').reduce((a,r)=>a+num(r,'Reports'),0);const base=c.evid.reduce((sum,r)=>sum+num(r,'Reports'),0);kpi(ks,'FLAGGED YES',pct(yes,base),fmt(yes)+' of '+fmt(base)+' marked Yes'+(S.evidence==='All'?'':' before evidence filter'));kpi(ks,'MEAN SCORE',n?(num(c.totals,'Score')/n).toFixed(2)+' / 10':'—','Supplied · Unverified');kpi(ks,'MEAN DURATION',n?(num(c.totals,'Duration')/n/60).toFixed(1)+' min':'—','Mean of selected rows');
+let ks=el('section','kpis',undefined,view);kpi(ks,'SAMPLE RECORDS',fmt(n),S.from===S.to?'Selected year · '+S.from:S.from+'–'+S.to,'sample');let yes=c.evid.filter(r=>String(value(r,'Evidence')).toLowerCase()==='yes').reduce((a,r)=>a+num(r,'Reports'),0);const base=c.evid.reduce((sum,r)=>sum+num(r,'Reports'),0);kpi(ks,'FLAGGED YES',pct(yes,base),fmt(yes)+' of '+fmt(base)+' marked Yes'+(S.evidence==='All'?'':' before evidence filter'));kpi(ks,'MEAN SCORE',n?(num(c.totals,'Score')/n).toFixed(2)+' / 10':'—','Supplied · Unverified');kpi(ks,'MEAN DURATION',n?(num(c.totals,'Duration')/n/60).toFixed(1)+' min':'—','Mean of selected rows');
 releaseBanner();
-let grid=el('div','grid primary',undefined,view);expandable('Sample records over time',S.from===S.to?'REPORTS BY MONTH':'REPORTS BY YEAR',line,c.years,grid);expandable('Sample records by country','DRAG TO ROTATE · SELECT A COUNTRY',globe,c.locations,grid);
-let section=panel('Reported shapes','Select a shape to inspect its reports',view);let cards=el('div','cards',undefined,section.p);shapes.forEach((s,i)=>{let r=c.byShape.find(r=>value(r,'Shape')===s),v=r?num(r,'Reports'):0;let b=btn('',()=>focusShape(s),cards,'glass shape-card');signature(s,b);el('h3','',s,b);el('strong','',fmt(v),b);let track=el('div','mini-track',undefined,b);el('span','',undefined,track).style.width=(n?v/n*100:0)+'%';el('p','',pct(v,n)+' of filtered reports',b);b.disabled=S.shape!=='All'&&S.shape!==s;el('span','tiny',b.disabled?'EXCLUDED BY SHAPE FILTER':'Inspect shape',b)});
-let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape share','Selection vs full sample',(p,r)=>overviewUI.shapeBaseline(p,r,S.fileShapes,n,S.rows.length),c.byShape,lower);expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower);
+let grid=el('div','grid primary',undefined,view);expandable('Sample records over time',S.from===S.to?'REPORTS BY MONTH':'REPORTS BY YEAR',line,c.years,grid,'timeline');expandable('Sample records by country','DRAG TO ROTATE · SELECT A COUNTRY',globe,c.locations,grid,'globe');
+let section=panel('Reported shapes','Select a shape to inspect its reports',view,'shapes');let cards=el('div','cards',undefined,section.p);shapes.forEach((s,i)=>{let r=c.byShape.find(r=>value(r,'Shape')===s),v=r?num(r,'Reports'):0;let b=btn('',()=>focusShape(s),cards,'glass shape-card');signature(s,b);el('h3','',s,b);el('strong','',fmt(v),b);let track=el('div','mini-track',undefined,b);el('span','',undefined,track).style.width=(n?v/n*100:0)+'%';el('p','',pct(v,n)+' of filtered reports',b);b.disabled=S.shape!=='All'&&S.shape!==s;el('span','tiny',b.disabled?'EXCLUDED BY SHAPE FILTER':'Inspect shape',b)});
+let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape share','Selection vs full sample',(p,r)=>overviewUI.shapeBaseline(p,r,S.fileShapes,n,S.rows.length),c.byShape,lower,'share');expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower,'scores');
 el('p','notice','The sample covers country-level records only. Compare the independent sources in Signal Lab to explore reporting patterns.',view)}
-function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);const heading=el('h2','',title,body);window.FieldGuide?.panel(heading,title);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
+function modal(title,render,topic){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);const heading=el('h2','',title,body);window.FieldGuide?.add(heading,topic);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
 function closeModal(){if(S.modal){disposeVisualsWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
 async function focusShape(s){
  const version=S.version;
@@ -640,9 +640,13 @@ async function focusShape(s){
    btn('Filter dashboard to '+s,()=>{
      S.shape=s;controls.shape.value=s;S.page='Overview';closeModal();refresh();
    },body);
-   el('h3','',S.from===S.to?'Monthly reports':'Annual reports',body);
+   body.dataset.shape=s;
+   body.dataset.period=S.from===S.to?'month':'year';
+   const timeline=el('h3','',S.from===S.to?'Monthly reports':'Annual reports',body);
+   window.FieldGuide?.add(timeline,'shapeTime');
    line(body,years);
-   el('h3','','Sample records by country',body);
+   const countries=el('h3','','Sample records by country',body);
+   window.FieldGuide?.add(countries,'shapeMap');
    globe(body,locations,v=>{
      S.shape=s;controls.shape.value=s;S.page='Overview';selectCountry(v);
    },s);
@@ -657,12 +661,12 @@ async function drawArchive(){
  const key=(S.archiveVersion||0)+1;S.archiveVersion=key;
  const scope={country:S.country,shape:S.shape,evidence:S.evidence,from:S.from,to:S.to};
  const layout=el('div','archive-layout',undefined,view);
- const {p}=panel('Matching sample records','Newest first',layout);
+ const {p}=panel('Matching sample records','Newest first',layout,'rows');
  p.classList.add('archive-records');
  const msg=el('p','status','Loading sighting records…',p);msg.setAttribute('role','status');
  const navigation=el('div','archive-navigation',undefined,p);
  const host=el('div','table-wrap',undefined,p);host.setAttribute('aria-label','Sighting records');host.tabIndex=0;host.setAttribute('role','region');
- const mapPanel=panel('Archive around the world','DRAG TO ROTATE · SELECT A COUNTRY',layout);
+ const mapPanel=panel('Archive around the world','DRAG TO ROTATE · SELECT A COUNTRY',layout,'globe');
  const current=()=>host.isConnected&&S.archiveVersion===key&&S.page==='Archive';
  if(!S.ds){msg.textContent='The sightings dataset is still loading.';btn('Retry records',()=>{if(S.ds)draw();else boot()},p);return}
  try{

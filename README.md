@@ -8,6 +8,14 @@ Select **Guide** on the dashboard or in Signal Lab for an optional tour of the c
 
 The guide uses visible chart values and leaves filters, archive pages and experiment settings alone. Close it before trying a suggested change. Escape dismisses a tooltip or the guide and leaves the underlying explorer available. No account, tracking or local storage is required.
 
+### Phase 18.1
+
+Coverage shows the all-country denominator alongside the ring. Its suggested action follows the selected country. In What If, the July example starts with two exclusions active. Clear exclusions to see July in first place, exclude July 4 to see third place, then exclude evenings to see seventh. Help follows the active rules, including on shared links.
+
+Opening help pauses Time Machine and its globe. Select Play to resume. Disclosed explains file batches, while Observed and Posted explain report dates. In the practice sample, open a shape for a separate two-step tour of its timeline and countries. Heading names and help controls are separate for keyboard and screen reader navigation.
+
+When adding a chart, pass a topic key to the panel renderer or mark its Signal Lab heading with `data-guide`. The topic stays attached when a caption or panel order changes. Night Shift also validates the overlap of both exclusions for each year and comparison day.
+
 Run `python tests/test_guide.py` with Playwright Chromium for targeted checks. The browser workflow also runs them in Firefox and WebKit.
 
 ## Phase 17.1 · Corrective hardening

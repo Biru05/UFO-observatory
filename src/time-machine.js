@@ -297,7 +297,10 @@ const mountTimeMachine=(()=>{
   }
   function draw(recenter=false){
    const disclosed=isRelease(),i=index()
-   panel.dataset.timeline=mode
+   if(panel.dataset.timeline!==mode){
+    panel.dataset.timeline=mode
+    window.FieldGuide?.refresh(panel)
+   }
    panel.dataset.interval=step
    clocks.forEach(b=>b.setAttribute('aria-pressed',b.dataset.clock===mode))
    for(const id of ['stage','filters','table','age'])$(id).hidden=disclosed

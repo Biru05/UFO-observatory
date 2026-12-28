@@ -8,6 +8,10 @@ window.FieldGuide=(()=>{
   coverage:['Who is missing from the map?','The ring shows the percentage of reports without a usable country. It includes all countries for the selected dates and hours.','Inspect unmapped reports, then show all countries again.','A report can have a date even when its location is missing. That explains why a timeline can include more records than a map.'],
   counts:['What do the cards count?','The total includes reports with and without a country marker. Peak year means the year with the most reports.','Compare the first total with the next two added together. Change the period and check again.','For local files, median duration is the middle of the usable times when sorted from shortest to longest. A dash means no usable value.'],
   sample:['What does the sample measure?','Each row is a practice record. Mean means average. One very long report can raise the average duration.','Check the Yes count and the total beneath it before changing the evidence filter.','The Yes share uses the group before that filter. A Yes flag or a high supplied score cannot verify a sighting.'],
+  shapeTime:['When did this shape appear?','Each point counts records for one period.','Drag the slider or press an arrow key. Compare the selected point with its neighbour.','The sample is for practice. A peak describes these records and cannot establish a real change in sightings.'],
+  shapeMap:['Where was this shape recorded?','Markers group the selected shape by country.','Choose a country in the list to see its count. Use Filter to apply that country and shape to the dashboard.','A marker represents the whole country. Its position cannot tell you where an individual report came from.'],
+  releaseClock:['When were files made public?','Disclosed counts files by release date. The large file count is for one batch. The running total includes earlier batches.','Move the slider to another release and compare the batch sizes. Choose Play to resume.','Release 01 lists 158 files in Disclosure Archives. The separate PURSUE index has 162 entries. They use different inventories.'],
+  releaseBars:['Which release had the most files?','Each bar represents one release. Taller bars mean more files in that batch.','Select the tallest bar and compare its file count with another release.','One file can describe several events. Its release date tells you when it became public.'],
   timeline:['When were reports most frequent?','Read left to right through time. Higher points mean more reports. Use the legend to tell any comparison lines apart.','Drag the slider or press its arrow keys. Compare the highlighted point with the one just before it.','Compare the peak with its neighbours. One tall point can make a quiet period look like a long rise.'],
   globe:['Where were reports recorded?','Markers group records by country. A marker represents a whole country, even when it appears over one city.','Drag to rotate, then choose a country. Check the count alongside the map.','More reports can reflect population or access to reporting. Counts alone cannot tell you the chance of a sighting.'],
   gap:['Why is there no globe?','None of the matching reports has a country the globe can place. Check the total and the unmapped count together.','Try All countries or widen the date range to look for mapped reports.','A missing marker can mean a missing or unsupported country code. You may still find the report in the archive.'],
@@ -40,10 +44,54 @@ window.FieldGuide=(()=>{
   test:['Could the gap be a coincidence?','A diamond flags a difference that passed a stricter check because many comparisons were made.','Open Inspect test and compare the actual count with the expected count. Check the size of the gap too.','A small p-value means a gap this large or larger would be unusual if the expected pattern held. It cannot identify a cause.'],
   time:['What changes over time?','Observed uses the date someone saw something. Posted uses the date it entered the archive. Disclosed counts released files.','Move the time slider one step at a time. Track the same state across periods or compare release batches.','Larger circles mean more reports. Use Fit 50 to see all states. A jump in the Posted view can reflect a batch of late entries.'],
   graph:['How are the records linked?','Each point stands for an item. Follow the key to distinguish a source link from a similarity between items.','Choose a neighbour, read why it is connected and follow the trail back to your starting point.','Two accounts can share details or repeat one source. A connection alone cannot confirm that two events are the same.'],
-  what:['Would the result change?','Original counts include the full group. Adjusted counts leave out records that meet your exclusions. Rank 1 means the highest count.','Try July across the US. Exclude July 4, then evenings. Compare the rank and count after each change.','The breakdown removes each report once, even if it matches two rules. This tests how much the result depends on your choices.'],
+  what:['Would the result change?','Original counts include the full group. Adjusted counts leave out records that meet your exclusions. Rank 1 means the highest count.','Change one rule at a time and compare the ranks.','The breakdown removes each report once, even if it matches two rules. This tests how much the result depends on your choices.'],
   map:['Where did the change happen?','Read the map key and compare the original and adjusted numbers for the same place.','Use the location menu to compare two states. Use the breakdown to see which rule removed records.','Removing 10 of 20 records halves the group. Removing 10 of 100 changes it by only a tenth.']
  }
- const panels={'Reporting timeline':'timeline','Sample records over time':'timeline','Country coverage':'globe','Archive around the world':'globe','Sample records by country':'globe','Reported shapes':'shapes','How did shape descriptions change?':'changes','Matching reports':'rows','Matching sample records':'rows','Reports by year':'archive','Shape share':'share','Scores in the dataset':'scores'}
+ // Resolve instructions when help opens, including after a shared link or a tab change.
+ function content(button){
+  const key=button.dataset.topic
+  const entry=notes[key]
+  const suggest=action=>[entry[0],entry[1],action,entry[3]]
+  if(key==='coverage'||key==='evening'){
+   if(button.dataset.action==='empty')return suggest('Try a wider date range or change your filters to find reports for this comparison.')
+   if(button.dataset.action==='restore')return suggest(key==='coverage'
+    ?'Choose Show all countries to compare the map with the full group for these dates and hours.'
+    :'Choose Restore all hours. Check whether the busiest year changes.')
+  }
+  if(key==='shapeTime'||key==='shapeMap'){
+   const {shape,period}=button.closest('.modal').dataset
+   const read=key==='shapeTime'
+    ?'Each point counts '+shape+' records for one '+period+' in the filtered sample. Higher points mean more records.'
+    :'Each marker counts '+shape+' records for a whole country in the filtered sample.'
+   return [entry[0],read,entry[2],entry[3]]
+  }
+  if(key==='time'||key==='replay'){
+   const mode=button.closest('#machine').dataset.timeline
+   if(mode==='released')return notes[key==='time'?'releaseClock':'releaseBars']
+   if(key==='time'&&mode){
+    const posted=mode==='posted'
+    return [entry[0],posted?'Posted groups reports by when they entered the archive. Larger circles mean more postings.':'Observed groups reports by when someone saw something. Larger circles mean more reports.',
+     'Move the slider one period. Compare the same state in Observed and Posted. Use Fit 50 to see every state.',
+     'A batch of late entries can cause a jump in Posted. The same report can appear in different months in these two views.']
+   }
+  }
+  if(['what','monthly','removed'].includes(key)){
+   const panel=button.closest('#counterfactual')
+   const get=id=>panel.querySelector('#cf-'+id)
+   if(get('ready').hidden)return suggest('Wait for the historical counts to load before comparing months.')
+   const on=id=>get(id).getAttribute('aria-pressed')==='true'
+   const holiday=on('holiday'),evening=on('evening'),peaks=on('peaks')
+   if(key==='monthly')return suggest('Choose a month, then turn '+(peaks?'off':'on')+' Exclude peak dates. Compare its rank before and after the change.')
+   if(key==='removed')return suggest(get('reset').disabled
+    ?'Turn on Exclude evenings. Follow the subtraction from Original to Adjusted.'
+    :'Compare the last number with Adjusted. Then clear exclusions to see the original count.')
+   if(get('place').value!=='US'||get('month').value!=='6')return suggest('Compare the two ranks for this month. For a national example, choose July across the US. It applies both July 4 and evening exclusions.')
+   if(peaks||holiday&&evening)return suggest('Choose Clear exclusions first. Turn on Exclude July 4, then Exclude evenings. Watch July’s rank after each step.')
+   if(holiday||evening)return suggest('Keep the current rule on. Turn on '+(holiday?'Exclude evenings':'Exclude July 4')+' and compare July’s count and rank.')
+   return suggest('Turn on Exclude July 4, then Exclude evenings. Watch July’s rank after each step.')
+  }
+  return entry
+ }
  function make(tag,parent,content){
   const el=document.createElement(tag)
   if(content)el.textContent=content
@@ -63,7 +111,8 @@ window.FieldGuide=(()=>{
   const topic=button.dataset.topic
   if(topic==='earthTime')return root.querySelector('.earth-track')?.getAttribute('aria-valuetext')
   if(topic==='pair')return text('.earth-delta')
-  if(topic==='timeline')return button.closest('.panel,.modal')?.querySelector('.scrubber')?.getAttribute('aria-valuetext')
+  if(topic==='time'||topic==='replay')return text('#tm-period')
+  if(topic==='timeline'||topic==='shapeTime')return button.closest('.panel,.modal')?.querySelector('.scrubber')?.getAttribute('aria-valuetext')
   if(topic==='counts'){
    const [total,mapped,missing]=Array.from(root.querySelectorAll('.kpi strong'),n=>n.textContent)
    if(missing)return mapped+' mapped + '+missing+' unmapped = '+total+' reports'
@@ -75,18 +124,23 @@ window.FieldGuide=(()=>{
   if(topic==='vault')return text('#threshold')
   if(topic==='annual')return text('#rad-repeat')
   if(topic==='radar')return text('#rad-counts')
-  if(topic==='what'&&text('#cf-original'))return text('#cf-original')+' originally → '+text('#cf-adjusted')+' after exclusions'
+  if(topic==='what'&&text('#cf-original'))return text('#cf-scope')+' · '+text('#cf-original')+' ('+text('#cf-rank-before')+') → '+text('#cf-adjusted')+' ('+text('#cf-rank-after')+')'
   if(topic==='monthly')return text('#cf-year')
  }
 
- let tip,owner,timer,restoring=false
+ let tip,owner,timer,anchor,restoring=false
+ function onScroll(event){
+  // A pending scroll event can arrive after a new tooltip is already positioned.
+  const box=owner?.getBoundingClientRect()
+  if(event.target instanceof Element||!box||!owner.isConnected||box.top!==anchor.top||box.left!==anchor.left)hideTip()
+ }
  function hideTip(){
   clearTimeout(timer)
   if(!tip)return
   owner.removeAttribute('aria-describedby')
   tip.remove()
   tip=owner=null
-  window.removeEventListener('scroll',hideTip,true)
+  window.removeEventListener('scroll',onScroll,true)
   window.removeEventListener('resize',hideTip)
   window.removeEventListener('keydown',dismissTip,true)
  }
@@ -106,7 +160,7 @@ window.FieldGuide=(()=>{
   if(owner===b)return
   hideTip()
   owner=b
-  tip=make('div',b.closest('dialog')||document.body,notes[b.dataset.topic][1])
+  tip=make('div',b.closest('dialog')||document.body,content(b)[1])
   tip.className='fg-tip'
   tip.setAttribute('role','tooltip')
   tip.id='fg-hint'
@@ -114,12 +168,13 @@ window.FieldGuide=(()=>{
   tip.onpointerenter=()=>clearTimeout(timer)
   tip.onpointerleave=scheduleHide
   const r=b.getBoundingClientRect()
+  anchor=r
   const {width,height}=tip.getBoundingClientRect()
   const x=Math.min(innerWidth-width-10,Math.max(10,r.left+(r.width-width)/2))
   const y=r.top>=height+12?r.top-height-7:r.bottom+7
   tip.style.left=x+'px'
   tip.style.top=Math.max(6,Math.min(innerHeight-height-6,y))+'px'
-  window.addEventListener('scroll',hideTip,true)
+  window.addEventListener('scroll',onScroll,true)
   window.addEventListener('resize',hideTip)
   window.addEventListener('keydown',dismissTip,true)
  }
@@ -131,6 +186,7 @@ window.FieldGuide=(()=>{
   const steps=[...root.querySelectorAll('.fg-button')].filter(b=>b.getClientRects().length)
   let index=steps.indexOf(origin)
   if(index<0)return
+  root.dispatchEvent(new Event('guideopen'))
   const box=make('dialog',document.body)
   box.className='fg-sheet'
   box.setAttribute('aria-labelledby','fg-title')
@@ -167,7 +223,7 @@ window.FieldGuide=(()=>{
    steps[index].classList.remove('fg-current')
    index=i
    const b=steps[i]
-   const [title,read,tryIt,limit]=notes[b.dataset.topic]
+   const [title,read,tryIt,limit]=content(b)
    box.replaceChildren()
    const top=make('div',box)
    make('span',top,steps.length===1?'Field guide':'Field guide  /  '+(i+1)+' of '+steps.length)
@@ -208,43 +264,61 @@ window.FieldGuide=(()=>{
  function topic(b,key){
   b.dataset.topic=key
   if(owner===b)hideTip()
-  b.setAttribute('aria-description',notes[key][1])
+  const [title,read]=content(b)
+  b.setAttribute('aria-description',read)
+  b.setAttribute('aria-label',b.classList.contains('fg-guide')?'Guide to this view':'Help · '+title)
  }
  function add(parent,key,guide=false){
   if(!parent||!notes[key])return
+  // Keep button labels out of heading names and the regions they label.
+  if(parent.matches('h1,h2,h3')){
+   const heading=parent
+   if(heading.parentElement.classList.contains('fg-heading')){
+    parent=heading.parentElement
+    parent.querySelector('.fg-button')?.remove()
+   }else{
+    parent=document.createElement('div')
+    parent.className='fg-heading'
+    heading.replaceWith(parent)
+    parent.append(heading)
+   }
+  }
   const b=action(parent,guide?'Guide':'',()=>open(b))
   b.className='fg-button'+(guide?' fg-guide':'')
   topic(b,key)
-  b.setAttribute('aria-label',guide?'Guide to this view':'Help · '+notes[key][0])
   b.setAttribute('aria-haspopup','dialog')
   // A dialog closing under a stationary cursor also fires pointerenter.
   // Wait for real pointer movement so the hint cannot cover the next control.
-  b.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)preview(b)}
-  b.onpointerleave=()=>{if(owner===b)scheduleHide()}
+  // Let a click or a scroll finish before showing a pointer hint. Keyboard
+  // focus still shows the hint immediately, with no delay for touch activation.
+  let hoverTimer
+  const cancelHover=()=>clearTimeout(hoverTimer)
+  b.onpointermove=e=>{
+   if(e.pointerType!=='mouse'||e.buttons)return
+   cancelHover()
+   if(owner===b){clearTimeout(timer);return}
+   hoverTimer=setTimeout(()=>{
+    if(b.isConnected&&b.matches(':hover')&&document.elementFromPoint(e.clientX,e.clientY)===b)preview(b)
+   },180)
+  }
+  b.onpointerdown=cancelHover
+  b.onpointerleave=()=>{cancelHover();if(owner===b)scheduleHide()}
   b.onfocus=()=>{
    if(!restoring&&b.matches(':focus-visible'))requestAnimationFrame(()=>{
     if(document.activeElement===b)preview(b)
    })
   }
-  b.onblur=()=>{if(owner===b)hideTip()}
+  b.onblur=()=>{cancelHover();if(owner===b)hideTip()}
   return b
  }
  function lab(host){
-  add(host.querySelector('.lab-heading h1'),'lab',true)
-  // The Constellation heading is created when its bundle loads.
-  const topics=['night','vault','closed','radar','time',null,'what']
-  host.querySelectorAll(':scope > section.panel').forEach((section,i)=>add(section.querySelector('h2'),topics[i]))
-  const anchors=[
-   ['.ns-copy h3','repeat'],['#rad-grid-title','states'],
-   ['.rad-years h3','annual'],['.rad-card:has(#rad-compare) h3','hours'],
-   ['.rad-top:has(#rad-details) h3','test'],['#tm-chart-label','replay'],
-   ['.cf-plot-head span','monthly'],['.cf-map-title','map'],['.cf-breakdown','removed']
-  ]
-  for(const [selector,key] of anchors){
-   const anchor=host.querySelector(selector)
-   if(key==='states'||key==='replay')add(anchor?.parentElement,key)
-   else add(anchor,key)
+  for(const anchor of host.querySelectorAll('[data-guide]')){
+   const key=anchor.dataset.guide
+   add(anchor,key,key==='lab')
   }
  }
- return {add,topic,lab,panel:(heading,title,subtitle)=>add(heading,subtitle==='No mapped reports'?'gap':panels[title])}
+ function refresh(panel){
+  for(const button of panel.querySelectorAll('.fg-button'))topic(button,button.dataset.topic)
+ }
+ return {add,topic,lab,refresh}
 })()

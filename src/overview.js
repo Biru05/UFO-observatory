@@ -23,7 +23,7 @@ const ObservatoryOverview = (()=>{
       arc(57,reference,'#f1c689');
       const center=el('div','',undefined,ring);
       el('b','',pct(value,den),center);
-      el('span','',caption,center);
+      el('span',reference?'':'global-scope',caption,center);
     }
     function story(parent,s,d,reference,series,change){
       const coverage=s.story==='coverage';
@@ -31,7 +31,7 @@ const ObservatoryOverview = (()=>{
       card.setAttribute('aria-label','Explore a finding');
       const top=el('div','finding-top',undefined,card);
       const notes=el('span','tiny','Field notes',top);
-      window.FieldGuide?.add(notes,coverage?'coverage':'evening');
+      const guide=window.FieldGuide?.add(notes,coverage?'coverage':'evening');
       const items=el('div','finding-tabs',undefined,top);
       for(const [key,label] of [['time','Evening'],['coverage','Coverage']]){
         const pick=btn(label,()=>change('story',key,key),items,'pick-'+key);
@@ -42,7 +42,7 @@ const ObservatoryOverview = (()=>{
       const total=coverage?reference.n:base;
       const count=coverage?reference.missing:late;
       const restore=coverage?s.country!=='All':s.band!=='All hours';
-      gauge(body,count,total,coverage?0:4/24,coverage?'Unmapped':'Evening');
+      gauge(body,count,total,coverage?0:4/24,coverage?'All countries':'Evening');
       const text=el('div','finding-copy',undefined,body);
       text.setAttribute('aria-live','polite');
       const h=el('h2','',undefined,text);
@@ -62,6 +62,7 @@ const ObservatoryOverview = (()=>{
       const trigger=btn(coverage?(restore?'Show all countries':'Inspect unmapped'):(restore?'Restore all hours':'Exclude evenings'),
         ()=>coverage?change('country',restore?'All':'Unspecified'):change('band',restore?'All hours':'Other hours'),action,'finding-run');
       trigger.disabled=!restore&&(!total||!count);
+      if(guide)guide.dataset.action=trigger.disabled?'empty':restore?'restore':'inspect';
       const rail=el('div','finding-foot',undefined,card);
       el('span','metric-key',coverage?'Unmapped reports':'Evening reports',rail);
       if(!coverage)el('span','metric-key second','4 hours · 16.7% of a day',rail);
