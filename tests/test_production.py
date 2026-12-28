@@ -6,6 +6,7 @@ from statistics import median
 from urllib.parse import urlsplit
 
 from test_observatory import dashboard, expect
+import test_phase171
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = {"nocturne.webp", "regions.png", "relief.webp"}
@@ -207,7 +208,12 @@ def missing_script(page):
 def run_production_checks(engine='chromium'):
     cold_launch(engine)
     smoke(engine)
+    with dashboard(False, engine=engine) as page:
+        test_phase171.night(page, expect)
     if engine=='chromium':
+        test_phase171.refresh()
+        with dashboard(False) as page:
+            test_phase171.sample_and_shapes(page, expect)
         for test in [bad_snapshot, interruptions, sample, missing_script]:
             with dashboard(False) as page:
                 test(page)

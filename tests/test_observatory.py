@@ -381,11 +381,24 @@ def test_source_context(page):
 
 
 def test_csv_validation(page):
+    import base64
+    import hashlib
+    # Pin the miniature edition to its own bytes so these cases exercise row
+    # validation. The production suite separately tests the real release pin.
+    engine_path = "**/src/csv-engine.js"
+    engine = (Path(__file__).resolve().parents[1] / "src/csv-engine.js").read_text()
     header = "sighting_id,date,location,shape,duration_seconds,description,evidence,credibility_score\n"
     rows = "1,2024-02-29,India,Disc,60,First,Yes,8\n2,2024-03-31,USA,Orb,180,Second,No,4\n"
     def load(body):
+        payload = (header + body).encode()
+        digest = base64.b64encode(hashlib.sha256(payload).digest()).decode()
+        fixture = re.sub(r"rows:100000,integrity:'sha256-[^']+'",
+                         "rows:2,integrity:'sha256-" + digest + "'", engine)
+        assert fixture != engine
+        page.unroute(engine_path)
+        page.route(engine_path, lambda route: route.fulfill(body=fixture, content_type="text/javascript"))
         page.unroute("**/*.csv")
-        page.route("**/*.csv", lambda route: route.fulfill(body=header + body))
+        page.route("**/*.csv", lambda route: route.fulfill(body=payload))
         page.reload()
         page.get_by_role("button", name="Kaggle sample").click()
     load(rows)

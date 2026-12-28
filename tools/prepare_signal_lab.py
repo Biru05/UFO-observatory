@@ -13,11 +13,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 
 AARO_URL = ("https://www.aaro.mil/Portals/136/Images/UAP%20Reporting%20Trends/"
             "AARO_Trends_1996_2024_508.pdf")
+NIGHT_DATES = ((7, 4), (10, 31), (6, 6), (8, 8))
 SOURCES = {
     "nuforc": "https://huggingface.co/datasets/jason1966/NUFORC_ufo-sightings/blob/main/scrubbed.csv",
     "pursue": "https://github.com/DenisSergeevitch/UFO-USA/blob/main/metadata/uap-csv.csv",
@@ -41,7 +43,7 @@ def civilian_counts(rows):
     counts, unrounded = Counter(), Counter()
     excluded = 0
     for row in rows:
-        if row["country"] != "us":
+        if row["country"].strip().lower() != "us":
             continue
         try:
             raw_date, raw_time = row["datetime"].split()
@@ -58,15 +60,29 @@ def civilian_counts(rows):
             unrounded[key] += 1
     if not counts:
         raise ValueError("No usable US records in the 2000–2013 analysis window")
-    days = {}
-    for month, day in [(7, 4), (10, 31), (6, 6), (8, 8)]:
-        days[f"{month}/{day}"] = [
-            [[sum(series[date(y, month, day) + timedelta(days=offset), hour]
-                   for y in range(2000, 2014)) for hour in range(24)]
+    # Both views use the same US clock-time population, including DC and Puerto Rico.
+    # Bit 0 excludes evening hours. Bit 1 excludes exact hours.
+    days, annual = {}, {}
+    years = range(2000, 2014)
+    offsets = (-7, 0, 7)
+    for month, day in NIGHT_DATES:
+        key = f"{month}/{day}"
+        dates = [[date(y, month, day) + timedelta(days=offset) for offset in offsets]
+                 for y in years]
+        days[key] = [
+            [[sum(series[d, hour] for d in column) for hour in range(24)]
              for series in (counts, unrounded)]
-            for offset in (-7, 0, 7)
+            for column in zip(*dates)
         ]
-    return {"days": days, "usableRows": sum(counts.values()), "excludedRows": excluded}
+        annual[key] = []
+        for mask in range(4):
+            series = unrounded if mask & 2 else counts
+            stop = 20 if mask & 1 else 24
+            triples = [[sum(series[d, hour] for hour in range(stop)) for d in row]
+                       for row in dates]
+            annual[key].append(triples)
+    return {"days": days, "usableRows": sum(counts.values()),
+            "excludedRows": excluded, "annual": annual}
 
 
 def incident_gap(value):
@@ -87,7 +103,7 @@ def release_index(rows):
     if {row["Release Date"].strip() for row in rows} != {"5/8/26"}:
         raise ValueError("The PURSUE file must contain only the 8 May 2026 release")
     gaps = [incident_gap(row["Incident Date"]) for row in rows]
-    counts = sorted(Counter(gap for gap in gaps if gap is not None).items())
+    counts = [list(pair) for pair in sorted(Counter(gap for gap in gaps if gap is not None).items())]
     if not counts:
         raise ValueError("The release index has no usable incident years")
     return {"rows": len(rows), "gapCounts": counts}
@@ -136,6 +152,43 @@ def build(input_dir, retrieved):
     }
 
 
+def validate_nights(civil):
+    dates = {f"{m}/{d}" for m, d in NIGHT_DATES}
+    if set(civil.get("annual", {})) != dates or set(civil.get("days", {})) != dates:
+        raise ValueError("Night Shift dates are incomplete")
+    for key in dates:
+        days, annual = civil["days"][key], civil["annual"][key]
+        if (len(days) != 3 or len(annual) != 4 or
+                any(len(pair) != 2 or any(len(hours) != 24 for hours in pair) for pair in days)):
+            raise ValueError(f"Incomplete Night Shift calendar for {key}")
+        for mask, triples in enumerate(annual):
+            if len(triples) != 14 or any(len(row) != 3 for row in triples):
+                raise ValueError(f"Missing yearly data for {key}")
+            stop = 20 if mask & 1 else 24
+            for index, column in enumerate(zip(*triples)):
+                if sum(column) != sum(days[index][mask >> 1][:stop]):
+                    raise ValueError(f"Hourly and yearly counts disagree for {key}")
+
+
+def write_snapshot(bundle, output):
+    """Stage any edition, but protect the coupled public snapshots on replacement."""
+    validate_nights(bundle["civilian"])
+    published = Path(__file__).resolve().parents[1] / "data/signal-lab.json"
+    if output.resolve() == published and published.exists():
+        current = json.loads(published.read_text(encoding="utf-8"))
+        for name, source in current["sources"].items():
+            if source["sha256"] != bundle["sources"][name]["sha256"]:
+                raise ValueError(f"Changed {name} input. Stage the new edition outside data/ for review.")
+        for key in ("civilian", "disclosure", "pursue", "aaro"):
+            if bundle[key] != current[key]:
+                raise ValueError(f"Changed {key} results. Stage the new edition outside data/ for review.")
+    payload = json.dumps(bundle, separators=(",", ":"), ensure_ascii=False) + "\n"
+    with TemporaryDirectory(dir=output.parent) as work:
+        temp = Path(work) / "snapshot.json"
+        temp.write_text(payload, encoding="utf-8")
+        temp.replace(output)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_dir", type=Path)
@@ -143,4 +196,4 @@ if __name__ == "__main__":
     parser.add_argument("--retrieved", required=True, type=date.fromisoformat)
     args = parser.parse_args()
     bundle = build(args.input_dir, args.retrieved.isoformat())
-    args.output.write_text(json.dumps(bundle, separators=(",", ":")) + "\n", encoding="utf-8")
+    write_snapshot(bundle, args.output)
