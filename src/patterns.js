@@ -355,9 +355,7 @@ const PatternRadar = (() => {
  async function readSnapshot(hash){
    // Fetch checks the published bytes before any values reach the charts.
    async function read(name,digest){
-    const response=await fetch('./data/'+name+'.json',{integrity:'sha256-'+digest})
-    if(!response.ok)throw Error()
-    return response.json()
+    return ObservatoryRuntime.read('./data/'+name+'.json','json',{integrity:'sha256-'+digest})
    }
    const [snapshot,historyFile]=await Promise.all([
     read('patterns','9Gc2c1vFWdoKoopoO5JkQ/p7IL4c5t7Zx3xd2klcyj8='),

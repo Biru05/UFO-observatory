@@ -2,6 +2,14 @@
 
 A standalone interactive dashboard with animated UFO silhouettes, rotating draggable globes, filters, focus views and a paginated archive. No build process, account, Tableau connection or API key required.
 
+## Phase 17 · Production hardening and final assessment
+
+- Shared Signal Lab links open directly. Night Shift leaves the mountain scene and Earth images unloaded until you return to Overview. Map experiments can still request the globe.
+- Public data requests have a 30-second deadline including body reads, with 90 seconds for the large sample CSV. Retry keeps the selected experiment. A missing entry script leaves an HTML reload link on both entry points.
+- Night Shift checks 48 hourly totals against 14 annual records each, including exclusion subsets. Closed cases checks the structure and bounds of the percentages. Inconsistent snapshots offer a retry before rendering.
+- Changing sample filters clears previous values while new results are pending. After a failed download a single retry stays available on Overview and Archive.
+- Run `python tests/test_production.py` with Playwright Chromium for the release checks. Use `firefox` or `webkit` as the first argument for the cold launch and mobile smoke tests. Run the full browser suite for the remaining regressions. Engine tests do not establish physical device performance.
+
 ## Phase 16 · Cinematic refinement and materials
 
 The release proceeds directly from Phase 13. Statistical anomaly detection and the investigation workspace remain deferred. No data, attribution, filter or calculation changes are included.

@@ -10,17 +10,18 @@ from playwright.sync_api import expect, sync_playwright
 
 
 @contextmanager
-def dashboard(sample=True):
-    handler = partial(SimpleHTTPRequestHandler, directory=Path(__file__).resolve().parents[1])
+def dashboard(sample=True, *, engine="chromium", start="", directory=None):
+    handler = partial(SimpleHTTPRequestHandler, directory=directory or Path(__file__).resolve().parents[1])
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         errors = []
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(executable_path=os.getenv("UFO_CHROMIUM_PATH"))
+            binary = os.getenv("UFO_CHROMIUM_PATH") if engine == "chromium" else None
+            browser = getattr(playwright, engine).launch(executable_path=binary)
             page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
             page.on("pageerror", lambda error: errors.append(str(error)))
             try:
-                page.goto(f"http://127.0.0.1:{server.server_port}/")
+                page.goto(f"http://127.0.0.1:{server.server_port}/{start}")
                 if sample:
                     page.get_by_role("button", name="Kaggle sample").click()
                     expect(page.get_by_text("100,000", exact=True).first).to_be_visible(timeout=15000)

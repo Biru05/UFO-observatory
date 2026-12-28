@@ -1,4 +1,5 @@
 (function(){'use strict';
+if(typeof ObservatoryRuntime==='undefined'||ObservatoryRuntime.failed)return;
 const root=document.getElementById('app'),NS='http://www.w3.org/2000/svg';
 const S={source:'public',page:'Overview',shape:'All',country:'All',evidence:'All',from:1900,to:2024,ds:null,version:0,cache:{},modal:null};
 S.globes=new Set();S.motion=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('motion-off',!S.motion);
@@ -123,20 +124,21 @@ function openAtlas(){
 const labLink=el('a','signal-link','Signal Lab',nav);
 labLink.href='#signal-lab';
 icon(labLink,'Lab');
-let lab=null,labY=0,labRequest=0,labOrigin=labLink;
+let lab=null,labY=0,labRequest=0,labOrigin=labLink,overviewPending=false;
 function leaveLab(event){
  event.preventDefault();
  if(history.state?.labVisit)history.back();
  else{history.replaceState(null,'',location.pathname+location.search);routeLab()}
 }
 const labRoutes=['#signal-lab','#pattern-radar','#time-machine','#constellation','#counterfactual'];
-async function routeLab(){
+async function routeLab(retry=false){
  const token=++labRequest;
  const visible=labRoutes.includes(location.hash.split('?')[0]);
  if(!visible){
    if(!root.hidden)return;
    if(lab){lab.querySelector('#machine')?.pause?.();lab.querySelector('#counterfactual')?.stopOrbit?.();lab.hidden=true;}
    root.hidden=false;
+   if(overviewPending){overviewPending=false;draw()}
    scene.setVisible(!folded&&S.page==='Overview');
    S.globes.forEach(g=>g.suspend?.(false));
    document.title='UFO Observatory';
@@ -157,11 +159,12 @@ async function routeLab(){
    el('p','status','Opening Signal Lab…',lab);
    back.focus();
    try{
-     const response=await fetch('./Signal-Lab.html');
-     if(!response.ok)throw Error();
-     const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+     const html=await ObservatoryRuntime.read('./Signal-Lab.html','text',retry===true?{cache:'reload'}:{});
+     const doc=new DOMParser().parseFromString(html,'text/html');
      const content=doc.querySelector('main.lab');
-     if(!content)throw Error();
+     const required=['home','load-status','day','radar','machine','constellation','counterfactual','cf-tab'];
+     if(!content||required.some(id=>!content.querySelector('#'+id))||
+        content.querySelectorAll(':scope > section.panel').length!==7)throw Error();
      lab.replaceChildren(...content.childNodes);
      lab.querySelector('#home').onclick=leaveLab;
      for(const link of lab.querySelectorAll('a:not(#home)')){
@@ -169,8 +172,10 @@ async function routeLab(){
      }
      mountSignalLab(lab);
    }catch{
-     lab.querySelector('.status').textContent='Signal Lab could not be loaded.';
-     btn('Retry',()=>{lab.remove();lab=null;routeLab()},lab);
+     lab.replaceChildren(back);
+     const error=el('p','status','Signal Lab could not be loaded. Your selection is still in the link.',lab);
+     error.setAttribute('role','status');
+     btn('Retry',()=>{lab.remove();lab=null;routeLab(true)},lab);
    }
  }
  if(token===labRequest){
@@ -261,7 +266,7 @@ function pageHeading(){
  art.hidden=!overview;
  expandScene.hidden=!overview;
  fold.hidden=!overview;
- scene.setVisible(overview&&!folded);
+ scene.setVisible(!root.hidden&&!S.atlas&&overview&&!folded);
  shell.classList.toggle('overlook',overview);
  kicker.textContent=gallery?'Skywatcher reference gallery':'Sample explorer  /  '+(S.from===S.to?S.from:S.from+'–'+S.to);
  heading.textContent=overview?'Patterns in the ':gallery?'Visual ':'Sighting ';
@@ -319,9 +324,7 @@ async function readWorkbookRows(){
  if(readerPromise)return readerPromise;
  readerPromise=(async()=>{
   status.textContent='Loading the sightings dataset…';
-  const response=await fetch(new URL('./data/ufo_sightings_1900_2024.csv',document.baseURI));
-  if(!response.ok)throw Error('Dataset request failed (HTTP '+response.status+'). Check that the data folder was uploaded beside index.html.');
-  const file=await response.blob();
+  const file=await ObservatoryRuntime.read(new URL('./data/ufo_sightings_1900_2024.csv',document.baseURI),'blob',{},90000);
   const {rows,fileShapes,profile}=await CsvEngine.read(file,{countries,shapes},message=>{
     if(S.source==='sample')status.textContent=message;
   });
@@ -335,7 +338,7 @@ async function readWorkbookRows(){
 }
 // Count the evidence baseline before the evidence filter. All other measures
 // share one pass over the same selection, with a yield on slower devices.
-async function aggregate({country,shape,evidence,from,to}){
+async function aggregate({country,shape,evidence,from,to},version){
  const byShape=new Map(),years=new Map(),locations=new Map(),scores=new Map(),evid=new Map();
  const totals={Reports:0,Duration:0,Score:0};
  const count=(map,key)=>map.set(key,(map.get(key)||0)+1);
@@ -343,7 +346,9 @@ async function aggregate({country,shape,evidence,from,to}){
  let start=performance.now();
  for(let i=0;i<S.rows.length;i++){
    if(!(i%4096)&&performance.now()-start>12){
-     await new Promise(r=>setTimeout(r,0));start=performance.now();
+     await new Promise(r=>setTimeout(r,0));
+     if(version!==S.version)return null;
+     start=performance.now();
    }
    const r=S.rows[i];
    if(r.year<from||r.year>to||(country!=='All'&&country!==r.location)||(shape!=='All'&&shape!==r.shape))continue;
@@ -362,9 +367,12 @@ async function refresh(){
  const v=++S.version,key=sampleKey(S);
  sampleState('loading');
  status.textContent='Reading the archive…';
+ // Never present a previous filter's numbers as the pending selection.
+ view.setAttribute('aria-busy','true');
  view.classList.add('loading');
+ if(key!==S.cache.key){disposeVisualsWithin(view);view.replaceChildren();stamp.textContent=''}
  try{
-  const result=await aggregate(S);
+  const result=await aggregate(S,v);
   if(v!==S.version||S.source!=='sample'||key!==sampleKey(S))return;
   S.cache={...result,key};
   stamp.textContent=(S.dataMode||'CSV snapshot')+' · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
@@ -377,7 +385,7 @@ async function refresh(){
   view.textContent='';
   btn('Retry',refresh,view);
  }finally{
-  if(v===S.version)view.classList.remove('loading');
+  if(v===S.version){view.classList.remove('loading');view.removeAttribute('aria-busy')}
  }
 }
 function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);return {p,hdr}}
@@ -577,11 +585,16 @@ el('strong','',trails?'Archive trails':'PURSUE 01 · Greer · Archive trails',re
 el('span','pr-count',trails?'UK National Archives · Bemidji guide':'8 mapped places · 10 archival references',release);
 el('span','pr-link','Explore →',release);
 }
-function draw(){pageHeading();civil.sync();disposeVisualsWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
+function draw(){
+ art.classList.add('illustrated');
+ pageHeading();civil.sync();disposeVisualsWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
 if(S.page==='Classifications'){drawLibrary();return}
 if(S.source!=='sample'){civil.render();return}
 attribution.textContent='Kaggle sample · '+(S.rows?fmt(S.rows.length)+' rows · ':'')+'Unverified origin';
-if(!sampleReady())return;
+if(!sampleReady()){
+ if(S.sampleState==='failed')btn('Retry loading',boot,view,'sample-retry');
+ return;
+}
 if(S.page==='Archive'&&S.ds){drawArchive();return}let c=S.cache,n=num(c.totals,'Reports');
 if(!n)el('p','notice','No reports match these filters. Try Reset filters.',view);
 let ks=el('section','kpis',undefined,view);kpi(ks,'SAMPLE RECORDS',fmt(n),S.from===S.to?'Selected year · '+S.from:S.from+'–'+S.to);let yes=c.evid.filter(r=>String(value(r,'Evidence')).toLowerCase()==='yes').reduce((a,r)=>a+num(r,'Reports'),0);const base=c.evid.reduce((sum,r)=>sum+num(r,'Reports'),0);kpi(ks,'FLAGGED YES',pct(yes,base),fmt(yes)+' of '+fmt(base)+' marked Yes'+(S.evidence==='All'?'':' before evidence filter'));kpi(ks,'MEAN SCORE',n?(num(c.totals,'Score')/n).toFixed(2)+' / 10':'—','Supplied · Unverified');kpi(ks,'MEAN DURATION',n?(num(c.totals,'Duration')/n/60).toFixed(1)+' min':'—','Mean of selected rows');
@@ -649,7 +662,7 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
  releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,summary,overviewUI,folded:()=>folded,
  change(){
   S.version++;S.archiveVersion=(S.archiveVersion||0)+1;
-  status.textContent='';stamp.textContent='';view.classList.remove('loading');
+  status.textContent='';stamp.textContent='';view.classList.remove('loading');view.removeAttribute('aria-busy');
   if(S.source==='sample'&&!sampleReady()){
     draw();
     if(S.ds)refresh();else boot();
@@ -659,7 +672,26 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
   draw();
  }
 });
-async function boot(){sampleState('loading');try{await readWorkbookRows();if(S.source!=='sample')return;S.ds={name:'UFO Sightings CSV'};await refresh()}catch(e){if(S.source!=='sample')return;sampleState('failed');status.textContent='Cannot load the dataset: '+(e.message||e);btn('Retry loading',boot,view)}}
-draw();
-if(labRoutes.includes(location.hash.split('?')[0]))routeLab();
+async function boot(){
+ const v=++S.version;
+ sampleState('loading');
+ view.querySelector('.sample-retry')?.remove();
+ try{
+  await readWorkbookRows();
+  if(v!==S.version||S.source!=='sample')return;
+  S.ds={name:'UFO Sightings CSV'};
+  await refresh();
+ }catch(e){
+  if(v!==S.version||S.source!=='sample')return;
+  sampleState('failed');
+  status.textContent='Cannot load the dataset: '+(e.message||e);
+  if(S.page!=='Classifications')btn('Retry loading',boot,view,'sample-retry');
+ }
+}
+// A cold shared link must not construct an invisible globe, decode its maps
+// or start background animation. Build Overview once on the first return.
+overviewPending=labRoutes.includes(location.hash.split('?')[0]);
+if(overviewPending)routeLab();
+else draw();
+ObservatoryRuntime.ready();
 })();
