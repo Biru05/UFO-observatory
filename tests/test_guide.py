@@ -158,6 +158,16 @@ def run(page, expect):
         card.focus()
         key('Enter')
         suggestion('shapeTime', shape+' records for one year')
+        # Scroll the inner dialog like a visitor, then check that the hover
+        # hint leaves its trigger clickable, even after returning from help.
+        country_help = topic('shapeMap')
+        country_help.evaluate("b=>b.scrollIntoView({block:'center',behavior:'instant'})")
+        country_help.hover()
+        expect(tip).to_contain_text(shape+' records for a whole country')
+        assert country_help.evaluate('''b=>{
+            const r=b.getBoundingClientRect()
+            return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===b
+        }''')
         suggestion('shapeMap', shape+' records for a whole country')
         key('Escape')
         expect(card).to_be_focused()

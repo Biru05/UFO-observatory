@@ -129,10 +129,10 @@ window.FieldGuide=(()=>{
  }
 
  let tip,owner,timer,anchor,restoring=false
- function onScroll(){
+ function onScroll(event){
   // A pending scroll event can arrive after a new tooltip is already positioned.
   const box=owner?.getBoundingClientRect()
-  if(!box||!owner.isConnected||box.top!==anchor.top||box.left!==anchor.left)hideTip()
+  if(event.target instanceof Element||!box||!owner.isConnected||box.top!==anchor.top||box.left!==anchor.left)hideTip()
  }
  function hideTip(){
   clearTimeout(timer)
@@ -289,14 +289,26 @@ window.FieldGuide=(()=>{
   b.setAttribute('aria-haspopup','dialog')
   // A dialog closing under a stationary cursor also fires pointerenter.
   // Wait for real pointer movement so the hint cannot cover the next control.
-  b.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)preview(b)}
-  b.onpointerleave=()=>{if(owner===b)scheduleHide()}
+  // Let a click or a scroll finish before showing a pointer hint. Keyboard
+  // focus still shows the hint immediately, with no delay for touch activation.
+  let hoverTimer
+  const cancelHover=()=>clearTimeout(hoverTimer)
+  b.onpointermove=e=>{
+   if(e.pointerType!=='mouse'||e.buttons)return
+   cancelHover()
+   if(owner===b){clearTimeout(timer);return}
+   hoverTimer=setTimeout(()=>{
+    if(b.isConnected&&b.matches(':hover')&&document.elementFromPoint(e.clientX,e.clientY)===b)preview(b)
+   },180)
+  }
+  b.onpointerdown=cancelHover
+  b.onpointerleave=()=>{cancelHover();if(owner===b)scheduleHide()}
   b.onfocus=()=>{
    if(!restoring&&b.matches(':focus-visible'))requestAnimationFrame(()=>{
     if(document.activeElement===b)preview(b)
    })
   }
-  b.onblur=()=>{if(owner===b)hideTip()}
+  b.onblur=()=>{cancelHover();if(owner===b)hideTip()}
   return b
  }
  function lab(host){
