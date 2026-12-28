@@ -222,6 +222,14 @@ const theatre=el('dialog','theatre',undefined,document.body);
 theatre.setAttribute('aria-label','An illustrated craft above a mountain lake');
 const toolbar=el('div','scene-toolbar',undefined,theatre);
 const sceneMotion=btn('',toggleMotion,toolbar,'motion-toggle');
+// Lighting is a presentation choice. Keep it on the same canvas while the
+// scene moves between the dashboard and its full-screen dialog.
+const auroraButton=btn('Aurora',()=>{
+ const enabled=auroraButton.getAttribute('aria-pressed')!=='true';
+ auroraButton.setAttribute('aria-pressed',String(enabled));
+ scene.setAurora(enabled);
+},toolbar,'aurora-toggle');
+auroraButton.setAttribute('aria-pressed','true');
 const exitScene=btn('Close',()=>theatre.close(),toolbar,'exit-scene');
 setMotion(S.motion);
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',event=>{
@@ -244,6 +252,9 @@ theatre.addEventListener('close',()=>{
 
 function pageHeading(){
  const overview=S.page==='Overview',gallery=S.page==='Classifications';
+ // Compact view belongs to Overview. It must never hide another page's title.
+ shell.classList.toggle('fold-scene',overview&&folded);
+ hero.dataset.page=S.page;
  hero.classList.toggle('compact',!overview);
  filters.hidden=gallery||S.source!=='sample';
  sourceBox.hidden=filters.hidden;

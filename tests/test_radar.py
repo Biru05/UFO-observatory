@@ -155,6 +155,9 @@ def catalogue(p):
 
 
 if __name__ == '__main__':
+    from test_presentation import run_presentation_checks
+    run_presentation_checks()
+
     for check in (persistence,probabilities,catalogue,investigate,recovery):
         with dashboard(False) as page:
             page.set_default_timeout(6000)
