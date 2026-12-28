@@ -67,6 +67,9 @@ def run(page, expect):
 
     guide.hover()
     expect(tip).to_contain_text('Each report')
+    # A late scroll notification with an unchanged anchor must leave help visible.
+    page.evaluate("window.dispatchEvent(new Event('scroll'))")
+    expect(tip).to_be_visible()
     key('Escape')
     expect(tip).to_have_count(0)
     page.mouse.move(0,0)

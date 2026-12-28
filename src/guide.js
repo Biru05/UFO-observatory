@@ -128,14 +128,19 @@ window.FieldGuide=(()=>{
   if(topic==='monthly')return text('#cf-year')
  }
 
- let tip,owner,timer,restoring=false
+ let tip,owner,timer,anchor,restoring=false
+ function onScroll(){
+  // A pending scroll event can arrive after a new tooltip is already positioned.
+  const box=owner?.getBoundingClientRect()
+  if(!box||!owner.isConnected||box.top!==anchor.top||box.left!==anchor.left)hideTip()
+ }
  function hideTip(){
   clearTimeout(timer)
   if(!tip)return
   owner.removeAttribute('aria-describedby')
   tip.remove()
   tip=owner=null
-  window.removeEventListener('scroll',hideTip,true)
+  window.removeEventListener('scroll',onScroll,true)
   window.removeEventListener('resize',hideTip)
   window.removeEventListener('keydown',dismissTip,true)
  }
@@ -163,12 +168,13 @@ window.FieldGuide=(()=>{
   tip.onpointerenter=()=>clearTimeout(timer)
   tip.onpointerleave=scheduleHide
   const r=b.getBoundingClientRect()
+  anchor=r
   const {width,height}=tip.getBoundingClientRect()
   const x=Math.min(innerWidth-width-10,Math.max(10,r.left+(r.width-width)/2))
   const y=r.top>=height+12?r.top-height-7:r.bottom+7
   tip.style.left=x+'px'
   tip.style.top=Math.max(6,Math.min(innerHeight-height-6,y))+'px'
-  window.addEventListener('scroll',hideTip,true)
+  window.addEventListener('scroll',onScroll,true)
   window.addEventListener('resize',hideTip)
   window.addEventListener('keydown',dismissTip,true)
  }
