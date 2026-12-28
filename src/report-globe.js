@@ -135,7 +135,7 @@ const createReportGlobe=(()=>{
   }
   for(const [id,factor] of [['in',1.4],['out',1/1.4]]){
    control(id).onclick=()=>{halt()
-   if(camera.fit)camera.zoom=camera.radius/Math.min(box.clientWidth*1.02,box.clientHeight*1.56)
+   if(camera.fit)camera.zoom=Math.min(box.clientWidth*.65,box.clientHeight*.63)/Math.min(box.clientWidth*1.02,box.clientHeight*1.56)
    camera.fit=false;camera.zoom=clamp(camera.zoom*factor,.28,4);request()}
   }
   canvas.onpointerdown=e=>{
@@ -179,7 +179,9 @@ const createReportGlobe=(()=>{
   ObservatoryEarth.maps().then(map=>{texture=map;request()}).catch(()=>{
    failed=true
    note.textContent='Map unavailable. Use the state selector or totals table.'
-   box.querySelector('.tm-camera').hidden=true
+   halt()
+   host.querySelector('.tm-camera').hidden=true
+   canvas.hidden=true
    box.dataset.unavailable='true'
   })
   return (place,counts,mode,maximum,recenter,original=null)=>{

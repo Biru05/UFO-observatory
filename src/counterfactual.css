@@ -92,7 +92,8 @@
 #cf-map-note,#cf-hover{position:absolute;z-index:1;pointer-events:none;text-shadow:0 2px 6px #03151f}
 #cf-map-note{bottom:9px;left:14px;right:14px;font-size:.76rem;color:#e7f4f5}
 #cf-hover{max-width:97%;background:#03151ff0;border:1px solid #96ecd9a1;border-radius:8px;padding:7px 10px;font-size:.82rem}
-.cf-space[data-unavailable=true] #cf-map-note{bottom:45%;text-align:center}
+.cf-space[data-unavailable=true]{display:grid;place-items:center;min-height:118px}
+.cf-space[data-unavailable=true] #cf-map-note{position:static;max-width:32ch;padding:16px;text-align:center;font-size:.9rem}
 #counterfactual .tm-camera{position:static;justify-content:center;gap:6px;padding:11px 6px}
 #counterfactual .tm-camera button{font-size:.82rem;min-width:44px;padding:6px 10px}
 #counterfactual .tm-camera :is(#cf-in,#cf-out){font-size:1.1rem}
