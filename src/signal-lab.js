@@ -1,21 +1,62 @@
+// Validate every population before mounting any charts or source links. Totals
+// alone would miss a partial calendar or an invalid subset.
+function verifySignalSnapshot(data,dates){
+ const list=(row,n)=>Array.isArray(row)&&row.length===n
+ const count=n=>Number.isSafeInteger(n)&&n>=0
+ const sourceError=()=>{throw Error('Snapshot source details are incomplete or inconsistent.')}
+ if(data?.schemaVersion!==1)throw Error('Unsupported snapshot version.')
+ const civil=data.civilian
+ const hosts={nuforc:'huggingface.co',pursue:'github.com',disclosure:'disclosurearchives.com'}
+ for(const [name,host] of Object.entries(hosts)){
+  const s=data.sources?.[name]
+  if(!s||!count(s.inputRows)||!s.inputRows||!/^[a-f0-9]{64}$/.test(s.sha256)||
+    !/^\d{4}-\d\d-\d\d$/.test(s.retrieved)||typeof s.url!=='string'||!s.url.startsWith('https://'+host+'/'))sourceError()
+  const date=new Date(s.retrieved)
+  if(!Number.isFinite(+date)||date.toISOString().slice(0,10)!==s.retrieved)sourceError()
+ }
+ if(!civil||civil.usableRows!==50530||civil.excludedRows!==319)sourceError()
+ const nuforc=data.sources.nuforc
+ if(typeof CivilianSummary!=='undefined'&&
+    (nuforc.inputRows!==CivilianSummary.inputRows||nuforc.sha256!==CivilianSummary.sha256))sourceError()
+
+ const bad=()=>{throw Error('Night Shift counts are inconsistent. No comparison was displayed.')}
+ for(const date of dates){
+  const days=civil.days?.[date],years=civil.annual?.[date]
+  if(!list(days,3)||!list(years,4))bad()
+  for(const pair of days){
+   if(!list(pair,2)||!pair.every(hours=>list(hours,24)&&hours.every(count))||
+      pair[1].some((n,i)=>n>pair[0][i]))bad()
+  }
+  // Bit 0 excludes evenings, bit 1 excludes times recorded on the hour.
+  for(let mask=0;mask<4;mask++){
+   const rows=years[mask]
+   if(!list(rows,14)||!rows.every(row=>list(row,3)&&row.every(count)))bad()
+   for(let col=0;col<3;col++){
+    const expected=days[col][mask>>1].slice(0,mask&1?20:24).reduce((a,b)=>a+b,0)
+    const actual=rows.reduce((sum,row)=>sum+row[col],0)
+    if(actual!==expected||actual>civil.usableRows)bad()
+    for(let i=0;i<14;i++){
+     for(const bit of [1,2])if((mask&bit)&&rows[i][col]>years[mask^bit][i][col])bad()
+    }
+   }
+  }
+ }
+ const outcomes=data.aaro?.outcomes
+ if(!list(outcomes,6)||!outcomes.every(row=>list(row,2)&&typeof row[0]==='string'&&row[0].trim()&&count(row[1]))||
+    new Set(outcomes.map(r=>r[0])).size!==6||!outcomes.some(r=>r[0]==='Balloons')||
+    outcomes.reduce((sum,row)=>sum+row[1],0)!==100)
+    throw Error('Closed case percentages could not be verified.')
+ return data
+}
+
 function mountSignalLab(host){
 
 const $=id=>host.querySelector('#'+id)
 const total=values=>values.reduce((sum,value)=>sum+value,0)
 
 async function loadSnapshot(retry=false){
- const response=await fetch('./data/signal-lab.json',retry?{cache:'reload'}:{})
- if(!response.ok)throw Error('Snapshot request failed (HTTP '+response.status+').')
- const data=await response.json()
- if(data.schemaVersion!==1)throw Error('Unsupported snapshot version.')
- const validCounts=values=>Array.isArray(values)&&values.length===24&&
-  values.every(value=>Number.isInteger(value)&&value>=0)
- const days=Array.from($('day').options,option=>data.civilian.days[option.value])
- if(!days.every(day=>day?.length===3&&day.every(pair=>pair.length===2&&pair.every(validCounts)))||
-   total(data.aaro.outcomes.map(row=>row[1]))!==100){
-  throw Error('Snapshot totals or required series are invalid.')
- }
- return data
+ const data=await ObservatoryRuntime.read('./data/signal-lab.json','json',retry?{cache:'reload'}:{})
+ return verifySignalSnapshot(data,Array.from($('day').options,option=>option.value))
 }
 
 // Verify each public batch separately from the civilian aggregates.
@@ -244,22 +285,27 @@ $('reveal').onclick=()=>{
 }
 $('again').onclick=()=>{$('answer').hidden=true;$('guessbox').hidden=false;$('guess').focus()}
 }
-function load(){
-$('load-status').textContent='Loading Signal Lab…'
-loadSnapshot().then(data=>{
+function load(retry=false){
+const status=$('load-status')
+status.textContent='Loading Signal Lab…'
+loadSnapshot(retry).then(data=>{
  start(data)
- $('load-status').hidden=true
+ status.hidden=true
+ if(retry&&!host.hidden)host.querySelector('nav [aria-pressed=true]')?.focus({preventScroll:true})
 }).catch(error=>{
- const status=$('load-status')
  status.textContent=error instanceof SyntaxError?'The Signal Lab snapshot could not be read.':error.message
- const retry=document.createElement('button')
- retry.type='button'
- retry.textContent='Reload Signal Lab'
- retry.onclick=load
- status.append(' ',retry)
+ const button=document.createElement('button')
+ button.type='button'
+ button.textContent='Reload Signal Lab'
+ button.onclick=()=>load(true)
+ status.append(' ',button)
+ if(retry&&!host.hidden)button.focus({preventScroll:true})
 })
 
 }
 load()
 }
-if(document.querySelector('main.lab'))mountSignalLab(document.querySelector('main.lab'));
+if(document.querySelector('main.lab')&&typeof ObservatoryRuntime!=='undefined'&&!ObservatoryRuntime.failed){
+ mountSignalLab(document.querySelector('main.lab'))
+ ObservatoryRuntime.ready()
+}

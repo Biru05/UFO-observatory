@@ -371,9 +371,8 @@ const mountTimeMachine=(()=>{
   const status=panel.querySelector('#tm-status')
   status.textContent='Preparing historical counts…'
   try{
-   const response=await fetch('./data/time-machine.json',{integrity:'sha256-0nmFt85jlhiurWliqdKkGDQZzyNBPOOT/Md8BVIL5Fg='})
-   if(!response.ok)throw Error()
-   const data=prepare(await response.json(),snapshot.sources.nuforc.sha256)
+   const raw=await ObservatoryRuntime.read('./data/time-machine.json','json',{integrity:'sha256-0nmFt85jlhiurWliqdKkGDQZzyNBPOOT/Md8BVIL5Fg='})
+   const data=prepare(raw,snapshot.sources.nuforc.sha256)
    install(panel,data,getReleases)
    panel.querySelector('#tm-ready').hidden=false;status.hidden=true
   }catch{

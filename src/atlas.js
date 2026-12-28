@@ -10,9 +10,8 @@ const EarthAtlas=(()=>{
   async function loadDirectory(){
     if(!directory)directory=(async()=>{
       const path=asset('cities.bin');
-      const r=await fetch(path.startsWith('data:')?path:path+'?v=8.5');
-      if(!r.ok)throw Error('City directory unavailable');
-      const stream=new Response(new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip')));
+      const bytes=await ObservatoryRuntime.read(path.startsWith('data:')?path:path+'?v=8.5','arrayBuffer');
+      const stream=new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')));
       const rows=await stream.json();
       if(!Array.isArray(rows)||!rows.length||rows.some(row=>!Number.isInteger(row[5])))throw Error('Invalid city directory');
       const names=new Map();

@@ -186,3 +186,14 @@ body:before {opacity:.37}
   .nav .active,.lab nav button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
   .aurora-toggle[aria-pressed=true]:before {background:Highlight;forced-color-adjust:none}
 }
+
+/* Plain HTML remains usable when a first-load script is missing. */
+#launch {
+  display:grid;gap:12px;max-width:32rem;margin:12vh auto;padding:26px;
+  border:1px solid var(--line);border-radius:18px;background:var(--glass);box-shadow:var(--edge);
+}
+#launch strong {font-size:1.3rem;font-weight:500}
+#launch span {color:var(--muted)}
+#launch a {justify-self:start;display:inline-flex;align-items:center;min-height:44px}
+#launch[data-failed] {border-color:#efc18499}
+@media(max-width:560px){#launch{margin:10vh 14px;padding:20px}}
