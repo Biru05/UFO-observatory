@@ -1,12 +1,13 @@
 // Each entry answers one question, suggests a small experiment and gives a limit.
 window.FieldGuide=(()=>{
  const notes={
-  start:['Where should I start?','Each report records what someone described. Several people can describe the same event.','Pick a source and change one filter at a time. Select a chart’s ⓘ for help. Close the guide at any time to try a step.','NUFORC collects public reports. The separate Kaggle sample is for practice. Adding the two totals would mix different collections.'],
+  start:['Where should I start?','Each report records what someone described. Several people can describe the same event.','Pick a source and change one filter at a time. Select a chart’s ⓘ for help. Close the guide at any time to try a step.','NUFORC collects public reports. Practice CSV requires a local copy of the original file. Adding the two totals would mix different collections.'],
   gallery:['What did people describe?','These illustrations explain words people use for shapes.','Open a card and compare its outline with another description.','A similar outline alone cannot identify an object.'],
   lab:['How do I test an idea?','Each tab asks a different question and uses the records named above it.','Choose an experiment. Change one setting and watch which numbers move.','Night Shift needs usable times. Other tabs can count reports without a usable hour, so totals can differ.'],
   evening:['Do reports cluster at night?','The outer mint ring shows how many reports fell between 8 pm and midnight as a share of all hours. The gold ring shows how much of a day those four hours take up.','Exclude evenings and see whether the busiest year changes. Restore all hours to compare again.','Four of 24 hours make up about 17% of a day. A larger share of reports in that window could reflect when people are outside.'],
   coverage:['Who is missing from the map?','The ring shows the percentage of reports without a usable country. It includes all countries for the selected dates and hours.','Inspect unmapped reports, then show all countries again.','A report can have a date even when its location is missing. That explains why a timeline can include more records than a map.'],
-  counts:['What do the cards count?','The total includes reports with and without a country marker. Peak year means the year with the most reports.','Compare the first total with the next two added together. Change the period and check again.','For local files, median duration is the middle of the usable times when sorted from shortest to longest. A dash means no usable value.'],
+  counts:['What do the cards count?','The total includes reports with and without a country marker. Peak year means the year with the most reports.','Compare the first total with the next two added together. Change the period and check again.','A tie means several years have the same highest count. The totals describe reports, which can include more than one account of an event.'],
+  localCounts:['What do the cards count?','The report total includes mapped and unmapped rows. Median duration is the middle time when you sort the usable durations from shortest to longest. With two middle times, it is their average.','Check the number of usable durations under the median. Compare it with the report count, then try a different shape.','Missing, invalid and non-positive durations are left out of the median. Those reports still count. A dash means no usable duration.'],
   sample:['What does the sample measure?','Each row is a practice record. Mean means average. One very long report can raise the average duration.','Check the Yes count and the total beneath it before changing the evidence filter.','The Yes share uses the group before that filter. A Yes flag or a high supplied score cannot verify a sighting.'],
   shapeTime:['When did this shape appear?','Each point counts records for one period.','Drag the slider or press an arrow key. Compare the selected point with its neighbour.','The sample is for practice. A peak describes these records and cannot establish a real change in sightings.'],
   shapeMap:['Where was this shape recorded?','Markers group the selected shape by country.','Choose a country in the list to see its count. Use Filter to apply that country and shape to the dashboard.','A marker represents the whole country. Its position cannot tell you where an individual report came from.'],
@@ -113,6 +114,11 @@ window.FieldGuide=(()=>{
   if(topic==='pair')return text('.earth-delta')
   if(topic==='time'||topic==='replay')return text('#tm-period')
   if(topic==='timeline'||topic==='shapeTime')return button.closest('.panel,.modal')?.querySelector('.scrubber')?.getAttribute('aria-valuetext')
+  if(topic==='localCounts'){
+   const median=text('.kpi:nth-child(4) strong')
+   const usable=text('.kpi:nth-child(4) small')
+   return median==='—'?usable:median+' median · '+usable
+  }
   if(topic==='counts'){
    const [total,mapped,missing]=Array.from(root.querySelectorAll('.kpi strong'),n=>n.textContent)
    if(missing)return mapped+' mapped + '+missing+' unmapped = '+total+' reports'

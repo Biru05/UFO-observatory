@@ -1,7 +1,7 @@
 /* CSV parsing and validation run in a disposable worker. Only validated rows
    return in small batches. A browser that blocks workers uses the same parser. */
 const CsvEngine=(()=>{
- // This release pin applies only to the hosted sample. Local imports use their own schema.
+ // Identify the original practice file locally. A matching digest does not confer reuse rights.
  const sample=Object.freeze({rows:100000,integrity:'sha256-1ydcAwb0h2DcFrIseYbItgEETjzxbIjX5pHtmfFJqTQ='});
  function parse(text,options,progress){
   const {countries,shapes}=options;
@@ -56,7 +56,7 @@ const CsvEngine=(()=>{
   const required=['description','sighting_id','date','location','shape','evidence','duration_seconds','credibility_score'];
   const missing=required.filter(k=>!rows.columns.includes(k));
   if(missing.length)throw Error('Dataset is missing columns: '+missing.join(', '));
-  if(rows.length!==options.expectedRows)throw Error('The sample row count does not match this release. Retry the download.');
+  if(rows.length!==options.expectedRows)throw Error('The sample row count does not match this release. Check the file and try again.');
    const ids=new Set(),descriptions=new Set(),places=new Map(),shapeCounts=new Map(),dates=new Map();
    let first=null,last=null,lateDays=0;
    for(const [index,row] of rows.entries()){
@@ -108,6 +108,13 @@ const CsvEngine=(()=>{
  }
  const format=(label,n,total)=>label+(total?' · '+Math.floor(n*100/total)+'%':'…');
  async function read(file,options,notify){
+   if(!options.local){
+     notify('Checking the practice file on this device…');
+     if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or localhost to verify the practice file.');
+     const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+     const actual='sha256-'+btoa(String.fromCharCode(...new Uint8Array(digest)));
+     if(actual!==sample.integrity)throw Error('This is not the original practice CSV. Select the complete, unchanged file.');
+   }
    if(!options.local)options={...options,expectedRows:sample.rows};
    const fallback=async()=>parse(await file.text(),options,(...args)=>notify(format(...args)));
    if(!window.Worker)return fallback();

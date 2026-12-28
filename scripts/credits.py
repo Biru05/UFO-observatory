@@ -56,7 +56,7 @@ def directory():
         groups[group].append(f'<li><a href="{escape(url)}">{escape(title)}<span>{escape(host)}</span></a></li>')
     for name in sorted(groups):
         links = groups[name]
-        yield f'<details><summary>{name} · <span>{len(links)}</span></summary><ul>'
+        yield f'<details><summary data-category="{escape(name)}">{escape(name)} · <span>{len(links)}</span></summary><ul>'
         yield from links
         yield '</ul></details>'
 

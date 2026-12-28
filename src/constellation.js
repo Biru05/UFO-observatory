@@ -187,7 +187,7 @@ const EvidenceSky=(()=>{
    'Each point represents one catalogue entry, case, collection, or aggregate. The rings arrange them for reading. Distance and brightness do not measure confidence. A solid link can indicate an explicit index pairing, the same PDF, membership in an index, a cited reference or a reporting group within a month. Several files can repeat one account.',
    'Focused keeps shared topics from the archive descriptions and report patterns. All links adds 447 agency and area comparisons. Sources only removes all similarities. Trace path uses the fewest links under the selected rule. An agency or collection can connect unrelated records. The four entries with no listed agency remain searchable without linking them by the missing value.',
    'NUFORC contributes 106 groups of at least four reports with the same recorded date, state and shape, from 50,835 reports across the 50 states in 2000–2013. Groups match on date, or on a specific shape plus the same state or a gap of at most seven days. Unknown, other and unspecified labels do not match by shape. The monthly context includes every shape and smaller groups.',
-   'PURSUE Release 01 uses the 162-entry index. The Greer library, UK National Archives and university guides are separate sources. Open the references on individual records to review them online. The Kaggle demonstration sample is excluded.'
+   'PURSUE Release 01 uses the 162-entry index. The Greer library, UK National Archives and university guides are separate sources. Open the references on individual records to review them online. The local practice sample is excluded.'
   ]
   paras.forEach(t=>make(methods,'p','',t))
   function status(text=''){message.textContent=text;copied.hidden=true}

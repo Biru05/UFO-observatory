@@ -423,7 +423,7 @@ function createNightScene(host, motionEnabled) {
   parent.addEventListener('pointerleave',center);
   host.addEventListener('pointermove',event=>{if(expanded)follow(event)});
   host.addEventListener('pointerleave',center);
-  new ResizeObserver(resize).observe(host);
+  ObservatoryRuntime.observeSize(host,resize);
   new IntersectionObserver(([entry])=>{
     inFrame=entry.isIntersecting;
     sync();

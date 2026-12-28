@@ -50,5 +50,23 @@ const ObservatoryRuntime=(()=>{
     document.removeEventListener('DOMContentLoaded',fail);
     if(!failedBoot)note?.remove();
   }
-  return {read,ready,get failed(){return failedBoot}};
+  // Coalesce geometry changes. A write during observer delivery can enqueue
+  // another resize in the same rendering cycle, especially in a WebKit dialog.
+  function observeSize(node,render){
+    let frame=0;
+    const observer=new ResizeObserver(()=>{
+      if(frame)return;
+      frame=requestAnimationFrame(()=>{
+        frame=0;
+        if(node.isConnected)render();
+      });
+    });
+    observer.observe(node);
+    return {disconnect(){
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      frame=0;
+    }};
+  }
+  return {read,ready,observeSize,get failed(){return failedBoot}};
 })();

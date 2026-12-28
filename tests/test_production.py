@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from test_observatory import dashboard, expect
 import test_phase171
 import test_guide
+import practice_fixture as practice
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = {"nocturne.webp", "regions.png", "relief.webp"}
@@ -21,7 +22,7 @@ def cold_launch(engine):
         resources = page.evaluate("""() => performance.getEntriesByType('resource').map(e=>e.name)""")
         names = {Path(urlsplit(item).path).name for item in resources}
         images = names & IMAGES
-        assert 'ufo_sightings_1900_2024.csv' not in names
+        assert not any(name.endswith('.csv') for name in names)
         assert 'cities.bin' not in names
         print('BENCH',engine,'Night Shift',sorted(images),
               'image_bytes',sum((ROOT/'assets'/name).stat().st_size for name in images))
@@ -168,19 +169,15 @@ def interruptions(page):
 
 
 def sample(page):
-    url = "**/*.csv"
-    page.route(url,lambda route:route.fulfill(status=503))
-    page.get_by_role('button', name='Kaggle sample').click()
-    retry=page.get_by_role('button',name='Retry loading',exact=True)
-    for _ in range(2):
-        retry.click()
-        expect(retry).to_have_count(1)
-    page.get_by_role('button', name='Archive', exact=True).click()
-    expect(retry).to_have_count(1)
-    page.unroute(url)
-    retry.click()
-    expect(page.locator(".archive-records .status")).to_contain_text("100,000 matching",timeout=20000)
-    page.get_by_role('button', name='Overview',exact=True).click()
+    requests=[]
+    page.on('request',lambda r:requests.append((r.method,r.url)))
+    page.get_by_role('button',name='Practice CSV',exact=False).click()
+    dialog=page.get_by_role('dialog')
+    expect(dialog).to_contain_text('authorised copy')
+    with page.expect_file_chooser() as picker:
+        dialog.get_by_role('button',name='Choose practice CSV').click()
+    picker.value.set_files({'name':'practice.csv','mimeType':'text/csv','buffer':practice.data()})
+    expect(page.locator('.kpi strong').first).to_have_text('100,000',timeout=20000)
     # Hold the first yield of the new filter and check what a user can read.
     state=page.evaluate("""() => {
       let t=0;
@@ -192,9 +189,16 @@ def sample(page):
       } finally {delete performance.now}
     }""")
     assert state==[0,True],state
-    expect(page.locator(".kpi strong").first).to_have_text("12,543")
+    expect(page.locator(".kpi strong").first).to_have_text("12,576")
     expect(page.locator("[aria-busy=true]")).to_have_count(0)
-    print("PASS sample retry deduplication and pending totals")
+    page.get_by_role('button',name='Forget practice CSV').click()
+    expect(page.locator('.kpi strong').first).to_have_text('62,566')
+    expect(page.locator('.source-profile dd')).to_have_count(0)
+    page.get_by_role('button',name='Practice CSV',exact=False).click()
+    expect(dialog).to_contain_text('Choose practice CSV')
+    assert all(method=='GET' and not urlsplit(url).path.endswith('.csv')
+               and url.startswith(('blob:', 'http://127.0.0.1:')) for method,url in requests), requests
+    print("PASS local practice picker, no CSV fetch or upload, pending totals and forget")
 
 
 def missing_script(page):
@@ -218,6 +222,11 @@ def credits(engine):
         page.locator('.civil-filters select').first.select_option('UK')
         link = page.locator('.credits-bar a')
         assert page.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.endsWith('credits.html'))")
+        page.get_by_role('button', name='About this data').click()
+        shortcut = page.locator('.modal .credits-link')
+        expect(shortcut).to_have_attribute('href','./credits.html')
+        expect(shortcut).to_have_attribute('target','_blank')
+        page.keyboard.press('Escape')
         with page.expect_popup() as popup:
             link.click()
         credit = popup.value
@@ -226,6 +235,9 @@ def credits(engine):
         query = credit.get_by_role('searchbox')
         for width, height in [(320,740),(390,844),(844,390),(1280,900)]:
             credit.set_viewport_size({'width':width,'height':height})
+            for term,expected in [('133',0),('28',22),('NASA',16),('dvids',28)]:
+                query.fill(term)
+                expect(credit.locator('#links li:visible')).to_have_count(expected)
             query.fill('Skywatcher')
             expect(credit.locator('#links li:visible')).to_have_count(4)
             query.fill('1006119')
@@ -236,6 +248,7 @@ def credits(engine):
             credit.keyboard.press('Enter')
             expect(query).to_be_focused()
             expect(query).to_have_value('')
+            expect(credit.locator('#total')).to_have_text('220 source links')
             credit.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
             assert credit.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         assert credit.evaluate("performance.getEntriesByType('resource').every(r=>new URL(r.name).origin===location.origin)")
@@ -243,6 +256,8 @@ def credits(engine):
         expect(page.locator('.civil-filters select').first).to_have_value('UK')
         page.get_by_role('button', name='Classifications', exact=True).click()
         expect(link).to_be_visible()
+        expect(page.locator('.library h2')).to_have_count(7)
+        expect(page.locator('.library h3')).to_have_count(0)
         page.locator('.signal-link').click()
         expect(page.locator('.lab .credits-link')).to_have_attribute('href','./credits.html')
         page.goto(base+'Signal-Lab.html')
@@ -254,7 +269,7 @@ def run_production_checks(engine='chromium'):
     credits(engine)
     cold_launch(engine)
     smoke(engine)
-    with dashboard(False, engine=engine) as page:
+    with dashboard(False, engine=engine, fixture=True) as page:
         test_guide.run(page, expect)
     with dashboard(False, engine=engine) as page:
         test_phase171.night(page, expect)
@@ -263,7 +278,7 @@ def run_production_checks(engine='chromium'):
         with dashboard(False) as page:
             test_phase171.sample_and_shapes(page, expect)
         for test in [bad_snapshot, interruptions, sample, missing_script]:
-            with dashboard(False) as page:
+            with dashboard(False,fixture=test is sample) as page:
                 test(page)
 
 

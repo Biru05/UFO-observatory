@@ -67,7 +67,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <path d="M-90 -33C-263 -28 -237 45 0 42S263 -28 90 -33" stroke="#ffd399" stroke-width="1.6"/>
 <circle cx="141" cy="29" r="5" fill="#ffd399" stroke="none"/><circle cy="-128" r="3" fill="#a9f2dc"/>
 </g><path d="M338 48v24m-12-12h24M59 225v14m-7-7h14" stroke="#f9d8aa"/></svg>
-<span class="eyebrow">Project notes &nbsp; / &nbsp; 28 December 2026</span>
+<span class="eyebrow">Project notes &nbsp; / &nbsp; 29 December 2026</span>
 <h1>Credits, resources<br><em>&amp; acknowledgements</em></h1>
 <p>Thank you to the people who submitted reports, preserved records, documented places and built the tools behind this Observatory.</p>
 <p><strong>Independent and non-commercial.</strong> This project is for education, experimentation, technical exploration and portfolio demonstration. There is no intention to exploit it commercially.</p>
@@ -77,7 +77,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <div class="callout warn">
 <small>Before you reuse this work</small>
 <h2>Some permissions are unresolved</h2>
-<p>Credit and educational intent do not grant permission. The <a href="#nuforc">historical summaries</a> and <a href="#practice">practice CSV</a> need particular attention. Avoid copying or republishing them until permission is documented or the material is replaced. The existing dashboard already serves these files.</p>
+<p>Credit and educational intent do not grant permission. The dashboard publishes <a href="#nuforc">historical summaries</a> whose redistribution rights remain unresolved. Avoid sharing those files until the permitted scope is confirmed. The <a href="#practice">practice sample</a> now requires a file on your device.</p>
 <p>Creators and rights holders retain their rights in their work, names and trademarks. The project has no official affiliation or endorsement. A licence for one component applies only to that component. Follow the original terms for each item.</p>
 </div></section>
 <section id="data">
@@ -88,10 +88,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <p>NUFORC and its contributors supplied the historical reports. The project used an 80,332-row snapshot indexed by jason1966 on Hugging Face. Overview summarises 62,566 reports from 2000–2013. Signal Lab uses selected US counts, including groups by date, state and shape.</p>
 <p>NUFORC restricts redistribution of collections and substantial portions, including transformed versions. The mirror’s licence is unknown. Permission for these particular summaries remains unconfirmed. Witness narratives are excluded.</p>
 <p><a href="https://nuforc.org/">NUFORC</a> · <a href="https://nuforc.org/terms/">Terms</a> · <a href="https://huggingface.co/datasets/jason1966/NUFORC_ufo-sightings">Mirror metadata</a></p></article>
-<article class="warn" id="practice"><small>Original licence unknown</small>
-<h3>Practice sample · 1900–2024</h3>
-<p>The supplied <b>ufo_sightings_1900_2024.csv</b> contains 100,000 rows. The uploader identified <a href="https://www.kaggle.com/datasets">Kaggle</a> as the platform. The dataset page, author and redistribution grant have yet to be verified.</p>
-<p>One repeated description and no dates past the 28th suggest synthetic data. Use the sample to learn the controls. Its scores and evidence flags do not verify sightings.</p>
+<article id="practice"><small>Local import only · Original licence unknown</small>
+<h3>Practice CSV · 1900–2024</h3>
+<p>The original 100,000-row file was described as a <a href="https://www.kaggle.com/datasets">Kaggle</a> dataset. The exact listing, creator and redistribution terms remain unverified. A repeated description and unusual date patterns suggest it may be synthetic.</p>
+<p>Choose <b>Practice CSV</b> in the dashboard to open an authorised copy of <b>ufo_sightings_1900_2024.csv</b> on your device. The dashboard verifies the file locally. The current release does not supply it. Avoid sharing earlier copies without permission.</p>
 <p>Local CSVs are supplied by each visitor and processed in their browser. Use files you have permission to analyse.</p></article>
 <article><small>CC BY 4.0 · Selection and aggregation</small>
 <h3>Disclosure Archives</h3>
@@ -137,12 +137,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <p><a href="https://www.python.org/">Python</a> scripts prepare the snapshots. The <a href="https://scipy.org/">SciPy</a> community supplies the <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html">exact binomial test</a> and <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.fisher_exact.html">Fisher’s exact test</a>. Pattern Radar uses <a href="https://doi.org/10.1080/01621459.1927.10502953">Edwin B. Wilson’s interval</a> and <a href="https://www.jstor.org/stable/4615733">Sture Holm’s correction</a> for multiple comparisons. These references explain the methods. The results describe reports and cannot establish their cause.</p></details>
 </section>
 <section id="directory"><h2>05 &nbsp; Source directory</h2>
-<p>Find the source behind a chart, document or recording. A listing records where the project points. It does not verify current availability, ownership or accuracy. External sites have their own terms.</p>
+<p>Search the directory by name, category, website or file ID. See the sections above for additional software credits and licences. A listing records where the project points. It does not verify current availability, ownership or accuracy. External sites have their own terms.</p>
 <div class="search" hidden><label for="query">Search links</label><input type="search" id="query" placeholder="Try NASA, Haines or Skywatcher"><button type="button" id="clear">Clear</button></div>
 <p id="total" role="status"></p>
 <div id="links">
 <!-- directory start -->
-<details><summary>DVIDS video and audio · <span>28</span></summary><ul>
+<details><summary data-category="DVIDS video and audio">DVIDS video and audio · <span>28</span></summary><ul>
 <li><a href="https://www.dvidshub.net/video/1006056">Department of War · DOW-UAP-PR19, Unresolved UAP Report, Middle East, May 2022 · 1006056<span>www.dvidshub.net</span></a></li>
 <li><a href="https://www.dvidshub.net/video/1006059">Department of War · DOW-UAP-PR21, Unresolved UAP Report, Iraq, May 2022 · 1006059<span>www.dvidshub.net</span></a></li>
 <li><a href="https://www.dvidshub.net/video/1006060">Department of War · DOW-UAP-PR22, Unresolved UAP Report, Syria, July 2022 · 1006060<span>www.dvidshub.net</span></a></li>
@@ -172,7 +172,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <li><a href="https://www.dvidshub.net/video/1006119">NASA · NASA audio · Gemini VII, December 1965 · 1006119<span>www.dvidshub.net</span></a></li>
 <li><a href="https://www.dvidshub.net/video/1006159">Department of War · DOW-UAP-PR43, Unresolved UAP Report, Africa, 2025 · 1006159<span>www.dvidshub.net</span></a></li>
 </ul></details>
-<details><summary>Disclosure Archives releases and data · <span>10</span></summary><ul>
+<details><summary data-category="Disclosure Archives releases and data">Disclosure Archives releases and data · <span>10</span></summary><ul>
 <li><a href="https://disclosurearchives.com/data">data<span>disclosurearchives.com</span></a></li>
 <li><a href="https://disclosurearchives.com/events/pursue-release-01-may-2026">pursue release 01 may 2026<span>disclosurearchives.com</span></a></li>
 <li><a href="https://disclosurearchives.com/events/pursue-release-02-may-2026">pursue release 02 may 2026<span>disclosurearchives.com</span></a></li>
@@ -184,7 +184,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <li><a href="https://disclosurearchives.com/events/pursue-release-08-november-2026">pursue release 08 november 2026<span>disclosurearchives.com</span></a></li>
 <li><a href="https://disclosurearchives.com/events/pursue-release-09-december-2026">pursue release 09 december 2026<span>disclosurearchives.com</span></a></li>
 </ul></details>
-<details><summary>Greer library and records · <span>23</span></summary><ul>
+<details><summary data-category="Greer library and records">Greer library and records · <span>23</span></summary><ul>
 <li><a href="https://drstevengreer.com/document-category/disclosure-documents/">disclosure documents<span>drstevengreer.com</span></a></li>
 <li><a href="https://drstevengreer.com/document-category/dr-greer-papers/">dr greer papers<span>drstevengreer.com</span></a></li>
 <li><a href="https://drstevengreer.com/document-category/interviews-with-dr-greer/">interviews with dr greer<span>drstevengreer.com</span></a></li>
@@ -209,7 +209,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <li><a href="https://drstevengreer.com/evidence-docs/witness-testimony/">witness testimony<span>drstevengreer.com</span></a></li>
 <li><a href="https://drstevengreer.com/photos/">photos<span>drstevengreer.com</span></a></li>
 </ul></details>
-<details><summary>Institutions, terms and research · <span>22</span></summary><ul>
+<details><summary data-category="Institutions, terms and research">Institutions, terms and research · <span>22</span></summary><ul>
 <li><a href="https://archives.library.rice.edu/repositories/2/resources/1404">Haines · Rice University<span>archives.library.rice.edu</span></a></li>
 <li><a href="https://archiveswest.orbiscascade.org/ark:/80444/xv847688">Haines · University of Wyoming<span>archiveswest.orbiscascade.org</span></a></li>
 <li><a href="https://cdn.nationalarchives.gov.uk/documents/ufo-transcript-aug-09.pdf">ufo transcript aug 09.pdf<span>cdn.nationalarchives.gov.uk</span></a></li>
@@ -233,7 +233,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · copyright<span>www.openstreetmap.org</span></a></li>
 <li><a href="https://wyominghistoryday.org/index.php/theme-topics/collections/richard-f-haines">richard f haines<span>wyominghistoryday.org</span></a></li>
 </ul></details>
-<details><summary>PURSUE documents and images · <span>133</span></summary><ul>
+<details><summary data-category="PURSUE documents and images">PURSUE documents and images · <span>133</span></summary><ul>
 <li><a href="https://www.war.gov/News/Releases/Release/Article/4499305/department-of-war-publishes-second-release-of-unidentified-anomalous-phenomena/">department of war publishes second release of unidentified anomalous phenomena<span>www.war.gov</span></a></li>
 <li><a href="https://www.war.gov/UFO/release/01/">Release 01 · official portal<span>www.war.gov</span></a></li>
 <li><a href="https://www.war.gov/medialink/ufo/release_1/059uap00011.pdf">Department of State · State Department UAP Cable 3, Tbilisi, Georgia, October 30, 2001<span>www.war.gov</span></a></li>
@@ -368,7 +368,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <li><a href="https://www.war.gov/medialink/ufo/release_1/western_us_event_slides_5.08.2026.pdf">Department of War · Western US Event<span>www.war.gov</span></a></li>
 <li><a href="https://www.war.gov/serve-from-netstorage/News/Releases/Release/Article/4480582/department-of-war-releases-unidentified-anomalous-phenomena-files-in-historic-t/index.html">Release 01 · announcement<span>www.war.gov</span></a></li>
 </ul></details>
-<details><summary>YouTube references · <span>4</span></summary><ul>
+<details><summary data-category="YouTube references">YouTube references · <span>4</span></summary><ul>
 <li><a href="https://www.youtube.com/watch?v=2VN3omlVqxk">Skywatcher · Tetra, Blob and Bright Star<span>www.youtube.com</span></a></li>
 <li><a href="https://www.youtube.com/watch?v=3IBIJk2Pirk">Skywatcher · Tic Tac and Beam<span>www.youtube.com</span></a></li>
 <li><a href="https://www.youtube.com/watch?v=735HfB84O54">Skywatcher · Cylinder<span>www.youtube.com</span></a></li>
@@ -383,9 +383,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);font-size:.85r
 <script>
 const query=document.querySelector('#query')
 const groups=Array.from(document.querySelectorAll('#links details'))
-const rows=groups.map(group=>Array.from(group.querySelectorAll('li'),item=>({
- item,search:(item.textContent+' '+item.querySelector('a').href+' '+group.querySelector('summary').textContent).toLowerCase()
-})))
+// Search stable names and URLs. The live count badge is presentation only.
+const rows=groups.map(group=>{
+ const category=group.querySelector('summary').dataset.category
+ return Array.from(group.querySelectorAll('li'),item=>({
+  item,search:[item.textContent,item.querySelector('a').href,category].join(' ').toLowerCase()
+ }))
+})
 function filter(){
  const term=query.value.trim().toLowerCase()
  let count=0
