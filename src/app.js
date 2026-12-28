@@ -261,7 +261,7 @@ function pageHeading(){
  // Compact view belongs to Overview. It must never hide another page's title.
  shell.classList.toggle('fold-scene',overview&&folded);
  hero.dataset.page=S.page;
- if(guideButton)window.FieldGuide.topic(guideButton,gallery?'gallery':overview?'start':'archive');
+ if(guideButton)window.FieldGuide.topic(guideButton,gallery?'gallery':overview?'start':'records');
  hero.classList.toggle('compact',!overview);
  filters.hidden=gallery||S.source!=='sample';
  sourceBox.hidden=filters.hidden;
@@ -395,7 +395,7 @@ async function refresh(){
   if(v===S.version){view.classList.remove('loading');view.removeAttribute('aria-busy')}
  }
 }
-function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);el('h2','',title,t);el('div','tiny',subtitle,t);window.FieldGuide?.panel(hdr,title);return {p,hdr}}
+function panel(title,subtitle,parent){let p=el('section','glass panel',undefined,parent),hdr=el('div','panel-head',undefined,p),t=el('div','',undefined,hdr);const heading=el('h2','',title,t);el('div','tiny',subtitle,t);window.FieldGuide?.panel(heading,title);return {p,hdr}}
 function chartBase(p){let box=el('div','chart',undefined,p);let g=svg('svg',{viewBox:'0 0 640 230',role:'img'},box);return g}
 function accessible(g,label){g.setAttribute('aria-label',label);let t=svg('title',{},g);t.textContent=label}
 function titleMark(n,t){let s=svg('title',{},n);s.textContent=t}
@@ -611,7 +611,7 @@ let grid=el('div','grid primary',undefined,view);expandable('Sample records over
 let section=panel('Reported shapes','Select a shape to inspect its reports',view);let cards=el('div','cards',undefined,section.p);shapes.forEach((s,i)=>{let r=c.byShape.find(r=>value(r,'Shape')===s),v=r?num(r,'Reports'):0;let b=btn('',()=>focusShape(s),cards,'glass shape-card');signature(s,b);el('h3','',s,b);el('strong','',fmt(v),b);let track=el('div','mini-track',undefined,b);el('span','',undefined,track).style.width=(n?v/n*100:0)+'%';el('p','',pct(v,n)+' of filtered reports',b);b.disabled=S.shape!=='All'&&S.shape!==s;el('span','tiny',b.disabled?'EXCLUDED BY SHAPE FILTER':'Inspect shape',b)});
 let lower=el('div','grid',undefined,view);lower.style.marginTop='16px';expandable('Shape share','Selection vs full sample',(p,r)=>overviewUI.shapeBaseline(p,r,S.fileShapes,n,S.rows.length),c.byShape,lower);expandable('Scores in the dataset','REPORT COUNTS · ONE-POINT BANDS',histogram,c.scores,lower);
 el('p','notice','The sample covers country-level records only. Compare the independent sources in Signal Lab to explore reporting patterns.',view)}
-function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);el('h2','',title,body);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
+function modal(title,render){closeModal();let previous=document.activeElement,back=el('div','modal-backdrop',undefined,document.body),body=el('section','modal',undefined,back);body.setAttribute('role','dialog');body.setAttribute('aria-modal','true');body.setAttribute('aria-label',title);let close=btn('Close',closeModal,body,'close');el('div','eyebrow',S.page==='Classifications'?'Skywatcher reference':S.source==='sample'?'Unverified sample':S.source==='local'?'Local CSV':'NUFORC · Civilian reports',body);const heading=el('h2','',title,body);window.FieldGuide?.panel(heading,title);S.modal={back,previous};back.onclick=e=>{if(e.target===back)closeModal()};body.onkeydown=e=>{if(e.key==='Escape')closeModal();if(e.key==='Tab'){let ns=Array.from(body.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(node=>node.getClientRects().length);let first=ns[0],last=ns[ns.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.body.style.overflow='hidden';close.focus();render(body);return body}
 function closeModal(){if(S.modal){disposeVisualsWithin(S.modal.back);S.modal.back.remove();S.modal.previous?.focus();S.modal=null;document.body.style.overflow=''}}
 async function focusShape(s){
  const version=S.version;

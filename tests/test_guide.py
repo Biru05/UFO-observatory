@@ -1,39 +1,147 @@
-"""The guide follows the visible charts without changing the selection."""
+"""Browser regressions for contextual help. Run from test_production.py or directly."""
 def run(page, expect):
     base = page.url
     sheet = page.locator('.fg-sheet')
-    for width in (320, 1280):
-        page.set_viewport_size({'width': width, 'height': 760})
+    tip = page.get_by_role('tooltip')
+    key = page.keyboard.press
+    guide = page.locator('.masthead .fg-guide')
+    def topic(name):
+        return page.locator('[data-topic="'+name+'"]:visible')
+
+    def fits():
+        assert sheet.evaluate("""e=>{
+            const r=e.getBoundingClientRect()
+            return e.scrollWidth<=e.clientWidth+1 && r.x>=0 && r.right<=innerWidth+1 &&
+              r.top>=0 && r.bottom<=innerHeight+1
+        }""")
+        assert page.evaluate('document.body.scrollWidth<=innerWidth')
+
+    def check(name):
+        button = topic(name)
+        expect(button).to_have_count(1, timeout=15000)
+        expect(button).to_have_attribute('aria-haspopup', 'dialog')
+        assert button.get_attribute('aria-description')
+        assert button.evaluate('b=>b.offsetWidth>=24 && b.offsetHeight>=24')
+        button.click()
+        expect(sheet.locator('h2')).to_be_focused()
+        expect(sheet.locator('summary')).to_be_visible()
+        fits()
+        key('Escape')
+        expect(sheet).to_have_count(0)
+        expect(button).to_be_focused()
+
+    for width, height in [(320,740),(390,844),(844,390),(1280,900)]:
+        page.set_viewport_size({'width':width,'height':height})
         expect(page.locator('.kpi strong').first).to_have_text('62,566')
-        link = page.locator('.masthead .fg-guide')
-        link.focus()
-        page.keyboard.press('Enter')
+        guide.focus()
+        key('Enter')
         expect(sheet).to_contain_text('Where should I start')
+        expect(tip).to_have_count(0)
         sheet.locator('summary').click()
         expect(sheet.locator('details p')).to_be_visible()
+        fits()
         sheet.locator('.fg-next').click()
         expect(sheet).to_contain_text('mint ring')
-        assert sheet.evaluate('e=>e.scrollWidth <= e.clientWidth')
+        expect(sheet.locator('.fg-example')).to_contain_text('62,566')
+        fits()
         sheet.get_by_text('← Back').click()
-        page.keyboard.press('Escape')
+        key('Escape')
         expect(sheet).to_have_count(0)
-        expect(link).to_be_focused()
-        page.locator('[data-topic=timeline]').first.click()
-        expect(sheet).to_contain_text('slider')
-        sheet.get_by_text('Close ×').click()
+        expect(guide).to_be_focused()
+        check('timeline')
         expect(page.locator('.kpi strong').first).to_have_text('62,566')
-    for route in ('#signal-lab', 'Signal-Lab.html'):
+
+    guide.hover()
+    expect(tip).to_contain_text('Each report')
+    key('Escape')
+    expect(tip).to_have_count(0)
+    page.mouse.move(0,0)
+    guide.focus()
+    key('Tab')
+    key('Shift+Tab')
+    expect(tip).to_be_visible()
+    key('Escape')
+    expect(guide).to_be_focused()
+    key('Enter')
+    for _ in range(6):
+        key('Tab')
+        assert sheet.evaluate("e=>e.contains(document.activeElement)")
+    key('Escape')
+
+    page.locator('.civil-filters select').first.select_option('Canada')
+    expect(page.locator('.kpi strong').first).to_have_text('2,456')
+    for name in ('counts','globe','changes'):
+        check(name)
+    guide.click()
+    for _ in range(12):
+        sheet.locator('.fg-next').click()
+        if not sheet.count():
+            break
+    expect(sheet).to_have_count(0)
+    expect(page.locator('.civil-filters select').first).to_have_value('Canada')
+    expect(page.locator('.kpi strong').first).to_have_text('2,456')
+    page.get_by_role('button',name='Expand reporting timeline').click()
+    page.locator('.modal .fg-button').click()
+    expect(sheet.locator('.fg-example')).to_contain_text('reports')
+    key('Escape')
+    expect(page.locator('.modal')).to_be_visible()
+    key('Escape')
+
+    page.get_by_role('button',name='Atlas',exact=True).click()
+    check('atlas')
+    expect(page.locator('.atlas')).to_be_visible()
+    key('Escape')
+    page.locator('.pr-banner').click()
+    for i, name in enumerate(('release','files','library','trails')):
+        page.locator('.pr-tabs button').nth(i).click()
+        check(name)
+    key('Escape')
+    expect(page.locator('.kpi strong').first).to_have_text('2,456')
+    page.get_by_role('button',name='Archive',exact=True).click()
+    check('archive')
+    page.locator('.signal-link').click()
+    check('night')
+    page.locator('#home').click()
+    expect(page.locator('.civil-filters select').first).to_have_value('Canada')
+    page.get_by_role('button',name='Overview',exact=True).click()
+    page.get_by_role('button',name='Kaggle sample').click()
+    expect(page.locator('.baseline-row')).to_have_count(5,timeout=20000)
+    filters = page.locator('.filters select')
+    filters.nth(0).select_option('India')
+    filters.nth(1).select_option('Disc')
+    expect(page.locator('.kpi strong').first).to_have_text('2,491')
+    for name in ('sample','shapes','share','scores'):
+        check(name)
+    page.get_by_role('button',name='Archive',exact=True).click()
+    page.get_by_role('button',name='Next →',exact=True).click()
+    check('rows')
+    expect(page.locator('.archive-records .status')).to_contain_text('41–80')
+    expect(filters.nth(0)).to_have_value('India')
+    expect(filters.nth(1)).to_have_value('Disc')
+    page.get_by_role('button',name='Classifications',exact=True).click()
+    check('gallery')
+    print('PASS guide keyboard, dialogs, tour, filters, archive position and mobile layouts')
+
+    for route,width in (('#signal-lab',360),('Signal-Lab.html',1280)):
+        page.set_viewport_size({'width':width,'height':800})
         page.goto(base+route)
         page.locator('#evening').check()
-        page.locator('[data-topic=night]').click()
+        topic('night').click()
         expect(sheet).to_contain_text('Gold bars')
         sheet.locator('.fg-next').click()
         expect(sheet).to_contain_text('Each button is one year')
-        page.keyboard.press('Escape')
+        key('Escape')
         expect(page.locator('#evening')).to_be_checked()
-        for i, name in enumerate(('night','vault','closed','radar','time','graph','what')):
+        for i, names in enumerate(('night repeat','vault','closed','radar states annual hours test',
+                                    'time replay','graph','what monthly map removed')):
             page.locator('.lab > nav button').nth(i).click()
-            page.locator('[data-topic='+name+']').click()
-            expect(sheet.locator('summary')).to_be_visible()
-            page.keyboard.press('Escape')
-    print('PASS guide, keyboard, responsive widths, both Lab routes and all experiments')
+            for name in names.split():
+                check(name)
+            check('lab')
+    print('PASS both Lab entry points and all seven experiments')
+
+
+if __name__ == '__main__':
+    from test_observatory import dashboard, expect
+    with dashboard(False) as page:
+        run(page, expect)
