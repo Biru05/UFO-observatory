@@ -12,7 +12,7 @@ The **Credits & acknowledgements** footer links to the source websites. See the 
 
 - Header controls wrap when the text size increases. Classifications uses second-level headings for each shape. Diagram and sky resizing waits for the next animation frame to avoid changing layout while the browser is delivering resize notifications.
 - In **Local CSV**, open the Reports guide to see the median for the selected records. Missing, non-positive and invalid durations are excluded from that calculation. Public reports retain the peak-year guide.
-- The Credits directory searches labels, source categories and URLs. Changing category counts cannot introduce matches. **About this data** opens Credits in a separate tab without losing filters.
+- The Credits directory searches labels, source categories and URLs. Changing category counts cannot introduce matches. **About this data** shows the source notes and terms without changing filters.
 - **Practice data** opens the original 100,000 records on demand. The public snapshot contains the chart and archive fields. The original CSV, descriptions and airport distances are omitted. The source licence is still unverified.
 - The browser checks the snapshot digest and row count. Switching sources retains filters and archive position. Use **Open CSV** for a separate authorised file. Rebuild the snapshot with `python tools/prepare_practice.py /path/to/original.csv`.
 - The automated browser tests generate fictional input in memory and pin that fixture only for their test pages. Production rejects the fixture. Test data never replaces the original practice file in the dashboard.

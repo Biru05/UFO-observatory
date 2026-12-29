@@ -707,7 +707,7 @@ async function drawArchive(){
 
 window.addEventListener('error',e=>{status.textContent='App error: '+e.message});window.addEventListener('unhandledrejection',e=>{status.textContent='App error: '+(e.reason?.message||e.reason)});
 const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,modal,panel,line,expandable,
- releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,creditLink,closeModal,countries,shapes,acceptPractice,summary,overviewUI,folded:()=>folded,
+ releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,closeModal,countries,shapes,acceptPractice,summary,overviewUI,folded:()=>folded,
  change(){
   S.version++;S.archiveVersion=(S.archiveVersion||0)+1;
   status.textContent='';stamp.textContent='';view.classList.remove('loading');view.removeAttribute('aria-busy');

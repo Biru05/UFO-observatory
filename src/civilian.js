@@ -152,7 +152,6 @@ const CivilianExplorer = (()=>{
         }
         note('Practice data opens a separate sample of 100,000 records. The original listing and licence remain unverified.');
         note('Open CSV accepts an authorised scrubbed-format file with datetime (M/D/YYYY HH:MM), country, city, state, shape and duration (seconds). Local country markers support US, CA, GB, AU, DE, IN, BR and CN. City markers use separate location checks. Data stays in this page until forgotten or reloaded. No report text is published.');
-        ui.creditLink(p,'Credits, resources & acknowledgements ↗');
         for(const [label,url] of [['National UFO Reporting Center','https://nuforc.org/'],['Terms of use','https://nuforc.org/terms/']]){
           const a=el('a','civil-link',label+' ↗',p);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
         }
