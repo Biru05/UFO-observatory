@@ -4,7 +4,7 @@ A standalone interactive dashboard with animated UFO silhouettes, rotating dragg
 
 ## Credits, resources and acknowledgements
 
-The **Credits & acknowledgements** footer links to the source websites. Choose [All sources & licences](credits.html) for the full directory. The **Historical reports** tab uses the existing 2000–2013 summaries. The practice link opens the Kaggle dataset directory because the exact listing is unverified. The directory is static and uses native disclosure controls. Search runs on the page. Opening it in a new tab preserves the dashboard. For the audit and publication decisions, see [ATTRIBUTION.md](ATTRIBUTION.md). This independent, non-commercial portfolio project is for education, experimentation and technical exploration. No commercial exploitation is intended.
+The **Credits & acknowledgements** footer links to the source websites. See the [credits page](credits.html) for the full directory. The **Historical reports** tab uses the existing 2000–2013 summaries. The practice link opens the Kaggle dataset directory because the exact listing is unverified. The directory is static and uses native disclosure controls. Search runs on the page. Opening it in a new tab preserves the dashboard. For the audit and publication decisions, see [ATTRIBUTION.md](ATTRIBUTION.md). This independent, non-commercial portfolio project is for education, experimentation and technical exploration. No commercial exploitation is intended.
 
 **Rights review pending.** NUFORC restricts redistribution. The permitted scope of the historical summaries needs written clarification. See the [attribution register](ATTRIBUTION.md) before sharing the build or its data.
 
@@ -13,8 +13,8 @@ The **Credits & acknowledgements** footer links to the source websites. Choose [
 - Header controls wrap when the text size increases. Classifications uses second-level headings for each shape. Diagram and sky resizing waits for the next animation frame to avoid changing layout while the browser is delivering resize notifications.
 - In **Local CSV**, open the Reports guide to see the median for the selected records. Missing, non-positive and invalid durations are excluded from that calculation. Public reports retain the peak-year guide.
 - The Credits directory searches labels, source categories and URLs. Changing category counts cannot introduce matches. **About this data** opens Credits in a separate tab without losing filters.
-- **Practice CSV** opens your own authorised, unchanged original file. Choose **Practice CSV → Choose practice CSV** and select `ufo_sightings_1900_2024.csv` from this device. The site does not supply a copy. The existing historical charts and Signal Lab remain usable without it.
-- The app checks the file locally against the original SHA-256 and row count. Use HTTPS or localhost. Switching sources retains filters and Archive position. Select **Forget practice CSV** in practice mode or reload to clear it. **Open CSV** still accepts a separate authorised NUFORC-format file.
+- **Practice data** opens the original 100,000 records on demand. The public snapshot contains the chart and archive fields. The original CSV, descriptions and airport distances are omitted. The source licence is still unverified.
+- The browser checks the snapshot digest and row count. Switching sources retains filters and archive position. Use **Open CSV** for a separate authorised file. Rebuild the snapshot with `python tools/prepare_practice.py /path/to/original.csv`.
 - The automated browser tests generate fictional input in memory and pin that fixture only for their test pages. Production rejects the fixture. Test data never replaces the original practice file in the dashboard.
 
 ## Guided analytics and contextual help
@@ -36,7 +36,7 @@ Run `python tests/test_guide.py` with Playwright Chromium for targeted checks. T
 ## Phase 17.1 · Corrective hardening
 
 - In **Night Shift**, the year buttons keep their focus and use the current date and time exclusions. For August 8 with both exclusions, 2010 shows 2 reports against a nearby mean of 3.5.
-- **Practice CSV** checks the local file against the release digest and 100,000-row count in `src/csv-engine.js`. Failed checks preserve the current selection. NUFORC-format imports use their own schema validation.
+- **Practice data** checks the local file against the release digest and 100,000-row count in `src/csv-engine.js`. Failed checks preserve the current selection. NUFORC-format imports use their own schema validation.
 - Shape details use the same calculation version as the filtered dashboard. If processing pauses, a closed or superseded dialog cannot display stale totals.
 - Run `python tests/test_phase171.py` for the offline refresh checks. The release suite runs 224 year selections on each Lab entry point in Chromium, Firefox and WebKit. Chromium also checks incomplete and altered sample files, retry, all five shape cards during slow calculation, and closing and reopening a card.
 
@@ -76,7 +76,7 @@ Open **Signal Lab → What if?** from either entry point, or go directly to `#co
 
 ## Phase 12.6 · Reliable results and shared investigations
 
-- **Practice CSV** associates the Overview, Archive and Atlas totals with the active filters. An interrupted calculation restarts on return. Timeline and score labels adapt to the width of the chart. Drag the timeline slider for exact values.
+- **Practice data** associates the Overview, Archive and Atlas totals with the active filters. An interrupted calculation restarts on return. Timeline and score labels adapt to the width of the chart. Drag the timeline slider for exact values.
 - **Time Machine** keeps the Observed posting window in shared links. Try `#time-machine?clock=observed&state=US&year=2009&window=120` for 3,386 reports posted within 120 days. Reset returns to 30 days and 1,580 reports. Older links without a window use 30 days.
 - **Constellation** retains the requested investigation while assets load or retry. Open `#constellation?focus=issuer-department-of-war&links=sources&view=list` and search connections for PR31. Public lists show 20 connections per page. The graph still shows four or eight. The rule counts cover the full set. Search text stays off the URL. Select a row to share the record or switch to its graph page.
 - **Source review** covers Release 01 entries 159–161. September 2023 FBI serials 3, 4 and 5 point to filenames numbered 5, 3 and 4 respectively. The release browser and Constellation show warnings and link to the release index while the original paths remain in the snapshot. Verify each document heading before restoring direct links.
@@ -260,7 +260,7 @@ The default scene can be collapsed with **Compact view**. **Show scene** restore
 - **Country** uses the recorded code. The 7,156 rows without a country code are included in totals under Unspecified and excluded from Earth. Map shares use only the 55,410 mapped rows before filters. These points indicate countries, not individual sightings.
 - **Recorded time** splits 20:00–23:59 from all other times. No time-zone conversion is applied. A recorded 24:00 stays on its stated date outside that window. The evening indicator and Archive percentage use all hours under the active geography and date filters. The annual table reconciles the selection with mapped and unmapped counts.
 - **Period** compares two equal seven-year windows or the entire range. The five illustrated shape cards are a fixed full-window reference. Select one to compare its share of all reports across the two windows. Unknown is a source label.
-- **Practice CSV** reads a local file. Its evidence and credibility fields do not apply to NUFORC. Each source keeps its own filters for the page session. Refreshing starts on NUFORC.
+- **Practice data** loads a public snapshot. Its evidence and credibility fields do not apply to NUFORC. Each source keeps its own filters for the page session. Refreshing starts on NUFORC.
 - **Open CSV** reads a local scrubbed-format file you are authorised to use, up to 40 MiB. UTF-8 headers must include datetime, city, state, country, shape and duration (seconds). Dates use M/D/YYYY HH:MM. Invalid timestamps are skipped and counted. No event deduplication is attempted. Supported country codes are us, ca, gb, au, de, br, cn and in. Missing or unrecognised codes remain in totals and are omitted from country markers. Local rows use 1-based file ordinals, not official IDs. City names alone do not produce map markers. The duration median excludes blanks, malformed values and nonpositive seconds. Select **Forget CSV** to discard the file from the app. It is never sent to a server or stored by the app.
 - **Signal Lab**, **PURSUE** and **Greer library** retain their own scopes. Neither document counts nor experiment results add to reporting totals.
 
@@ -309,13 +309,13 @@ Third-party notices are in `src/vendor/NOTICE.txt`.
 
 ## Phase 5.5 · Sample quality
 
-Open **Data checks** in Overview or Archive after importing the practice file. The checks use the full file regardless of filters. It has 100,000 distinct IDs, one repeated description and zero dates on days 29–31. The interface highlights these patterns as possible signs of synthetic data. They do not establish its origin.
+Open **Data checks** in Overview or Archive after selecting Practice data. The checks use the full file regardless of filters. It has 100,000 distinct IDs, one repeated description and zero dates on days 29–31. The interface highlights these patterns as possible signs of synthetic data. They do not establish its origin.
 
 The loader requires nonblank descriptions, unique trimmed IDs and valid YYYY-MM-DD calendar dates within 1900–2024. It checks score bounds, nonnegative durations and supported categories. The footer gives the local session opening time, not an update date.
 
 ## Data sources and interpretation
 
-Practice mode in Overview and Archive uses the same locally imported CSV. It was described as a Kaggle dataset. Its exact listing, creator and redistribution licence remain unverified. The evidence KPI uses the selected country, shape and years as its denominator before filtering by evidence flag.
+Practice mode in Overview and Archive uses the same public practice snapshot. It was described as a Kaggle dataset. Its exact listing, creator and redistribution licence remain unverified. The evidence KPI uses the selected country, shape and years as its denominator before filtering by evidence flag.
 
 Signal Lab is available from the main navigation. It uses separate sources for each experiment: aggregated NUFORC reports, PURSUE index metadata and the Disclosure Archives release timeline, and historical AARO closed-case percentages. Each experiment explains its source and denominator. See `tools/prepare_signal_lab.py` for the aggregate calculations.
 

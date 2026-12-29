@@ -225,9 +225,6 @@ body:before {opacity:.37}
  .civil-filters{grid-template-columns:minmax(0,1fr)}
 }
 
-.practice-import .practice-name{display:block;color:var(--sand);font-size:.88em;overflow-wrap:anywhere}
-.practice-import button.origin-open{display:block;width:100%;min-height:46px;background:var(--lit);color:#052625;font-weight:650;border-radius:24px}
-body .practice-import a.credits-link{margin:8px auto 0;background:transparent;border-color:transparent;text-decoration:underline}
 @container observatory (max-width:18rem){
  .masthead .nav{gap:8px 14px;justify-content:space-evenly}
 }

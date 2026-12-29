@@ -564,7 +564,7 @@ def test_public_rollups(page):
     page.locator(".filters select").first.select_option("India")
     page.get_by_role("button",name="Historical reports",exact=True).click()
     expect(page.locator(".kpi strong").first).to_have_text("37,414")
-    page.get_by_role("button",name="Practice CSV",exact=True).click()
+    page.get_by_role("button",name="Practice data",exact=True).click()
     expect(page.locator(".kpi strong").first).to_have_text("12,576")
 
 

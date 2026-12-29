@@ -90,7 +90,7 @@ function sampleScope(){
  const current=sampleReady()?S.cache:{};
  return {
    state:S.sampleState||'loading',retry:refresh,
-   source:'Practice CSV',scope:[S.from+'–'+S.to,S.country==='All'?'All countries':S.country,S.shape==='All'?'All shapes':S.shape,S.evidence==='All'?'All flags':'Evidence '+S.evidence].join(' · '),
+   source:'Practice data',scope:[S.from+'–'+S.to,S.country==='All'?'All countries':S.country,S.shape==='All'?'All shapes':S.shape,S.evidence==='All'?'All flags':'Evidence '+S.evidence].join(' · '),
    counts:(current.locations||[]).map(r=>({name:r.Location,count:r.Reports})),
    n:current.totals?.Reports||0,filter:selectCountry
  };
@@ -281,7 +281,7 @@ const area=el('section','source-area',undefined,shell);
 area.setAttribute('aria-label','Source and reporting controls');
 const sourceBox=el('details','source-check',undefined,shell);
 const sourceToggle=el('summary','',undefined,sourceBox);
-el('strong','','Practice CSV',sourceToggle);
+el('strong','','Practice data',sourceToggle);
 const sourceWarning=el('span','','Unverified records',sourceToggle);
 el('span','source-more','Data checks',sourceToggle);
 const profile=el('div','source-profile',undefined,sourceBox);
@@ -305,7 +305,7 @@ function showProfile(rows,ids,descriptions,lateDays,places,first,last){
  }
  el('p','',places.size+' countries · '+first+' to '+last+'. '+(suspect?
  'One repeated description and no dates after the 28th suggest generated data. The origin remains unconfirmed.':''),profile);
- el('p','','This copy stays in the current tab. The uploader identified Kaggle as the source. The listing, creator and collection method remain unverified. Counts describe rows in this file. They cannot establish real-world sighting rates.',profile);
+ el('p','','The uploader identified Kaggle as the source. The listing, creator and collection method remain unverified. Counts describe rows in this file. They cannot establish real-world sighting rates.',profile);
  el('p','','“Yes” is a supplied flag. No supporting media or scoring method accompanies these rows. The score cannot establish whether a report is true.',profile);
  el('p','','Signal Lab, PURSUE and the Greer catalogue use separate sources. Their records are excluded from these totals.',profile);
  el('p','','Redistribution rights are unverified. Please check the original licence before sharing this sample.',profile);
@@ -317,13 +317,13 @@ function select(label,prop,opts){let l=el('label','',label,filters),s=el('select
 const controls={};controls.country=select('Country','country',['All',...countries]);controls.shape=select('Shape','shape',['All',...shapes]);controls.evidence=select('Evidence','evidence',['All','Yes','No']);
 ['from','to'].forEach((k,i)=>{let l=el('label','',i?'To':'From',filters),n=el('input','',undefined,l);n.type='number';n.min='1900';n.max='2024';n.value=S[k];n.setAttribute('aria-label',i?'End year':'Start year');controls[k]=n;n.onchange=()=>{let v=Number(n.value);if(!Number.isInteger(v)||v<1900||v>2024||(k==='from'&&v>S.to)||(k==='to'&&v<S.from)){n.value=S[k];status.textContent='Choose years between 1900 and 2024, with start before end.';return}S[k]=v;refresh()}});
 icon(btn('Reset filters',()=>{S.archivePosition=null;Object.assign(S,{country:'All',shape:'All',evidence:'All',from:1900,to:2024});Object.keys(controls).forEach(k=>controls[k].value=S[k]);refresh()},filters,'reset'),'Reset');
-let status=el('div','status','',shell);status.setAttribute('role','status');status.setAttribute('aria-live','polite');let view=el('div','',undefined,shell);let foot=el('footer','',undefined,shell);const attribution=el('span','','Practice CSV · Local file · Unverified origin',foot);let stamp=el('span','','',foot);
+let status=el('div','status','',shell);status.setAttribute('role','status');status.setAttribute('aria-live','polite');let view=el('div','',undefined,shell);let foot=el('footer','',undefined,shell);const attribution=el('span','','Practice data · Unverified origin',foot);let stamp=el('span','','',foot);
 function creditLink(parent,label,fragment=''){
  ObservatoryRuntime.resourceLink(parent,label,'./credits.html'+fragment,'credits-link');
 }
 ObservatoryRuntime.credits(shell);
 function rowYear(v){if(v instanceof Date)return v.getUTCFullYear();if(typeof v==='number'){if(v>=1900&&v<=2024)return v;return new Date(v).getUTCFullYear()}return Number(String(v).slice(0,4))}
-// Imported practice rows remain in this tab. Switching sources retains filters.
+// Loaded practice rows remain in this tab. Switching sources retains filters.
 function forgetPractice(){
  S.version++;
  S.archiveVersion=(S.archiveVersion||0)+1;
@@ -332,7 +332,7 @@ function forgetPractice(){
  for(const k of Object.keys(controls))controls[k].value=S[k];
  profile.replaceChildren();
  sourceBox.open=false;
- sourceWarning.textContent='Local file only';
+ sourceWarning.textContent='Practice sample';
 }
 function acceptPractice({rows,fileShapes,profile}){
  forgetPractice();
@@ -380,7 +380,7 @@ async function refresh(){
   const result=await aggregate(S,v);
   if(v!==S.version||S.source!=='sample'||key!==sampleKey(S))return;
   S.cache={...result,key};
-  stamp.textContent='Local practice CSV · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
+  stamp.textContent='Practice data · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
   status.textContent='';
   sampleState('ready');
  }catch(e){
@@ -600,7 +600,7 @@ function draw(){
  pageHeading();civil.sync();disposeVisualsWithin(view);[...nav.children].forEach(n=>{n.classList.toggle('active',n.textContent===S.page);n.setAttribute('aria-current',n.textContent===S.page?'page':'false')});view.textContent='';foot.hidden=S.page==='Classifications';
 if(S.page==='Classifications'){drawLibrary();return}
 if(S.source!=='sample'){civil.render();return}
-attribution.textContent='Practice CSV · '+(S.rows?fmt(S.rows.length)+' rows · ':'')+'Local file · Unverified origin';
+attribution.textContent='Practice data · '+(S.rows?fmt(S.rows.length)+' rows · ':'')+'Unverified origin';
 if(!sampleReady()){
  if(S.sampleState==='failed')btn('Retry',refresh,view,'sample-retry');
  return;
@@ -673,7 +673,7 @@ async function drawArchive(){
    const year=rowYear(r.date);
    return (scope.country==='All'||r.location===scope.country)&&(scope.shape==='All'||r.shape===scope.shape)&&(scope.evidence==='All'||r.evidence===scope.evidence)&&year>=scope.from&&year<=scope.to;
   });
-  status.textContent='';stamp.textContent='Local practice CSV · Opened '+S.loadedAt+' · '+scope.from+'–'+scope.to;
+  status.textContent='';stamp.textContent='Practice data · Opened '+S.loadedAt+' · '+scope.from+'–'+scope.to;
   const counts=new Map();rows.forEach(r=>counts.set(r.location,(counts.get(r.location)||0)+1));
   try{globe(mapPanel.p,Array.from(counts,([Location,Reports])=>({Location,Reports})))}catch(e){el('p','notice','Country globe unavailable: '+(e.message||e),mapPanel.p)}
   const scopeKey=JSON.stringify(scope);
@@ -707,7 +707,7 @@ async function drawArchive(){
 
 window.addEventListener('error',e=>{status.textContent='App error: '+e.message});window.addEventListener('unhandledrejection',e=>{status.textContent='App error: '+(e.reason?.message||e.reason)});
 const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,modal,panel,line,expandable,
- releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,creditLink,closeModal,countries,shapes,acceptPractice,forgetPractice,summary,overviewUI,folded:()=>folded,
+ releaseBanner,area,view,status,draw,scene,stamp,attribution,heading,kicker,creditLink,closeModal,countries,shapes,acceptPractice,summary,overviewUI,folded:()=>folded,
  change(){
   S.version++;S.archiveVersion=(S.archiveVersion||0)+1;
   status.textContent='';stamp.textContent='';view.classList.remove('loading');view.removeAttribute('aria-busy');
@@ -716,7 +716,7 @@ const civil=CivilianExplorer.create({S,el,svg,btn,fmt,pct,icon,kpi,signature,mod
     refresh();
     return;
   }
-  if(S.source==='sample')stamp.textContent='Local practice CSV · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
+  if(S.source==='sample')stamp.textContent='Practice data · Opened '+S.loadedAt+' · '+S.from+'–'+S.to;
   draw();
  }
 });

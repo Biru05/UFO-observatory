@@ -54,16 +54,19 @@ const CivilianExplorer = (()=>{
     const tabs=el('div','origin-tabs',undefined,row);
     tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Data source');
     const nu=btn('Historical reports',()=>choose('public'),tabs);
-    const sample=btn('Practice CSV',()=>{
+    const sample=btn('Practice data',async()=>{
       if(S.rows){choose('sample');return}
-      modal('Open a practice CSV',p=>{
-        p.classList.add('practice-import');
-        el('p','origin-copy','Open an authorised copy of the original 100,000-row sample. The exact Kaggle listing is unconfirmed.',p);
-        el('code','practice-name','ufo_sightings_1900_2024.csv',p);
-        el('p','origin-copy','The file is verified on this device. It stays in this tab until you forget it or reload. You can explore the historical charts without a file.',p);
-        btn('Choose practice CSV',()=>{ui.closeModal();file.click()},p,'origin-open');
-        ObservatoryRuntime.resourceLink(p,'Browse Kaggle datasets ↗',ObservatoryRuntime.kaggle,'credits-link');
-      },null,'Local import · Practice data');
+      const request=++version;
+      status.textContent='Loading 100,000 practice records…';
+      try{
+        const parsed=await CsvEngine.snapshot();
+        if(request!==version)return;
+        if(S.atlas){status.textContent='Close Atlas and select Practice data again.';return}
+        ui.acceptPractice(parsed);
+        choose('sample');
+      }catch{
+        if(request===version)status.textContent='Could not load the sample. Select Practice data to retry.';
+      }
     },tabs);
     const own=btn('Local CSV',()=>choose('local'),tabs);
     const file=el('input','',undefined,row);file.type='file';file.accept='.csv,text/csv';file.hidden=true;
@@ -77,11 +80,6 @@ const CivilianExplorer = (()=>{
     const purpose=el('span','',load.title,actions);purpose.id='csv-purpose';purpose.hidden=true;
     const remove=btn('Forget CSV',()=>{
       version++;local=null;file.value='';choose('public');
-    },actions);
-    const forgetSample=btn('Forget practice CSV',()=>{
-      ui.forgetPractice();
-      choose('public');
-      nu.focus();
     },actions);
     const foldFilters=btn('',()=>{
       foldFilters.setAttribute('aria-expanded',String(foldFilters.getAttribute('aria-expanded')!=='true'));
@@ -152,7 +150,7 @@ const CivilianExplorer = (()=>{
           note('Permission to redistribute these historical summaries remains unconfirmed. Check the source terms before reuse.');
           note('The Archive shows annual summaries here. Open an authorised CSV to browse individual rows. The practice sample, PURSUE and the Greer catalogue are separate collections.');
         }
-        note('Practice CSV opens a separate 100,000-row sample from your device. An unchanged, authorised copy is required. The original listing and licence remain unverified.');
+        note('Practice data opens a separate sample of 100,000 records. The original listing and licence remain unverified.');
         note('Open CSV accepts an authorised scrubbed-format file with datetime (M/D/YYYY HH:MM), country, city, state, shape and duration (seconds). Local country markers support US, CA, GB, AU, DE, IN, BR and CN. City markers use separate location checks. Data stays in this page until forgotten or reloaded. No report text is published.');
         ui.creditLink(p,'Credits, resources & acknowledgements ↗');
         for(const [label,url] of [['National UFO Reporting Center','https://nuforc.org/'],['Terms of use','https://nuforc.org/terms/']]){
@@ -163,10 +161,6 @@ const CivilianExplorer = (()=>{
     function sync(){
       area.hidden=S.page==='Classifications';
       own.hidden=!local;
-      sample.setAttribute('aria-label',S.rows?'Practice CSV':'Practice CSV · Open a local file');
-      if(S.rows)sample.removeAttribute('aria-haspopup');
-      else sample.setAttribute('aria-haspopup','dialog');
-      forgetSample.hidden=S.source!=='sample';
       remove.hidden=!local||S.source==='sample';
       info.hidden=S.source==='sample';
       load.hidden=S.source==='sample';
