@@ -141,5 +141,32 @@ const CsvEngine=(()=>{
      });
    }finally{worker?.terminate();URL.revokeObjectURL(url)}
  }
- return {read,sample};
+ // Seven bytes per original row. See tools/prepare_practice.py for the layout.
+ async function snapshot(){
+   const bytes=await ObservatoryRuntime.read('./data/practice.bin','arrayBuffer');
+   const digest=await crypto.subtle.digest('SHA-256',bytes);
+   const hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+   if(bytes.byteLength!==sample.rows*7||hex!=='597e6125ee40a7a7b91a82d04b3a5fcfa82c509adef447224f00b823f141037d')
+     throw Error('Incomplete sample');
+   const countries=['Australia','Brazil','Canada','China','Germany','India','UK','USA'];
+   const shapes=['Cylinder','Disc','Orb','Triangle','Unknown'];
+   const view=new DataView(bytes),dates=[],rows=[],places=new Map(),counts=new Map();
+   const epoch=Date.UTC(1900,0,1);
+   for(let i=0;i<sample.rows;i++){
+     if(i&&i%20000===0)await new Promise(resolve=>setTimeout(resolve,0));
+     const offset=i*7,day=view.getUint16(offset,true),flags=view.getUint8(offset+6);
+     const date=dates[day]??=new Date(epoch+day*86400000).toISOString().slice(0,10);
+     const location=countries[flags&7],shape=shapes[(flags>>3)&7];
+     places.set(location,(places.get(location)||0)+1);
+     counts.set(shape,(counts.get(shape)||0)+1);
+     rows.push({sighting_id:String(i+1),date,year:+date.slice(0,4),location,shape,
+       duration_seconds:view.getUint16(offset+2,true),evidence:flags&64?'Yes':'No',
+       credibility_score:view.getUint16(offset+4,true)/100});
+   }
+   rows.sort((a,b)=>a.date===b.date?b.sighting_id-a.sighting_id:a.date<b.date?1:-1);
+   const fileShapes=Array.from(counts,([Shape,Reports])=>({Shape,Reports})).sort((a,b)=>b.Reports-a.Reports);
+   // The pinned original has one distinct description and no dates after day 28.
+   return {rows,fileShapes,profile:[{size:rows.length},{size:1},0,places,rows[rows.length-1].date,rows[0].date]};
+ }
+ return {read,sample,snapshot};
 })();

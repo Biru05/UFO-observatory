@@ -101,7 +101,6 @@ const ObservatoryRuntime=(()=>{
       ['Skywatcher','https://skywatcher.ai/research/tetra'],
       ['D3.js','https://d3js.org/']
     ])resourceLink(links,name,url);
-    resourceLink(links,'All sources & licences ↗','./credits.html','credits-link');
     bar.append(heading,note,links);
     parent.append(bar);
   }

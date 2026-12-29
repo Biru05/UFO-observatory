@@ -171,12 +171,14 @@ def interruptions(page):
 def sample(page):
     requests=[]
     page.on('request',lambda r:requests.append((r.method,r.url)))
-    page.get_by_role('button',name='Practice CSV',exact=False).click()
-    dialog=page.get_by_role('dialog')
-    expect(dialog).to_contain_text('authorised copy')
-    with page.expect_file_chooser() as picker:
-        dialog.get_by_role('button',name='Choose practice CSV').click()
-    picker.value.set_files({'name':'practice.csv','mimeType':'text/csv','buffer':practice.data()})
+    tab=page.get_by_role('button',name='Practice data',exact=True)
+    assert not any('practice.bin' in r for r in page.evaluate("performance.getEntriesByType('resource').map(r=>r.name)"))
+    page.route('**/data/practice.bin',lambda r:r.fulfill(body=b'partial'))
+    tab.click()
+    expect(page.locator('.status').first).to_contain_text('retry')
+    expect(page.locator('.kpi strong').first).to_have_text('62,566')
+    page.unroute('**/data/practice.bin')
+    tab.click()
     expect(page.locator('.kpi strong').first).to_have_text('100,000',timeout=20000)
     # Hold the first yield of the new filter and check what a user can read.
     state=page.evaluate("""() => {
@@ -189,16 +191,16 @@ def sample(page):
       } finally {delete performance.now}
     }""")
     assert state==[0,True],state
-    expect(page.locator(".kpi strong").first).to_have_text("12,576")
+    expect(page.locator(".kpi strong").first).to_have_text("12,543")
     expect(page.locator("[aria-busy=true]")).to_have_count(0)
-    page.get_by_role('button',name='Forget practice CSV').click()
+    page.get_by_role('button',name='Historical reports',exact=True).click()
     expect(page.locator('.kpi strong').first).to_have_text('62,566')
-    expect(page.locator('.source-profile dd')).to_have_count(0)
-    page.get_by_role('button',name='Practice CSV',exact=False).click()
-    expect(dialog).to_contain_text('Choose practice CSV')
+    tab.click()
+    expect(page.locator('.kpi strong').first).to_have_text('12,543')
+    assert sum(url.endswith('practice.bin') for _,url in requests)==2
     assert all(method=='GET' and not urlsplit(url).path.endswith('.csv')
                and url.startswith(('blob:', 'http://127.0.0.1:')) for method,url in requests), requests
-    print("PASS local practice picker, no CSV fetch or upload, pending totals and forget")
+    print("PASS practice snapshot, retry, no CSV fetch or upload, pending totals and filter retention")
 
 
 def missing_script(page):
@@ -223,21 +225,19 @@ def credits(engine):
         tab = page.get_by_role('button', name='Historical reports', exact=True)
         expect(tab).to_have_attribute('aria-pressed','true')
         bar = page.locator('.credits-bar')
-        link = bar.locator('.credits-link')
+        expect(bar.locator('a')).to_have_count(7)
+        expect(bar.locator('a[href*="credits.html"]')).to_have_count(0)
         expect(bar.get_by_role('link',name='Kaggle datasets')).to_have_attribute('href','https://www.kaggle.com/datasets')
         assert bar.locator('a').evaluate_all("items=>items.every(a=>a.target==='_blank' && a.relList.contains('noopener') && !a.pathname.endsWith('.csv'))")
-        page.locator('.origin-tabs button').nth(1).click()
-        expect(page.get_by_role('link',name='Browse Kaggle datasets')).to_have_attribute('href','https://www.kaggle.com/datasets')
-        page.keyboard.press('Escape')
-        expect(tab).to_have_attribute('aria-pressed','true')
+        expect(page.get_by_role('button',name='Practice data',exact=True)).to_be_visible()
         assert page.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.endsWith('credits.html'))")
         page.get_by_role('button', name='About this data').click()
         shortcut = page.locator('.modal .credits-link')
         expect(shortcut).to_have_attribute('href','./credits.html')
         expect(shortcut).to_have_attribute('target','_blank')
-        page.keyboard.press('Escape')
         with page.expect_popup() as popup:
-            link.click()
+            shortcut.click()
+        page.keyboard.press('Escape')
         credit = popup.value
         expect(credit.locator('h1')).to_contain_text('acknowledgements')
         assert credit.evaluate("window.opener===null")
@@ -264,13 +264,13 @@ def credits(engine):
         credit.close()
         expect(page.locator('.civil-filters select').first).to_have_value('UK')
         page.get_by_role('button', name='Classifications', exact=True).click()
-        expect(link).to_be_visible()
+        expect(bar).to_be_visible()
         expect(page.locator('.library h2')).to_have_count(7)
         expect(page.locator('.library h3')).to_have_count(0)
         page.locator('.signal-link').click()
-        expect(page.locator('.lab .credits-link')).to_have_attribute('href','./credits.html')
+        expect(page.locator('.lab .credits-bar a')).to_have_count(7)
         page.goto(base+'Signal-Lab.html')
-        expect(page.locator('.lab .credits-link')).to_be_visible()
+        expect(page.locator('.lab .credits-bar a')).to_have_count(7)
         print('PASS credits navigation, search, keyboard, no third-party fetch, layouts and filter retention')
 
 
@@ -287,7 +287,7 @@ def run_production_checks(engine='chromium'):
         with dashboard(False) as page:
             test_phase171.sample_and_shapes(page, expect)
         for test in [bad_snapshot, interruptions, sample, missing_script]:
-            with dashboard(False,fixture=test is sample) as page:
+            with dashboard(False) as page:
                 test(page)
 
 
