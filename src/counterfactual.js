@@ -63,12 +63,12 @@ const Counterfactual=(()=>{
   const q=new URLSearchParams(hash.split('?')[1]||'')
   const state=q.get('state')||'US',month=q.get('month')||'7'
   const raw=q.get('omit')
-  const omit=raw===null?first:raw==='none'?[]:raw.split(',')
+  const omit=raw===null||raw==='none'?[]:raw.split(',')
   const validState=Object.hasOwn(names,state),validMonth=/^([1-9]|1[0-2])$/.test(month)
   const validRules=omit.every(key=>flags.includes(key))
   return {
    state:validState?state:'US',m:validMonth?Number(month)-1:6,
-   omit:validRules?flags.filter(key=>omit.includes(key)):first,
+   omit:validRules?flags.filter(key=>omit.includes(key)):[],
    warning:!validState||!validMonth||!validRules
   }
  }

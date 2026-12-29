@@ -90,7 +90,13 @@ def smoke(engine):
         page.locator(".signal-link").click()
         expect(page.locator("#ratio")).to_have_text("6.87×")
         page.locator("#cf-tab").click()
-        expect(page.locator("#cf-adjusted")).to_have_text("2,099", timeout=15000)
+        expect(page.locator("#cf-adjusted")).to_have_text("6,014", timeout=15000)
+        expect(page.locator('#cf-map-title')).to_have_text('July · 50 states')
+        expect(page.locator('a[href*="credits.html"]')).to_have_count(0)
+        page.wait_for_function('''() => {
+            const c=document.querySelector('#cf-earth')
+            return c.width > 0 && c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0
+        }''')
         page.locator("#home").click()
         expect(page.locator(".kpi strong").first).to_have_text("2,456")
         url = page.url.split('#')[0]
@@ -206,7 +212,7 @@ def sample(page):
 def missing_script(page):
     base=page.url
     for path,script,ready in (('', 'app.js','.kpi strong'),('Signal-Lab.html','signal-lab.js','#ratio')):
-        endpoint='**/src/'+script
+        endpoint='**/src/'+script+'*'
         page.route(endpoint,lambda route:route.abort())
         page.goto(base+path+'?partial-script')
         expect(page.locator('#launch')).to_contain_text('could not start')

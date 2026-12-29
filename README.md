@@ -25,7 +25,7 @@ The guide uses visible chart values and leaves filters, archive pages and experi
 
 ### Phase 18.1
 
-Coverage shows the all-country denominator alongside the ring. Its suggested action follows the selected country. In What If, the July example starts with two exclusions active. Clear exclusions to see July in first place, exclude July 4 to see third place, then exclude evenings to see seventh. Help follows the active rules, including on shared links.
+Coverage shows the all-country denominator alongside the ring. Its suggested action follows the selected country. What If opens with the full July totals and no exclusions. Select July across the US to apply the two-exclusion example. Clear exclusions to see July in first place, exclude July 4 to see third place, then exclude evenings to see seventh. Help follows the active rules, including on shared links.
 
 Opening help pauses Time Machine and its globe. Select Play to resume. Disclosed explains file batches, while Observed and Posted explain report dates. In the practice sample, open a shape for a separate two-step tour of its timeline and countries. Heading names and help controls are separate for keyboard and screen reader navigation.
 
@@ -59,7 +59,7 @@ The release proceeds directly from Phase 13. Statistical anomaly detection and t
 
 ## Phase 13 · Counterfactual Observatory
 
-Open **Signal Lab → What if?** from either entry point, or go directly to `#counterfactual`. The starting question is whether July still leads after removing July 4 and evenings. The experiment uses the same 50,835 NUFORC reports, 50 states and 2000–2013 observation dates as Pattern radar. Dashboard filters, uploaded reports and the practice sample stay separate.
+Open **Signal Lab → What if?** from either entry point, or go directly to `#counterfactual`. The opening map shows July across the US before any exclusions. The terrain preview and interactive globe share one projection, with circles drawn from the active counts. Select July across the US to check whether July still leads after removing July 4 and evenings. The experiment uses the same 50,835 NUFORC reports, 50 states and 2000–2013 observation dates as Pattern radar. Dashboard filters, uploaded reports and the practice sample stay separate.
 
 | US selection | July reports | July rank | Leading month |
 | --- | ---: | ---: | --- |

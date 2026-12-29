@@ -28,7 +28,20 @@ const createReportGlobe=(()=>{
   const paint=ObservatoryEarth.surface(earth,true)
   const note=control('map-note')
   let frame,texture,failed=false,points=[],selection='US',values={},scale=1,clock,drag
-  let camera={lon:-99,lat:39,zoom:1}
+  const home={lon:-99,lat:39,zoom:1}
+  let camera={...home}
+  const comparison=prefix==='cf'
+  const controls=host.querySelector('.tm-camera')
+  // This terrain-only plate uses the home projection at one radius per side.
+  // Draw actual scenario markers independently, even before the globe decodes.
+  const preview=comparison?new Image():null
+  if(preview){
+   preview.onload=()=>{if(!texture)request()}
+   preview.src='assets/us-terrain.webp'
+   controls.hidden=true
+   canvas.style.touchAction='auto'
+   canvas.style.cursor='default'
+  }
   let last='',pointer=null
   const hover=control('hover')
   function describe(){
@@ -41,7 +54,7 @@ const createReportGlobe=(()=>{
    hover.style.top=(p.y<52?p.y+18:p.y-48)+'px'
   }
   function draw(now){
-   if(!box.clientWidth||!texture)return
+   if(!box.clientWidth||!box.clientHeight||(!texture&&!comparison)||!scale)return
    if(tween){
     const t=clamp((now-tween.start)/tween.duration,0,1)
     if(t>=1||!moving())tween=null
@@ -53,19 +66,25 @@ const createReportGlobe=(()=>{
    if(!tween)shown=values
    const w=box.clientWidth,h=box.clientHeight
    const d=Math.min(devicePixelRatio||1,2)
-   const key=[w,h,camera.lon,camera.lat,camera.zoom,!!camera.fit,!!drag,d].join('/')
+   if(!w||!h)return
+   const view=texture?camera:home
+   const key=[w,h,!!texture,camera.lon,camera.lat,camera.zoom,!!camera.fit,!!drag,d].join('/')
    if(key!==last){
     last=key
     canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d)
-    camera.radius=camera.fit?Math.min(w*.65,h*.63):camera.zoom*Math.min(w*1.02,h*1.56)
-    paint(texture,camera,w,h,-1,-1,!!drag,drag?520:1150)
+    view.radius=view.fit?Math.min(w*.65,h*.63):view.zoom*Math.min(w*1.02,h*1.56)
+    if(texture)paint(texture,camera,w,h,-1,-1,!!drag,drag?520:1150)
    }
    ctx.clearRect(0,0,w,h)
-   ctx.drawImage(earth,0,0,w,h)
+   if(texture)ctx.drawImage(earth,0,0,w,h)
+   else if(preview.naturalWidth){
+    const side=view.radius
+    ctx.drawImage(preview,(w-side)/2,(h-side)/2,side,side)
+   }
    points=[]
    const color=clock==='observed'?'138,255,222':'255,204,134'
    for(const code of states){
-    const {x,y,depth}=ObservatoryEarth.project(camera,...anchors[code],w,h)
+    const {x,y,depth}=ObservatoryEarth.project(view,...anchors[code],w,h)
     if(depth<=0||x<0||x>w||y<0||y>h)continue
     const n=values[code]||0,maxRadius=Math.min(27,w*.043)
     // Interpolate counts, then take square roots so that areas encode counts.
@@ -87,7 +106,7 @@ const createReportGlobe=(()=>{
     ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=1;ctx.strokeStyle='rgba('+color+',.85)';ctx.stroke()
    }
    if(selection!=='US'){
-    const {x,y,depth}=ObservatoryEarth.project(camera,...anchors[selection],w,h)
+    const {x,y,depth}=ObservatoryEarth.project(view,...anchors[selection],w,h)
     const r=points.find(p=>p.code===selection)?.outer||5
     if(depth>0&&x>0&&x<w&&y>0&&y<h){
      ctx.strokeStyle='white';ctx.lineWidth=1.5
@@ -176,8 +195,29 @@ const createReportGlobe=(()=>{
   }
   canvas.onlostpointercapture=()=>{drag=null;request()}
   new ResizeObserver(request).observe(box)
-  ObservatoryEarth.maps().then(map=>{texture=map;request()}).catch(()=>{
+  function hint(){
+   if(!comparison)return 'Drag to rotate · Circle area shows reports · Fit 50 includes AK and HI'
+   if(texture)return 'Drag to rotate · Select a state circle to inspect it'
+   return failed?'Static US view · Use the state selector to inspect all 50 states.':'Loading interactive terrain…'
+  }
+  canvas.addEventListener('contextrestored',()=>{last='';request()})
+  ObservatoryEarth.maps().then(map=>{
+   texture=map
+   if(comparison){
+    controls.hidden=false
+    canvas.style.removeProperty('touch-action')
+    canvas.style.removeProperty('cursor')
+    note.textContent=hint()
+   }
+   request()
+  }).catch(()=>{
    failed=true
+   if(comparison){
+    note.textContent=hint()
+    canvas.setAttribute('aria-label','US state reports. Use the state selector or table for all 50 states.')
+    request()
+    return
+   }
    note.textContent='Map unavailable. Use the state selector or totals table.'
    halt()
    host.querySelector('.tm-camera').hidden=true
@@ -192,7 +232,7 @@ const createReportGlobe=(()=>{
     tween={from:same&&Object.keys(shown).length?shown:original,start:performance.now(),duration:620}
    }else tween=null
    selection=place;values=counts;scale=maximum;clock=mode;baseline=original
-   if(!failed)note.textContent=baseline?'Drag to rotate · Select a state circle to inspect it':'Drag to rotate · Circle area shows reports · Fit 50 includes AK and HI'
+   if(!failed)note.textContent=hint()
    if(recenter)center()
    else request()
   }
