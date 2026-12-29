@@ -217,6 +217,27 @@ def missing_script(page):
     print("PASS static fallback and reload on both entry points")
 
 
+def check_hour_picker(page):
+    page.mouse.move(0, 0)
+    hours = page.locator('#hour-select')
+    expect(hours.locator('option')).to_have_count(24)
+    hours.select_option('18')
+    for width in (320, 390, 1280):
+        page.set_viewport_size({'width':width, 'height':800})
+        assert hours.evaluate("""el=>{
+            const css=getComputedStyle(el), box=el.getBoundingClientRect();
+            const ctx=document.createElement('canvas').getContext('2d');
+            ctx.font=css.fontSize+' '+css.fontFamily;
+            const text=Math.max(...Array.from(el.options,o=>ctx.measureText(o.text).width));
+            return box.left>=0 && box.right<=innerWidth && box.height>=44 &&
+                parseFloat(css.paddingRight)>=30 && el.clientWidth-parseFloat(css.paddingLeft)-text>=28;
+        }""")
+    page.locator('#later').click()
+    expect(hours).to_have_value('19')
+    page.locator('#earlier').click()
+    expect(hours).to_have_value('18')
+
+
 def credits(engine):
     with dashboard(False, engine=engine) as page:
         base = page.url
@@ -232,13 +253,11 @@ def credits(engine):
         expect(page.get_by_role('button',name='Practice data',exact=True)).to_be_visible()
         assert page.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.endsWith('credits.html'))")
         page.get_by_role('button', name='About this data').click()
-        shortcut = page.locator('.modal .credits-link')
-        expect(shortcut).to_have_attribute('href','./credits.html')
-        expect(shortcut).to_have_attribute('target','_blank')
-        with page.expect_popup() as popup:
-            shortcut.click()
+        expect(page.locator('.modal a[href*="credits.html"]')).to_have_count(0)
+        expect(page.locator('.modal a[href="https://nuforc.org/terms/"]')).to_be_visible()
         page.keyboard.press('Escape')
-        credit = popup.value
+        credit = page.context.browser.new_page()
+        credit.goto(base+'credits.html')
         expect(credit.locator('h1')).to_contain_text('acknowledgements')
         assert credit.evaluate("window.opener===null")
         query = credit.get_by_role('searchbox')
@@ -269,7 +288,9 @@ def credits(engine):
         expect(page.locator('.library h3')).to_have_count(0)
         page.locator('.signal-link').click()
         expect(page.locator('.lab .credits-bar a')).to_have_count(7)
+        check_hour_picker(page)
         page.goto(base+'Signal-Lab.html')
+        check_hour_picker(page)
         expect(page.locator('.lab .credits-bar a')).to_have_count(7)
         print('PASS credits navigation, search, keyboard, no third-party fetch, layouts and filter retention')
 
