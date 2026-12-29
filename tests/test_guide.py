@@ -302,6 +302,9 @@ def run(page, expect):
                 page.locator('[data-clock=posted]').click()
                 suggestion('time', 'Posted groups reports')
             if i == 6:
+                expect(page.locator('#cf-adjusted')).to_have_text('6,014',timeout=15000)
+                suggestion('what', 'Turn on Exclude July 4')
+                page.locator('#cf-july').click()
                 expect(page.locator('#cf-adjusted')).to_have_text('2,099',timeout=15000)
                 suggestion('what', 'Clear exclusions first')
                 for control, count, rank, hint in [

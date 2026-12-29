@@ -78,7 +78,7 @@ def run_presentation_checks():
         page.locator(".signal-link").click()
         expect(page.locator("#ratio")).to_have_text("6.87×")
         page.locator("#cf-tab").click()
-        expect(page.locator("#cf-adjusted")).to_have_text("2,099")
+        expect(page.locator("#cf-adjusted")).to_have_text("6,014")
         expect(page.locator("#cf-title")).to_have_css("animation-name", "none")
         page.locator("#home").click()
         expect(count).to_have_text("62,566")

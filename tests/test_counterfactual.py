@@ -48,6 +48,8 @@ def investigate(p):
     p.locator('.cf-launch').click()
     expect(p.locator('#cf-ready')).to_be_visible()
     expect(p.locator('#cf-original')).to_have_text('6,014')
+    expect(p.locator('#cf-adjusted')).to_have_text('6,014')
+    p.locator('#cf-july').click()
     expect(p.locator('#cf-adjusted')).to_have_text('2,099')
     expect(p.locator('#cf-rank-after')).to_have_text('7th of 12')
     expect(p.locator('#cf-outcome')).to_contain_text('November leads with 2,929')
@@ -144,7 +146,7 @@ def globe_and_layout(p):
     p.locator('#cf-home').click()
     p.goto(base+'Signal-Lab.html#counterfactual?state=constructor&month=20&omit=oops&file=private')
     expect(p.locator('#cf-status')).to_contain_text('Unknown settings')
-    expect(p.locator('#cf-adjusted')).to_have_text('2,099')
+    expect(p.locator('#cf-adjusted')).to_have_text('6,014')
     assert 'private' not in p.url
 
 
@@ -169,8 +171,18 @@ def delay_and_retry(p):
     p.unroute(pattern)
     p.get_by_text('Retry comparison').click()
     expect(p.locator('#cf-adjusted')).to_have_text('182')
-    expect(p.locator('#cf-map-note')).to_contain_text('Map unavailable')
-    expect(p.locator('#cf-earth')).to_be_hidden()
+    expect(p.locator('#cf-map-note')).to_contain_text('Static US view')
+    expect(p.locator('#cf-earth')).to_be_visible()
+    p.wait_for_function('''() => {
+        const c=document.querySelector('#cf-earth')
+        const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+        let terrain=0,markers=0
+        for(let i=0;i<pixels.length;i+=16){
+            if(pixels[i+3]===255)terrain++
+            if(pixels[i+1]>190&&pixels[i+2]>140)markers++
+        }
+        return terrain>1000 && markers>20
+    }''')
     expect(p.locator('#counterfactual .tm-camera')).to_be_hidden()
     p.locator('#cf-states summary').click()
     expect(p.locator('#cf-rows tr')).to_have_count(50)

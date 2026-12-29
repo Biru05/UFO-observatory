@@ -309,7 +309,6 @@ function showProfile(rows,ids,descriptions,lateDays,places,first,last){
  el('p','','“Yes” is a supplied flag. No supporting media or scoring method accompanies these rows. The score cannot establish whether a report is true.',profile);
  el('p','','Signal Lab, PURSUE and the Greer catalogue use separate sources. Their records are excluded from these totals.',profile);
  el('p','','Redistribution rights are unverified. Please check the original licence before sharing this sample.',profile);
- creditLink(profile,'Review sample provenance ↗','#practice');
 }
 let filters=el('section','glass filters',undefined,shell);filters.setAttribute('aria-label','Filter sightings');
 pageHeading();
@@ -318,9 +317,6 @@ const controls={};controls.country=select('Country','country',['All',...countrie
 ['from','to'].forEach((k,i)=>{let l=el('label','',i?'To':'From',filters),n=el('input','',undefined,l);n.type='number';n.min='1900';n.max='2024';n.value=S[k];n.setAttribute('aria-label',i?'End year':'Start year');controls[k]=n;n.onchange=()=>{let v=Number(n.value);if(!Number.isInteger(v)||v<1900||v>2024||(k==='from'&&v>S.to)||(k==='to'&&v<S.from)){n.value=S[k];status.textContent='Choose years between 1900 and 2024, with start before end.';return}S[k]=v;refresh()}});
 icon(btn('Reset filters',()=>{S.archivePosition=null;Object.assign(S,{country:'All',shape:'All',evidence:'All',from:1900,to:2024});Object.keys(controls).forEach(k=>controls[k].value=S[k]);refresh()},filters,'reset'),'Reset');
 let status=el('div','status','',shell);status.setAttribute('role','status');status.setAttribute('aria-live','polite');let view=el('div','',undefined,shell);let foot=el('footer','',undefined,shell);const attribution=el('span','','Practice data · Unverified origin',foot);let stamp=el('span','','',foot);
-function creditLink(parent,label,fragment=''){
- ObservatoryRuntime.resourceLink(parent,label,'./credits.html'+fragment,'credits-link');
-}
 ObservatoryRuntime.credits(shell);
 function rowYear(v){if(v instanceof Date)return v.getUTCFullYear();if(typeof v==='number'){if(v>=1900&&v<=2024)return v;return new Date(v).getUTCFullYear()}return Number(String(v).slice(0,4))}
 // Loaded practice rows remain in this tab. Switching sources retains filters.
