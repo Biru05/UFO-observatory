@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def inventory():
     files = ['src/' + n + '.js' for n in
-             ('app', 'release', 'release-data', 'atlas', 'reading-room', 'civilian')]
+             ('app', 'runtime', 'release', 'release-data', 'atlas', 'reading-room', 'civilian')]
     files += ['Signal-Lab.html', 'data/signal-lab.json']
     text = {f: (ROOT / f).read_text(encoding='utf-8') for f in files}
     urls = set(re.findall(r"""['"](https://[^'"\s]+)['"]""", '\n'.join(text.values())))
@@ -35,6 +35,7 @@ def inventory():
         raise ValueError('Source formats changed. Inspect the link inventory.')
     # Cite the listing for provenance. Do not request the unverified raw mirror.
     urls = {u.removesuffix('/blob/main/scrubbed.csv') if u.startswith('https://huggingface.co/') else u for u in urls}
+    urls = {u.removesuffix('/blob/main/metadata/uap-csv.csv') for u in urls}
     by_host = defaultdict(list)
     for url in sorted(urls):
         by_host[urlsplit(url).hostname].append(url)

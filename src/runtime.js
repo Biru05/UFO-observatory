@@ -68,5 +68,43 @@ const ObservatoryRuntime=(()=>{
       frame=0;
     }};
   }
-  return {read,ready,observeSize,get failed(){return failedBoot}};
+  const kaggle='https://www.kaggle.com/datasets';
+  function resourceLink(parent,label,href,style=''){
+    const link=document.createElement('a');
+    link.className=style;
+    link.textContent=label;
+    link.href=href;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.setAttribute('aria-label',label.replace(' ↗','')+' (opens in a new tab)');
+    parent.append(link);
+  }
+
+  // One footer for the dashboard and both ways of opening Signal Lab.
+  function credits(parent){
+    const bar=document.createElement('div');
+    bar.className='credits-bar';
+    bar.setAttribute('role','group');
+    bar.setAttribute('aria-label','Credits and acknowledgements');
+    const heading=document.createElement('strong');
+    heading.textContent='Credits & acknowledgements';
+    const note=document.createElement('span');
+    note.textContent='Independent, non-commercial educational project';
+    const links=document.createElement('div');
+    links.className='credit-sources';
+    for(const [name,url] of [
+      ['Kaggle datasets',kaggle],
+      ['National UFO Reporting Center','https://nuforc.org/'],
+      ['PURSUE','https://www.war.gov/UFO/release/01/'],
+      ['Disclosure Archives','https://disclosurearchives.com/data'],
+      ['Dr. Steven Greer','https://drstevengreer.com/document-library/'],
+      ['Skywatcher','https://skywatcher.ai/research/tetra'],
+      ['D3.js','https://d3js.org/']
+    ])resourceLink(links,name,url);
+    resourceLink(links,'All sources & licences ↗','./credits.html','credits-link');
+    bar.append(heading,note,links);
+    parent.append(bar);
+  }
+
+  return {read,ready,observeSize,credits,resourceLink,kaggle,get failed(){return failedBoot}};
 })();

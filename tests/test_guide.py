@@ -239,7 +239,7 @@ def run(page, expect):
     sheet.locator('summary').click()
     expect(sheet).to_contain_text('non-positive')
     key('Escape')
-    page.get_by_role('button',name='NUFORC',exact=True).click()
+    page.get_by_role('button',name='Historical reports',exact=True).click()
     suggestion('counts','Peak year')
     page.get_by_role('button',name='Local CSV',exact=True).click()
     check('localCounts')

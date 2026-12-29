@@ -231,7 +231,7 @@ const mountTimeMachine=(()=>{
    Array.from($('month').options).forEach((o,j)=>o.disabled=y===14&&j>4)
    text('geo',formats[mode]+' · '+geography)
    text('date',label(i))
-   text('scope','NUFORC · '+geography+' · '+label(i))
+   text('scope','Historical reports · '+geography+' · '+label(i))
    text('headline',fmt(current)+' '+(current===1?'report':'reports')+(incoming?' posted':' by observation date'))
    $('metrics').innerHTML='<span>'+(incoming?'Observed earlier':'Posted later')+'<strong>'+fmt(remaining)+'</strong></span><span>Same '+step+'<strong>'+fmt(same)+'</strong></span>'
    $('meter').firstChild.style.width=(current?remaining*100/current:0)+'%'
